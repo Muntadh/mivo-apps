@@ -1,0 +1,41 @@
+plugins { id "com.android.application" }
+
+// Release signing comes from the CI secrets (see README.ar.md); without them the release build is unsigned.
+def ks = System.getenv("MIVO_KEYSTORE")
+
+android {
+    namespace "com.mivoo.app"
+    compileSdk 36
+    defaultConfig {
+        applicationId "com.mivoo.app"
+        minSdk 21
+        targetSdk 36
+        versionCode((System.getenv("MIVO_VERSION_CODE") ?: "1") as int)
+        versionName System.getenv("MIVO_VERSION_NAME") ?: "1.0"
+        resValue "string", "app_name", "Mivo"
+        resValue "string", "launch_url", "https://mivoo.cloud/?app=android"
+        // quotes escaped for Android string resources (unescaped ones are dropped by the resource compiler)
+        resValue "string", "asset_statements", '[{\\"relation\\":[\\"delegate_permission/common.handle_all_urls\\"],\\"target\\":{\\"namespace\\":\\"web\\",\\"site\\":\\"https://mivoo.cloud\\"}}]'
+    }
+    signingConfigs {
+        release {
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv("MIVO_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("MIVO_KEY_ALIAS") ?: "mivo"
+                keyPassword System.getenv("MIVO_KEYSTORE_PASSWORD")
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (ks) signingConfig signingConfigs.release
+        }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+
+dependencies {
+    implementation "com.google.androidbrowserhelper:androidbrowserhelper:2.5.0"
+}

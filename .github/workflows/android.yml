@@ -1,0 +1,74 @@
+# Builds the Mivo Android app (android/). Every build gives:
+#   mivo-test.apk   install it on a phone to try the app (signed with a throwaway test key)
+#   mivo-release.aab  the file for Google Play, signed with the upload key when its secrets are set
+# The upload key is made once with the "make the upload key" option (Actions → Android app → Run workflow).
+# Repository secrets it reads (Settings → Secrets and variables → Actions):
+#   MIVO_UPLOAD_KEY_B64   the upload key file, as base64 text
+#   MIVO_UPLOAD_KEY_PASS  its password
+name: Android app
+on:
+  push:
+    paths: ["android/**", ".github/workflows/android.yml"]
+  workflow_dispatch:
+    inputs:
+      make_key:
+        description: "Make the upload key (only once, before the first Play upload)"
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  build:
+    if: ${{ !inputs.make_key }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.14.3" }
+      - name: Upload key (when the secrets are set)
+        env: { KEY: "${{ secrets.MIVO_UPLOAD_KEY_B64 }}" }
+        run: |
+          if [ -n "$KEY" ]; then echo "$KEY" | base64 -d > "$RUNNER_TEMP/upload.jks"; echo "MIVO_KEYSTORE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"; echo "signed=yes"; else echo "::notice::No upload key secrets yet: the release bundle is unsigned. The test APK still installs."; fi
+      - name: Build
+        env:
+          MIVO_KEYSTORE_PASSWORD: ${{ secrets.MIVO_UPLOAD_KEY_PASS }}
+          MIVO_VERSION_CODE: ${{ github.run_number }}
+          MIVO_VERSION_NAME: "1.0.${{ github.run_number }}"
+        run: gradle -p android --no-daemon assembleDebug bundleRelease
+      - name: Collect
+        run: |
+          mkdir out
+          cp android/app/build/outputs/apk/debug/app-debug.apk out/mivo-test.apk
+          cp android/app/build/outputs/bundle/release/app-release.aab out/mivo-release.aab
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        with: { name: "mivo-android-${{ github.run_number }}", path: out/, retention-days: 30 }
+  make-key:
+    if: ${{ inputs.make_key }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - name: Make the upload key
+        run: |
+          mkdir key && cd key
+          PASS=$(openssl rand -base64 24 | tr -d '/+=' | cut -c1-24)
+          keytool -genkeypair -keystore upload.jks -storetype PKCS12 -alias mivo -keyalg RSA -keysize 2048 -validity 10950 \
+            -storepass "$PASS" -keypass "$PASS" -dname "CN=Mivo, O=Mivo, C=IQ"
+          base64 -w0 upload.jks > MIVO_UPLOAD_KEY_B64.txt
+          printf '%s' "$PASS" > MIVO_UPLOAD_KEY_PASS.txt
+          keytool -list -v -keystore upload.jks -storepass "$PASS" | grep -E "SHA256:" > fingerprint.txt
+          cat > README.txt <<'T'
+          Mivo upload key. Keep upload.jks and the password together, offline (e.g. the USB stick), and delete this download from your computer afterwards.
+          1) GitHub > Settings > Secrets and variables > Actions > New repository secret:
+             MIVO_UPLOAD_KEY_B64  = the text inside MIVO_UPLOAD_KEY_B64.txt
+             MIVO_UPLOAD_KEY_PASS = the text inside MIVO_UPLOAD_KEY_PASS.txt
+          2) Run the "Android app" workflow again: mivo-release.aab is then signed and ready for Google Play.
+          T
+          ls -la
+      - uses: actions/upload-artifact@v4
+        with: { name: mivo-upload-key-DELETE-AFTER-SAVING, path: key/, retention-days: 1 }

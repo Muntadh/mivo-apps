@@ -1,0 +1,31 @@
+# Builds the Mivo desktop app for Windows (and a Mac build alongside) with Pake (https://github.com/tw93/Pake):
+# a small native window that opens https://mivoo.cloud. Every run gives an installer in the run's "Artifacts".
+name: Windows app
+on:
+  push:
+    paths: ["windows/**", ".github/workflows/windows.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build
+        shell: bash
+        run: |
+          ICON=windows/icon.ico; [ "$RUNNER_OS" = "macOS" ] && ICON=windows/icon.png
+          npx --yes pake-cli@3.21.0 https://mivoo.cloud --name Mivo --icon "$ICON" --width 1280 --height 820
+          mkdir out && (cp Mivo*.msi out/ 2>/dev/null || true) && (cp Mivo*.dmg out/ 2>/dev/null || true) && (cp *.msi out/ 2>/dev/null || true) && (cp *.dmg out/ 2>/dev/null || true)
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        with: { name: "mivo-desktop-${{ runner.os }}-${{ github.run_number }}", path: out/, retention-days: 30 }

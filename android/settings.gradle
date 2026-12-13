@@ -1,0 +1,6 @@
+// Mivo Android app: a Trusted Web Activity that opens https://mivoo.cloud full-screen.
+// Built by .github/workflows/android.yml (Gradle 8.14, JDK 17); see README.ar.md.
+pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+dependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral() } }
+rootProject.name = "mivo"
+include ":app"
