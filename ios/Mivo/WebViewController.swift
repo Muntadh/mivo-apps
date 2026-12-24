@@ -263,7 +263,7 @@ extension WebViewController: WKNavigationDelegate, WKUIDelegate {
         let n = UINavigationController(rootViewController: c)
         n.view.semanticContentAttribute = c.view.semanticContentAttribute
         n.navigationBar.semanticContentAttribute = c.view.semanticContentAttribute
-        n.modalPresentationStyle = traitCollection.horizontalSizeClass == .regular ? .formSheet : .pageSheet
+        n.modalPresentationStyle = .pageSheet
         n.presentationController?.delegate = self
         popups[w] = c
         topMost.present(n, animated: true)

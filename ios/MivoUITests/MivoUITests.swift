@@ -33,6 +33,10 @@ final class MivoUITests: XCTestCase {
     private func text(_ s: String) -> XCUIElement {
         app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", s)).firstMatch
     }
+    /// signed in: the shop's name on an iPhone, the person's on an iPad
+    private var shop: XCUIElement {
+        app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'النخبة' OR label CONTAINS 'أبو علي' OR label CONTAINS 'Nukhba' OR label CONTAINS 'Abu Ali'")).firstMatch
+    }
     private func signIn() {
         ctl("up"); ctl("out")
         open()
@@ -41,7 +45,7 @@ final class MivoUITests: XCTestCase {
         user.tap(); user.typeText("mivo.demo")
         let pass = app.webViews.secureTextFields.firstMatch
         pass.tap(); pass.typeText("made-up-1\n")
-        XCTAssertTrue(text("النخبة").waitForExistence(timeout: 40), "the shop opens")
+        XCTAssertTrue(shop.waitForExistence(timeout: 40), "the shop opens")
     }
 
     func test1_FirstOpenWithoutInternet() {
@@ -57,6 +61,7 @@ final class MivoUITests: XCTestCase {
         XCTAssertTrue(privacy.exists)
         privacy.tap()
         XCTAssertTrue(app.buttons["sheet.done"].waitForExistence(timeout: 30), "the policy opens over the app with a way back")
+        XCTAssertTrue(text("البيانات التي نحفظها").waitForExistence(timeout: 30))
         shot("t-privacy")
         app.buttons["sheet.done"].tap()
         XCTAssertTrue(app.webViews.textFields.firstMatch.waitForExistence(timeout: 10))
@@ -67,7 +72,7 @@ final class MivoUITests: XCTestCase {
         ctl(lang); ctl("light")
         for (screen, name) in [("dash", "1-home"), ("cash", "2-cashier"), ("items", "3-items"), ("w_parties", "6-debts"), ("w_reports", "7-profit")] {
             open(screen)
-            XCTAssertTrue(text(lang == "en" ? "Nukhba" : "النخبة").waitForExistence(timeout: 40))
+            XCTAssertTrue(shop.waitForExistence(timeout: 40))
             Thread.sleep(forTimeInterval: 2.5)
             shot(lang + "/" + name)
         }
@@ -131,7 +136,7 @@ final class MivoUITests: XCTestCase {
     func test5_FaceLock() {
         ctl("up"); ctl("in"); ctl("ar"); ctl("light")
         open("dash")
-        XCTAssertTrue(text("النخبة").waitForExistence(timeout: 40))
+        XCTAssertTrue(shop.waitForExistence(timeout: 40))
         Thread.sleep(forTimeInterval: 2)
         let me = app.webViews.buttons.matching(NSPredicate(format: "label CONTAINS %@ OR label == %@", "أبو علي", "أ")).firstMatch
         XCTAssertTrue(me.waitForExistence(timeout: 10), "the account menu")
