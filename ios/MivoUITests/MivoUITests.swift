@@ -37,14 +37,22 @@ final class MivoUITests: XCTestCase {
     private var shop: XCUIElement {
         app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'النخبة' OR label CONTAINS 'أبو علي' OR label CONTAINS 'Nukhba' OR label CONTAINS 'Abu Ali'")).firstMatch
     }
+    /// a slow test Mac can miss the first touch: touch again until the box has the keyboard
+    private func type(_ text: String, in box: XCUIElement) {
+        for _ in 0..<4 {
+            box.tap()
+            if app.keyboards.firstMatch.waitForExistence(timeout: 5) { break }
+        }
+        Thread.sleep(forTimeInterval: 0.8)
+        box.typeText(text)
+    }
     private func signIn() {
         ctl("up"); ctl("out")
         open()
         let user = app.webViews.textFields.firstMatch
         XCTAssertTrue(user.waitForExistence(timeout: 60), "the sign-in screen is the first screen")
-        user.tap(); user.typeText("mivo.demo")
-        let pass = app.webViews.secureTextFields.firstMatch
-        pass.tap(); pass.typeText("made-up-1\n")
+        type("mivo.demo", in: user)
+        type("made-up-1\n", in: app.webViews.secureTextFields.firstMatch)
         XCTAssertTrue(shop.waitForExistence(timeout: 40), "the shop opens")
     }
 
@@ -75,12 +83,15 @@ final class MivoUITests: XCTestCase {
             XCTAssertTrue(shop.waitForExistence(timeout: 40))
             Thread.sleep(forTimeInterval: 4)
             if screen == "cash" {
-                // a bill with a few things on it, as at a real counter
+                // a bill with a few things on it, as at a real counter (the bill of the last language goes first)
+                let clear = app.webViews.buttons[lang == "ar" ? "تفريغ" : "Clear"].firstMatch
+                if clear.exists, clear.isHittable { clear.tap(); Thread.sleep(forTimeInterval: 0.6) }
                 for item in lang == "ar" ? ["خلاط", "محمصة خبز", "ميزان مطبخ"] : ["Blender", "Toaster", "Kitchen scale"] {
                     let tile = app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", item)).firstMatch
                     if tile.waitForExistence(timeout: 5) { tile.tap(); Thread.sleep(forTimeInterval: 0.6) } else { print("NO TILE", item) }
                 }
             }
+            if screen == "cash" { XCTAssertFalse(app.keyboards.firstMatch.exists, "the keyboard stays down while items are tapped") }
             shot(lang + "/" + name)
         }
         open("sale")
