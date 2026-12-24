@@ -1,7 +1,7 @@
 // Says whether App Store Connect accepts the upload key, before anything is built. Prints no part of the key.
 import { createPrivateKey, sign } from 'node:crypto';
 const { KID = '', ISS = '', P8 = '' } = process.env, fail = m => { console.log('::error::' + m); process.exit(1); };
-if (!KID || !ISS || !P8) fail('Add ASC_KEY_ID, ASC_ISSUER_ID and ASC_KEY_P8 in the repository secrets');
+if (!KID || !ISS || !P8) fail('Add ASC_ISSUER_ID and ASC_KEY_P8 in the repository secrets');
 console.log('key ID:', KID.length, 'characters; issuer:', ISS.length, 'characters; file:', P8.trim().split('\n').length, 'lines, header', /^-----BEGIN PRIVATE KEY-----/.test(P8.trim()), 'footer', /-----END PRIVATE KEY-----$/.test(P8.trim()));
 let key;
 try { key = createPrivateKey(P8.trim() + '\n'); } catch { fail('ASC_KEY_P8 is not a whole .p8 file: paste everything in it, the BEGIN and END lines too'); }

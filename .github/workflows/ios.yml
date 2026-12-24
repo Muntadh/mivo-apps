@@ -2,7 +2,6 @@
 # "Run workflow" with "upload" signs it and sends it to App Store Connect (TestFlight), no Mac needed.
 # The Apple team is written below: it is public, the site shows it in /.well-known/apple-app-site-association.
 # Repository secrets for the upload (see README.ar.md):
-#   ASC_KEY_ID         App Store Connect API key ID
 #   ASC_ISSUER_ID      App Store Connect issuer ID
 #   ASC_KEY_P8         the API key file (AuthKey_XXXX.p8), its full text
 name: iOS app
@@ -19,6 +18,7 @@ permissions:
   contents: read
 env:
   TEAM: 876LZWG646
+  KID: N4J77QKHVQ # which key: Users and Access, Integrations. Only its name; the key itself is the secret ASC_KEY_P8
   XCODEGEN: https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip
   XCODEGEN_SHA: 85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b
 concurrency: { group: "ios-${{ github.ref }}-${{ inputs.upload }}", cancel-in-progress: true }
@@ -29,7 +29,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: node ios/check-key.mjs
-        env: { KID: "${{ secrets.ASC_KEY_ID }}", ISS: "${{ secrets.ASC_ISSUER_ID }}", P8: "${{ secrets.ASC_KEY_P8 }}" }
+        env: { ISS: "${{ secrets.ASC_ISSUER_ID }}", P8: "${{ secrets.ASC_KEY_P8 }}" }
   build:
     runs-on: macos-26-intel # a shorter queue than the Apple-chip Macs
     timeout-minutes: 30
@@ -123,7 +123,6 @@ jobs:
       - name: Archive and upload
         shell: bash -eo pipefail {0}
         env:
-          KID: ${{ secrets.ASC_KEY_ID }}
           ISS: ${{ secrets.ASC_ISSUER_ID }}
           P8: ${{ secrets.ASC_KEY_P8 }}
         run: |
