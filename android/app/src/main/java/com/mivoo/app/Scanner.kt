@@ -69,7 +69,7 @@ class Scanner(private val a: MainActivity, private val many: Boolean, private va
         addView(view)
         addView(glass)
         hint.apply {
-            text = Words.t("scan.hint"); setTextColor(Color.WHITE); textSize = 17f; gravity = Gravity.CENTER; maxLines = 2
+            text = Words.t("scan.hint"); setTextColor(Color.WHITE); textSize = 17f; typeface = Ui.font(a); gravity = Gravity.CENTER; maxLines = 2
             setPadding(dp(18), dp(10), dp(18), dp(10)); background = pill(0x99000000.toInt())
             ViewCompat.setAccessibilityLiveRegion(this, ViewCompat.ACCESSIBILITY_LIVE_REGION_POLITE)
         }
@@ -104,7 +104,7 @@ class Scanner(private val a: MainActivity, private val many: Boolean, private va
     private fun stop(key: String, settings: Boolean) {
         glass.visibility = GONE; hint.visibility = GONE
         val col = Ui.column(context, 18).apply { gravity = Gravity.CENTER_HORIZONTAL }
-        col.addView(TextView(context).apply { text = Words.t(key); setTextColor(Color.WHITE); textSize = 17f; gravity = Gravity.CENTER })
+        col.addView(TextView(context).apply { text = Words.t(key); setTextColor(Color.WHITE); textSize = 17f; typeface = Ui.font(context); gravity = Gravity.CENTER })
         if (settings) col.addView(Ui.button(context, Words.t("settings"), main = true) {
             a.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", a.packageName, null)))
         }.apply { layoutParams = LinearLayout.LayoutParams(dp(220), dp(54)) })

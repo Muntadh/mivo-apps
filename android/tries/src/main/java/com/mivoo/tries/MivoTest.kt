@@ -19,7 +19,9 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.FixMethodOrder
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TestName
 import org.junit.runner.RunWith
 import org.junit.runners.MethodSorters
 
@@ -46,16 +48,16 @@ class MivoTest {
         c.hostnameVerifier = HostnameVerifier { _, _ -> true }
         assertTrue("the stand-in site answers", c.inputStream.reader().readText().contains("signed"))
     }
+    @get:Rule val name = TestName()
     private fun open(go: String? = null) {
         d.executeShellCommand("am start -S -W -n com.mivoo.app/.MainActivity" + (go?.let { " --es go $it" } ?: ""))
     }
     private fun shot(name: String, wait: Long = 1200) { Thread.sleep(wait); File(shots, "$name.png").let { it.parentFile!!.mkdirs(); d.takeScreenshot(it) } }
     private fun has(s: BySelector, ms: Long = 30000): UiObject2? = d.wait(Until.findObject(s), ms)
-    private fun need(s: BySelector, why: String, ms: Long = 30000): UiObject2 = has(s, ms) ?: run { shot("FAILED"); runCatching { d.dumpWindowHierarchy(File(shots, "FAILED.xml")) }; throw AssertionError(why) }
+    private fun need(s: BySelector, why: String, ms: Long = 30000): UiObject2 = has(s, ms) ?: run { shot("FAILED-${name.methodName}"); runCatching { d.dumpWindowHierarchy(File(shots, "FAILED-${name.methodName}.xml")) }; throw AssertionError(why) }
     private fun words(w: String): BySelector = By.text(Pattern.compile(".*(" + w + ").*", Pattern.DOTALL))
-    private fun said(w: String): BySelector = By.desc(Pattern.compile(".*(" + w + ").*", Pattern.DOTALL))
     private fun id(i: String) = By.res("com.mivoo.app", i)
-    private fun shop() = need(words("النخبة|Nukhba"), "the shop opens", 45000)
+    private fun shop() = need(words("النخبة|Nukhba|أبو علي|Abu Ali"), "the shop opens", 45000)
 
     @Test fun t1_FirstOpenWithoutInternet() {
         ctl("up"); ctl("out"); ctl("down")
@@ -80,7 +82,7 @@ class MivoTest {
         Thread.sleep(1500)
         val box = d.findObjects(By.clazz("android.widget.EditText"))
         box[0].text = "mivo.demo"; box[1].text = "made-up-1"
-        d.pressEnter()
+        need(words("متابعة"), "the way in").click()
         shop(); shot("t-first-screen", 2500)
         open("w_reports")
         shop(); need(words("Excel"), "the reports").click()
@@ -96,7 +98,7 @@ class MivoTest {
     @Test fun t3_Scan() {
         ctl("up"); ctl("in"); ctl("ar"); ctl("light")
         open("cash"); shop()
-        need(said("امسح الباركود"), "the camera button").click()
+        need(words("امسح الباركود بالكاميرا"), "the camera button").click()
         need(id("scanner_close"), "the camera opens", 15000)
         shot("t-scanner", 5000)
         shot("t-scanner-2", 4000)
@@ -119,7 +121,6 @@ class MivoTest {
         d.findObject(id("print_receipt")).click()
         val ip = need(id("printer_ip"), "the printer is asked for once")
         ip.text = "10.0.2.2"
-        d.pressBack() // the keyboard
         shot("t-printer")
         need(id("printer_test"), "a test page").click()
         need(words("راح الوصل"), "the test page went")
@@ -154,7 +155,7 @@ class MivoTest {
         need(By.clazz("android.widget.EditText").pkg("com.android.systemui"), "the phone asks who it is", 20000)
         shot("t-locked")
         pin()
-        need(said("امسح الباركود"), "the code opens it", 40000)
+        need(words("امسح الباركود بالكاميرا"), "the code opens it", 40000)
         shot("t-unlocked")
     }
     private fun pin() {
@@ -166,11 +167,19 @@ class MivoTest {
     private fun pictures(lang: String) {
         val dir = InstrumentationRegistry.getArguments().getString("dir") ?: "phone"
         ctl("up"); ctl("in"); ctl(lang); ctl("light")
-        for ((screen, name) in listOf("dash" to "1-home", "cash" to "2-cashier", "items" to "3-items", "w_parties" to "5-debts", "w_reports" to "6-profit")) {
-            open(screen); shop(); shot("$dir/$lang/$name", 5000)
+        // on a phone the picture starts where the work is; a tablet shows the whole window
+        for ((screen, file, at) in listOf(Triple("dash", "1-home", "135"), Triple("cash", "2-cashier", "i14"), Triple("items", "3-items", "i14"), Triple("w_parties", "5-debts", "i66"), Triple("w_reports", "6-profit", "298"))) {
+            open(screen); shop(); Thread.sleep(3500)
+            if (dir == "phone") d.executeShellCommand("am start -n com.mivoo.app/.MainActivity --es show $at")
+            shot("$dir/$lang/$file", 2500)
         }
-        open("sale"); shop(); need(words("#172"), "the invoice", 45000).click(); shot("$dir/$lang/4-invoice", 1500)
-        ctl("dark"); open("dash"); shop(); shot("$dir/$lang/7-night", 5000)
+        open("sale"); shop()
+        val sale = words("#172")
+        if (has(sale, 8000) == null) { d.executeShellCommand("am start -n com.mivoo.app/.MainActivity --es show i14"); Thread.sleep(1500) }
+        need(sale, "the invoice", 45000).click(); shot("$dir/$lang/4-invoice", 2500)
+        ctl("dark"); open("dash"); shop(); Thread.sleep(3500)
+        if (dir == "phone") d.executeShellCommand("am start -n com.mivoo.app/.MainActivity --es show 135")
+        shot("$dir/$lang/7-night", 2500)
         ctl("light"); ctl("ar")
     }
     @Test fun p1_Arabic() = pictures("ar")

@@ -150,7 +150,7 @@ jobs:
           arch: x86_64
           profile: pixel_7
           ram-size: 4096M
-          disable-animations: true
+          disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -camera-back virtualscene -camera-front none ${{ (matrix.name == 'steps' || matrix.name == 'pictures') && '-dns-server 127.0.0.1' || '' }}
           script: bash android/test/try.sh ${{ matrix.name }}
       - name: Keep the pictures in a branch of their own (android-pictures-…)

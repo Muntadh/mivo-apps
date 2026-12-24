@@ -206,7 +206,7 @@ class MainActivity : AppCompatActivity() {
         web.evaluateJavascript("!!(window.__mvBack&&window.__mvBack())") { if (it != "true") moveTaskToBack(true) }
     }
 
-    override fun onNewIntent(i: Intent) { super.onNewIntent(i); i.getStringExtra("go")?.let(::go) }
+    override fun onNewIntent(i: Intent) { super.onNewIntent(i); i.getStringExtra("go")?.let(::go); if (BuildConfig.DEBUG) i.getStringExtra("show")?.let(::show) }
     override fun onStart() { super.onStart(); if (::web.isInitialized) lock.back(launching = false) }
     override fun onResume() { super.onResume(); whenBack?.let { whenBack = null; it() } }
     override fun onStop() { super.onStop(); lock.left(); CookieManager.getInstance().flush() }
@@ -216,6 +216,11 @@ class MainActivity : AppCompatActivity() {
     private fun tell(m: JSONObject) = web.evaluateJavascript("window.__mvApp&&window.__mvApp.on($m)", null)
 
     /** a shortcut from the app's icon: the cashier, the items, a new invoice */
+    /** the tests only: puts the window's search box (i14), or a point of it (290), just under the top bar */
+    private fun show(at: String) = web.evaluateJavascript(
+        "(function(a){var m=document.getElementById('axmain'),y=+a.replace('i',''),i=a[0]=='i'&&[].find.call(m.querySelectorAll('input'),function(e){return e.offsetParent&&/^(text|search)$/.test(e.type)&&e.getBoundingClientRect().width>150});" +
+            "if(i){while(i.parentElement&&i.parentElement.getBoundingClientRect().height<72)i=i.parentElement;y=m.scrollTop+i.getBoundingClientRect().top-m.getBoundingClientRect().top-y}m.scrollTop=y})(${JSONObject.quote(at)})", null)
+
     private fun go(place: String) {
         if (!ready) { waitingGo = place; return }
         if (BuildConfig.DEBUG && place.startsWith("w_")) { // the tests only: any window by its name
@@ -281,7 +286,7 @@ class MainActivity : AppCompatActivity() {
         val b = Snackbar.make(root, s, Snackbar.LENGTH_LONG)
         b.view.layoutDirection = if (Words.rightToLeft) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
         b.view.findViewById<TextView>(com.google.android.material.R.id.snackbar_text)?.apply { maxLines = 4; textSize = 15f }
-        b.show()
+        Ui.letters(b.view); b.show()
     }
 
     private fun dialog(message: String) = MaterialAlertDialogBuilder(Ui.themed(this, dark)).setMessage(message)
@@ -409,8 +414,8 @@ class MainActivity : AppCompatActivity() {
                 gravity = Gravity.CENTER_VERTICAL; setPadding(Ui.dp(c, 20), Ui.dp(c, 6), Ui.dp(c, 8), Ui.dp(c, 6))
                 addView(name, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
                 addView(com.google.android.material.button.MaterialButton(c, null, androidx.appcompat.R.attr.borderlessButtonStyle).apply {
-                    id = R.id.side_done; text = Words.t("done"); textSize = 16f; isAllCaps = false; letterSpacing = 0f; minHeight = Ui.dp(c, 48); setOnClickListener { close() }
-                })
+                    id = R.id.side_done; text = Words.t("done"); typeface = Ui.font(c, true); textSize = 16f; isAllCaps = false; letterSpacing = 0f; minHeight = Ui.dp(c, 48); setOnClickListener { close() }
+                }, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT))
             }
             addView(top, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
             addView(page, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))

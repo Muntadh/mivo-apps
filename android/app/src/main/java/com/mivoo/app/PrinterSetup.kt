@@ -9,7 +9,6 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
-import android.graphics.Typeface
 import android.os.Build
 import android.provider.Settings
 import android.text.InputType
@@ -21,6 +20,7 @@ import android.widget.RadioButton
 import android.widget.RadioGroup
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.graphics.createBitmap
+import androidx.core.view.ViewCompat
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.button.MaterialButtonToggleGroup
@@ -44,6 +44,7 @@ class PrinterSetup(private val a: MainActivity, private val done: (ReceiptPrinte
     private val direct = MaterialSwitch(c)
     private var result: ReceiptPrinter? = null
     private lateinit var sheet: BottomSheetDialog
+    private val note = Ui.body(c, "").apply { visibility = View.GONE; ViewCompat.setAccessibilityLiveRegion(this, ViewCompat.ACCESSIBILITY_LIVE_REGION_POLITE) }
 
     fun show() {
         val col = Ui.column(c, 14)
@@ -54,6 +55,7 @@ class PrinterSetup(private val a: MainActivity, private val done: (ReceiptPrinte
         col.addView(net); col.addView(bt)
         direct.apply { text = Words.t("rp.direct"); textSize = 16f; isChecked = was?.direct ?: true; minHeight = Ui.dp(c, 48); setTextColor(c.getColor(R.color.ink)) }
         col.addView(direct, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+        col.addView(note, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
         col.addView(Ui.button(c, Words.t("rp.save"), main = true) { chosen()?.let { it.keep(a); result = it; sheet.dismiss() } }.apply { id = R.id.printer_save })
         col.addView(Ui.button(c, Words.t("rp.test"), R.drawable.ic_receipt) { chosen()?.let(::test) }.apply { id = R.id.printer_test })
         pick(kind)
@@ -90,7 +92,7 @@ class PrinterSetup(private val a: MainActivity, private val done: (ReceiptPrinte
                 val all = runCatching { ReceiptPrinter.find() }.getOrDefault(emptyList())
                 a.runOnUiThread {
                     look.isEnabled = true; look.text = Words.t("rp.find")
-                    if (all.isEmpty()) a.say(Words.t("rp.notFound"))
+                    if (all.isEmpty()) tell(Words.t("rp.notFound"))
                     if (all.size == 1) ip.setText(all[0]) else all.forEach { x -> hits.addView(row(x) { ip.setText(x) }) }
                 }
             }.start()
@@ -100,7 +102,7 @@ class PrinterSetup(private val a: MainActivity, private val done: (ReceiptPrinte
     }
 
     private fun row(s: String, press: () -> Unit): RadioButton = MaterialRadioButton(c).apply {
-        id = View.generateViewId(); text = s; textSize = 16f; minHeight = Ui.dp(c, 48); setTextColor(c.getColor(R.color.ink)); setOnClickListener { press() }
+        id = View.generateViewId(); text = s; textSize = 16f; typeface = Ui.font(c); minHeight = Ui.dp(c, 48); setTextColor(c.getColor(R.color.ink)); setOnClickListener { press() }
         layoutParams = RadioGroup.LayoutParams(MATCH_PARENT, WRAP_CONTENT)
     }
 
@@ -117,7 +119,7 @@ class PrinterSetup(private val a: MainActivity, private val done: (ReceiptPrinte
         bt.addView(g)
         if (all.isEmpty()) bt.addView(Ui.body(c, Words.t("rp.pair")))
         bt.addView(MaterialButton(c, null, androidx.appcompat.R.attr.borderlessButtonStyle).apply {
-            text = Words.t("rp.pairGo"); isAllCaps = false; letterSpacing = 0f; textSize = 15f; minHeight = Ui.dp(c, 48)
+            text = Words.t("rp.pairGo"); typeface = Ui.font(c, true); isAllCaps = false; letterSpacing = 0f; textSize = 15f; minHeight = Ui.dp(c, 48)
             setOnClickListener { a.whenBack = { drawBt() }; runCatching { a.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS)) } }
         }, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT))
     }
@@ -129,18 +131,21 @@ class PrinterSetup(private val a: MainActivity, private val done: (ReceiptPrinte
             if (!ReceiptPrinter.good(x)) { box.error = Words.t("rp.pick"); return null }
             return ReceiptPrinter("net", x, x, direct.isChecked)
         }
-        val p = picked ?: run { a.say(Words.t("rp.pick")); return null }
+        val p = picked ?: run { tell(Words.t("rp.pick")); return null }
         return ReceiptPrinter("bt", p.first, p.second, direct.isChecked)
     }
 
+    /** said inside the sheet: a message at the foot of the screen would lie behind it */
+    private fun tell(s: String) { note.text = s; note.visibility = View.VISIBLE }
+
     private fun test(p: ReceiptPrinter) {
-        a.say(Words.t("rp.sending"))
+        tell(Words.t("rp.sending"))
         Thread {
             val out = ByteArrayOutputStream().apply { write(byteArrayOf(0x1B, 0x40)) }
             EscPos.picture(page(), out)
             out.write(byteArrayOf(0x1B, 0x64, 4, 0x1D, 0x56, 0x42, 0))
             val ok = runCatching { p.send(a, out.toByteArray()) }.isSuccess
-            a.runOnUiThread { a.say(Words.t(if (ok) "rp.sent" else "rp.fail")) }
+            a.runOnUiThread { tell(Words.t(if (ok) "rp.sent" else "rp.fail")) }
         }.start()
     }
 
@@ -150,9 +155,9 @@ class PrinterSetup(private val a: MainActivity, private val done: (ReceiptPrinte
         val k = Canvas(b); k.drawColor(Color.WHITE)
         val day = Ui.themed(a, false)
         AppCompatResources.getDrawable(day, R.drawable.logo)?.apply { setBounds(-8, -76, 392, 324); draw(k) }
-        val t = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 26f; textAlign = Paint.Align.CENTER; typeface = Typeface.DEFAULT_BOLD; color = Color.BLACK }
+        val t = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 26f; textAlign = Paint.Align.CENTER; typeface = Ui.font(c, true); color = Color.BLACK }
         k.drawText(Words.t("rp.testLine"), 192f, 270f, t)
-        k.drawText("www.mivoo.cloud", 192f, 310f, t.apply { typeface = Typeface.DEFAULT; textSize = 22f })
+        k.drawText("www.mivoo.cloud", 192f, 310f, t.apply { typeface = Ui.font(c); textSize = 22f })
         return b
     }
 }

@@ -8,8 +8,9 @@ adb shell settings put secure show_ime_with_hard_keyboard 0
 adb shell settings put global sysui_demo_allowed 1
 adb shell settings put global private_dns_mode off
 adb shell ping -c1 -W3 mivoo.cloud 2>&1 | head -2 | tee -a $S/result.txt # where the emulator thinks the site is
+adb shell settings put secure icon_blacklist wifi,mobile,ethernet,vpn,airplane # the emulator's own signs, not a shop's
 demo() { adb shell am broadcast -a com.android.systemui.demo -e command "$@" >/dev/null; }
-demo enter; demo clock -e hhmm 0941; demo battery -e level 100 -e plugged false; demo network -e wifi show -e level 4 -e mobile show -e datatype none -e level 4; demo notifications -e visible false
+demo enter; demo clock -e hhmm 0941; demo battery -e level 100 -e plugged false; demo notifications -e visible false
 run() { # class#method…, more arguments
   local which=$1; shift
   timeout 900 adb shell am instrument -w -r -e class "$which" "$@" $PKG/androidx.test.runner.AndroidJUnitRunner > /tmp/run.txt 2>&1
@@ -33,7 +34,7 @@ steps)
   ;;
 pictures)
   adb install -r -g try/app.apk && adb install -r try/test.apk && adb install -r -g try/tries.apk || exit 1
-  adb shell wm size 1080x1600; adb shell wm density 400; sleep 3
+  adb shell wm size 1080x2000; adb shell wm density 400; sleep 3
   run $T#p1_Arabic,$T#p2_English -e dir phone || R=1
   adb shell wm size 1080x1920; adb shell wm density 288; sleep 3
   run $T#p1_Arabic -e dir tablet7 || R=1
