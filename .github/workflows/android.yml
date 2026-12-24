@@ -162,6 +162,7 @@ jobs:
         if: ${{ always() && github.ref != 'refs/heads/main' }}
         run: |
           cp server.log printer.log /tmp/shots/ 2>/dev/null || true
+          [ "${{ matrix.name }}" = live ] && cp try/mivo-try.apk try/mivo-release.aab /tmp/shots/ || true # to try on a real phone; neither holds a key
           mkdir -p /tmp/shots && cd /tmp/shots && git init -q -b pics && git add -A
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Pictures of run ${{ github.run_number }}"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "pics:android-pictures-${{ matrix.name }}"

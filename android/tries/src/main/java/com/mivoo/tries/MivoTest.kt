@@ -109,6 +109,7 @@ class MivoTest {
     private fun ask(no: String, paper: String) {
         open("sale"); shop()
         need(words(no), "the invoice", 45000).click()
+        Thread.sleep(2000) // the page rolls to the invoice
         need(words(paper), "its paper").click()
     }
 
@@ -167,7 +168,7 @@ class MivoTest {
         val dir = InstrumentationRegistry.getArguments().getString("dir") ?: "phone"
         ctl("up"); ctl("in"); ctl(lang); ctl("light")
         // on a phone the picture starts where the work is; a tablet shows the whole window
-        for ((screen, file, at) in listOf(Triple("dash", "1-home", "135"), Triple("cash", "2-cashier", "i14"), Triple("items", "3-items", "i14"), Triple("w_parties", "5-debts", "i66"), Triple("w_reports", "6-profit", "298"))) {
+        for ((screen, file, at) in listOf(Triple("dash", "1-home", "135"), Triple("cash", "2-cashier", "i14"), Triple("items", "3-items", "i14"), Triple("w_parties", "5-debts", "i66"), Triple("w_reports", "6-profit", "340"))) {
             open(screen); shop(); Thread.sleep(3500)
             if (dir == "phone") d.executeShellCommand("am start -n com.mivoo.app/.MainActivity --es show $at")
             shot("$dir/$lang/$file", 2500)
