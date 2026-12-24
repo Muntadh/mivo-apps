@@ -47,6 +47,6 @@ jobs:
         if: ${{ always() && github.ref != 'refs/heads/main' }}
         shell: bash
         run: |
-          mkdir -p /c/shots && cp /c/try.log /c/shots/ 2>/dev/null; cd /c/shots && rm -rf .git && git init -q -b pics && git add -A
+          mkdir -p /c/shots && cp /c/try.log /c/shots/ 2>/dev/null; [ ${{ matrix.part }} = kit ] && cp windows/out/Mivo.msix* /c/shots/; cd /c/shots && rm -rf .git && git init -q -b pics && git add -A
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Pictures of run ${{ github.run_number }}"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "pics:windows-pictures-${{ matrix.part }}"
