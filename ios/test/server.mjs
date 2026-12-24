@@ -19,6 +19,10 @@ const uid = shop['GET /api/bootstrap'].me.id;
 const kept = new Map();
 let down = false, signed = false, lang = 'ar', theme = 'light';
 
+if (!shop.imgs) shop.imgs = {};
+const first = ['p9', 'p10', 'p20', 'p11', 'p3', 'p6', 'p14', 'p15', 'p4', 'p24', 'p21', 'p13', 'p12', 'p16', 'p8', 'p1', 'p5', 'p22', 'p7', 'p19', 'p18', 'p23', 'p2', 'p17'];
+const st = shop['GET /api/public/store/mivo-shop']; if (st) st.items.sort((a, b) => first.indexOf(a.id) - first.indexOf(b.id));
+
 const TYPE = { js: 'text/javascript', css: 'text/css', html: 'text/html; charset=utf-8', svg: 'image/svg+xml', woff2: 'font/woff2', webp: 'image/webp', png: 'image/png', webmanifest: 'application/json' };
 const live = path => new Promise((ok, no) => {
   if (dir) {
@@ -52,13 +56,15 @@ const answer = async (q, a) => {
   if (u.pathname.startsWith('/api/')) {
     q.resume();
     const k = q.method + ' ' + u.pathname;
+    if (u.pathname === '/api/img') { const p = shop.imgs && shop.imgs[u.searchParams.get('p')]; if (!p) return json(404, {}); const m = /^data:(image\/[a-z]+);base64,(.*)$/.exec(p); a.writeHead(200, { 'content-type': m[1], 'cache-control': 'max-age=300' }); return a.end(Buffer.from(m[2], 'base64')); }
+    if (u.pathname === '/api/store/imgs') { const o = {}; for (const i of (u.searchParams.get('ids') || '').split(',')) if (shop.imgs && shop.imgs[i]) o[i] = shop.imgs[i]; return json(200, { imgs: o }); }
     if (k === 'POST /api/login') { signed = true; return json(200, { ok: true }); }
     if (k === 'POST /api/logout') { signed = false; return json(200, { ok: true }); }
-    if (k !== 'GET /api/public/info' && !signed) return json(401, { error: 'سجّل الدخول.' });
+    if (!u.pathname.startsWith('/api/public/') && !signed) return json(401, { error: 'سجّل الدخول.' });
     return shop[k] !== undefined ? json(200, lang === 'en' ? english(shop[k]) : shop[k]) : json(q.method === 'GET' ? 404 : 200, q.method === 'GET' ? { error: '-' } : { ok: true });
   }
   try {
-    const v = await live(u.pathname);
+    const v = await live(/^\/store\/[^.]+$/.test(u.pathname) ? '/store' : u.pathname);
     const h = {};
     for (const n of ['content-type', 'cache-control', 'content-security-policy', 'location', 'service-worker-allowed']) if (v.h[n]) h[n] = v.h[n];
     a.writeHead(v.s, h); a.end(v.b);

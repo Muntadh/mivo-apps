@@ -1,3 +1,4 @@
+#if !targetEnvironment(macCatalyst)
 import XCTest
 
 /// Tries the app the way a person does, against a made-up shop (test/server.mjs), and photographs each step into $SHOTS.
@@ -78,7 +79,7 @@ final class MivoUITests: XCTestCase {
     /// the pictures of the store, in one language: day, then night
     private func pictures(_ lang: String) {
         ctl(lang); ctl("light")
-        for (screen, name) in [("dash", "1-home"), ("cash", "2-cashier"), ("items", "3-items"), ("w_parties", "6-debts"), ("w_reports", "7-profit")] {
+        for (screen, name) in [("dash", "1-home"), ("cash", "2-cashier"), ("items", "3-items"), ("w_fs", "accounts"), ("w_parties", "6-debts"), ("w_reports", "7-profit")] {
             open(screen)
             XCTAssertTrue(shop.waitForExistence(timeout: 40))
             Thread.sleep(forTimeInterval: 4)
@@ -176,4 +177,42 @@ final class MivoUITests: XCTestCase {
         Thread.sleep(forTimeInterval: 6)
         shot("t-unlocked")
     }
+
+    /// the shop's own front opens over the app, at the window's full size on an iPad, with a way back
+    func test6_ShopFront() {
+        ctl("up"); ctl("in"); ctl("ar"); ctl("light")
+        open("w_shoporders")
+        XCTAssertTrue(shop.waitForExistence(timeout: 40))
+        Thread.sleep(forTimeInterval: 4)
+        shot("t-shop-admin")
+        let front = app.webViews.links.matching(NSPredicate(format: "label CONTAINS %@", "افتح المتجر")).firstMatch
+        guard front.waitForExistence(timeout: 8) else { try? app.debugDescription.write(toFile: shots + "/shop-tree.txt", atomically: true, encoding: .utf8); return XCTFail("the way to the shop's front") }
+        front.tap()
+        XCTAssertTrue(app.buttons["sheet.done"].waitForExistence(timeout: 30))
+        Thread.sleep(forTimeInterval: 4)
+        shot("t-shop-front")
+        app.buttons["sheet.done"].tap()
+    }
+
+    /// turned in the middle of a sale: the bill is still there, both ways
+    func test7_TurnedMidSale() {
+        ctl("up"); ctl("in"); ctl("ar"); ctl("light")
+        open("cash")
+        XCTAssertTrue(shop.waitForExistence(timeout: 40))
+        Thread.sleep(forTimeInterval: 4)
+        for item in ["خلاط", "محمصة خبز", "ميزان مطبخ"] {
+            let tile = app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", item)).firstMatch
+            if tile.waitForExistence(timeout: 5) { tile.tap(); Thread.sleep(forTimeInterval: 0.6) }
+        }
+        shot("turn-1-up")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        Thread.sleep(forTimeInterval: 3)
+        shot("turn-2-side")
+        XCTAssertTrue(text("67,500").exists, "the bill came along")
+        XCUIDevice.shared.orientation = .portrait
+        Thread.sleep(forTimeInterval: 3)
+        shot("turn-3-back")
+        XCTAssertTrue(text("67,500").exists, "and back")
+    }
 }
+#endif

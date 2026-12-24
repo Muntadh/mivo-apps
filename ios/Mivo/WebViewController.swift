@@ -258,11 +258,12 @@ extension WebViewController: WKNavigationDelegate, WKUIDelegate {
 
     private func openSide(_ url: URL) {
         let w = WKWebView(frame: .zero, configuration: web.configuration)
-        show(w)
+        // a shop's own front is worth the whole iPad; the other side pages are for reading and stay a sheet
+        show(w, whole: UIDevice.current.userInterfaceIdiom == .pad && url.path.hasPrefix("/store"))
         w.load(URLRequest(url: url))
     }
 
-    private func show(_ w: WKWebView) {
+    private func show(_ w: WKWebView, whole: Bool = false) {
         w.navigationDelegate = self
         w.uiDelegate = self
         let c = UIViewController()
@@ -274,7 +275,7 @@ extension WebViewController: WKNavigationDelegate, WKUIDelegate {
         let n = UINavigationController(rootViewController: c)
         n.view.semanticContentAttribute = c.view.semanticContentAttribute
         n.navigationBar.semanticContentAttribute = c.view.semanticContentAttribute
-        n.modalPresentationStyle = .pageSheet
+        n.modalPresentationStyle = whole ? .fullScreen : .pageSheet
         n.presentationController?.delegate = self
         popups[w] = c
         topMost.present(n, animated: true)
