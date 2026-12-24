@@ -102,7 +102,8 @@ final class MivoUITests: XCTestCase {
         shot(lang + "/5-invoice")
         ctl("dark")
         open("dash")
-        Thread.sleep(forTimeInterval: 5)
+        XCTAssertTrue(shop.waitForExistence(timeout: 40))
+        Thread.sleep(forTimeInterval: 4)
         shot(lang + "/8-night")
         ctl("light"); ctl("ar")
     }
