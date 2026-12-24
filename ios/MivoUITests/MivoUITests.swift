@@ -126,4 +126,27 @@ final class MivoUITests: XCTestCase {
 
     func test3_PicturesArabic() { ctl("up"); ctl("in"); pictures("ar") }
     func test4_PicturesEnglish() { ctl("up"); ctl("in"); pictures("en") }
+
+    /// the workflow shows the simulator a matching face every few seconds
+    func test5_FaceLock() {
+        ctl("up"); ctl("in"); ctl("ar"); ctl("light")
+        open("dash")
+        XCTAssertTrue(text("النخبة").waitForExistence(timeout: 40))
+        Thread.sleep(forTimeInterval: 2)
+        let me = app.webViews.buttons.matching(NSPredicate(format: "label CONTAINS %@ OR label == %@", "أبو علي", "أ")).firstMatch
+        XCTAssertTrue(me.waitForExistence(timeout: 10), "the account menu")
+        me.tap()
+        let lock = app.webViews.switches.matching(NSPredicate(format: "label CONTAINS %@", "قفل التطبيق")).firstMatch
+        XCTAssertTrue(lock.waitForExistence(timeout: 10), "the lock is offered once the iPhone has a face or a passcode")
+        shot("t-menu")
+        lock.tap()
+        let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.buttons.element(boundBy: 1)
+        if allow.waitForExistence(timeout: 6) { allow.tap() }
+        Thread.sleep(forTimeInterval: 8)
+        open("cash")
+        shot("t-locked")
+        XCTAssertTrue(app.webViews.buttons["امسح الباركود بالكاميرا"].firstMatch.waitForExistence(timeout: 40), "the face opens it")
+        Thread.sleep(forTimeInterval: 6)
+        shot("t-unlocked")
+    }
 }

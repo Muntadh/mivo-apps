@@ -67,6 +67,9 @@ jobs:
           echo "UDID=$UDID" >> "$GITHUB_ENV"
           xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b | tail -1
           xcrun simctl keychain "$UDID" add-root-cert "$RUNNER_TEMP/ca.pem"
+          # a face or finger is enrolled, and shown to it again and again while the tests run
+          xcrun simctl spawn "$UDID" notifyutil -s com.apple.BiometricKit.enrollmentChanged 1 -p com.apple.BiometricKit.enrollmentChanged
+          (while sleep 4; do for k in pearl fingerTouch; do xcrun simctl spawn "$UDID" notifyutil -p com.apple.BiometricKit_Sim.$k.match; done; done) >/dev/null 2>&1 &
           xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState discharging --batteryLevel 100 --wifiBars 3 --cellularBars 4 --operatorName ""
       - name: Try the app
         env: { TEST_RUNNER_SHOTS: "/tmp/shots" }
