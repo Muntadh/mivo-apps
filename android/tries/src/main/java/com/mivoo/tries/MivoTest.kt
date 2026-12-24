@@ -3,6 +3,7 @@ package com.mivoo.tries
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.Configurator
 import androidx.test.uiautomator.BySelector
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
@@ -33,7 +34,8 @@ class MivoTest {
     private val d = UiDevice.getInstance(ins)
     private val shots = File(app.getExternalFilesDir(null), "shots").apply { mkdirs() }
 
-    @Before fun start() { d.wakeUp(); d.setOrientationNatural() }
+    // the store's street never stands quite still, so waiting for a quiet screen would take for ever
+    @Before fun start() { Configurator.getInstance().waitForIdleTimeout = 1000; d.wakeUp(); d.setOrientationNatural() }
 
     private fun ctl(what: String) {
         // the computer the emulator runs on; its certificate is made for this run only
@@ -98,6 +100,7 @@ class MivoTest {
     @Test fun t6_Customer() {
         ctl("up"); ctl("out"); ctl("ar"); ctl("light"); ctl("shop")
         open()
+        d.executeShellCommand("sleep 12"); d.executeShellCommand("screencap -p /sdcard/Android/data/com.mivoo.tries/files/shots/t-store-early.png")
         need(words("ثلاجة 16"), "the store opens", 60000)
         shot("t-store", 4000)
         assertTrue("the store is not a page over the system", d.findObject(id("side_done")) == null)
@@ -107,6 +110,23 @@ class MivoTest {
         need(By.clazz("android.widget.EditText"), "the system's sign-in", 60000); shot("t-store-to-system", 2500)
         d.pressBack()
         assertTrue("back leaves the app", d.wait(Until.gone(By.pkg("com.mivoo.app").depth(0)), 8000))
+    }
+
+    /** the very first opening: which side, then the sign-in with a way to open an account, and no price anywhere */
+    @Test fun t8_FirstChoice() {
+        d.executeShellCommand("pm clear com.mivoo.app")
+        ctl("up"); ctl("out"); ctl("ar"); ctl("light")
+        open()
+        need(words("أنت شركة لو زبون"), "the choice is the first screen", 60000); shot("t-choice", 2500)
+        d.setOrientationLeft(); shot("t-choice-sideways", 3000); d.setOrientationNatural(); Thread.sleep(1500)
+        need(words("شركة أو محل"), "a business").click()
+        need(By.clazz("android.widget.EditText"), "the sign-in"); shot("t-choice-signin", 2000)
+        need(words("أنشئ حساب|إنشاء حساب|سجّل|سوّي حساب|حساب جديد"), "the way to open an account").click()
+        shot("t-signup", 3000)
+        assertTrue("no prices in the sign-up", d.findObjects(words("72,000|144,000|432,000|جرّب مجان|تجربة مجانية")).isEmpty())
+        open(); need(By.clazz("android.widget.EditText"), "the choice is asked once", 60000)
+        need(words("متجر ميفو"), "a customer can still go to the store").click()
+        need(words("ثلاجة 16"), "the store opens", 60000); shot("t-choice-store", 3000)
     }
 
     /** the phone turned on its side: nothing under the camera hole or the rounded corners, and the work still fits */
