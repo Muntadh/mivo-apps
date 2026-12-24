@@ -137,6 +137,7 @@ jobs:
       - name: Stand-in for mivoo.cloud, its address, and a receipt printer
         if: matrix.stand-in
         run: |
+          sudo systemctl stop nginx apache2 2>/dev/null || true; sudo fuser -k 443/tcp 2>/dev/null || true # some of these computers come with a web server running
           sudo "$(which node)" android/test/server.mjs try/site.pem try/site.key > server.log 2>&1 &
           python3 android/test/printer.py /tmp/shots/printer > printer.log 2>&1 &
           sudo apt-get install -y -qq dnsmasq-base > /dev/null
