@@ -42,7 +42,7 @@ jobs:
         with: { node-version: "22" }
       - name: Try the app
         shell: powershell
-        run: powershell -NoProfile -ExecutionPolicy Bypass -File windows\test\try.ps1 -Shots C:\shots -Part ${{ matrix.part }} 2>&1 | Tee-Object C:\try.log; if ((Get-Content C:\try.log -Raw) -notmatch 'ALL OK') { exit 1 }
+        run: cmd /c "powershell -NoProfile -ExecutionPolicy Bypass -File windows\test\try.ps1 -Shots C:\shots -Part ${{ matrix.part }} 2>&1" | Tee-Object C:\try.log; if ((Get-Content C:\try.log -Raw) -notmatch 'ALL OK') { exit 1 }
       - name: Keep the pictures in a branch of their own
         if: ${{ always() && github.ref != 'refs/heads/main' }}
         shell: bash

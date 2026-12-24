@@ -16,7 +16,7 @@ $app = "$($p.PackageFamilyName)!Mivo"
 
 # mivoo.cloud is this computer
 $cnf = "[req]`ndistinguished_name=d`nx509_extensions=e`nprompt=no`n[d]`nCN=mivoo.cloud`n[e]`nsubjectAltName=DNS:mivoo.cloud,DNS:www.mivoo.cloud`nbasicConstraints=critical,CA:TRUE`nextendedKeyUsage=serverAuth"
-[IO.File]::WriteAllText("$T\site.cnf", $cnf); & $ssl req -x509 -newkey rsa:2048 -nodes -days 5 -keyout $T\site.key -out $T\site.pem -config $T\site.cnf 2>$null
+[IO.File]::WriteAllText("$T\site.cnf", $cnf); cmd /c "`"$ssl`" req -x509 -newkey rsa:2048 -nodes -days 5 -keyout $T\site.key -out $T\site.pem -config $T\site.cnf 2>nul"; if (-not (Test-Path $T\site.pem)) { throw 'site certificate' }
 Import-Certificate -FilePath $T\site.pem -CertStoreLocation Cert:\LocalMachine\Root | Out-Null
 Stop-Service W3SVC -Force -ErrorAction SilentlyContinue
 $web = Start-Process node -ArgumentList "$here\server.mjs", "$T\site.pem", "$T\site.key" -PassThru -NoNewWindow -RedirectStandardOutput $Shots\server.log -RedirectStandardError $Shots\server-errors.log
@@ -39,7 +39,7 @@ $k = 'HKLM:\Software\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments
 Set-DisplayResolution -Width 1920 -Height 1080 -Force -ErrorAction SilentlyContinue
 $env:NODE_EXTRA_CA_CERTS = "$T\site.pem"
 Push-Location $here; if (-not (Test-Path node_modules)) { npm install --no-save --silent playwright-core@1.56.1 }; Pop-Location
-node $here\try.mjs $app $Shots $Part; $bad = $LASTEXITCODE
+$ErrorActionPreference = 'Continue'; node $here\try.mjs $app $Shots $Part; $bad = $LASTEXITCODE
 Copy-Item $T\*.pdf, $T\drawer.txt $Shots -ErrorAction SilentlyContinue
 $k = "$env:LOCALAPPDATA\Packages\$($p.PackageFamilyName)\LocalCache\Local\Mivo\app.json"; if (Test-Path $k) { Get-Content $k -Encoding UTF8 }
 Get-WinEvent -FilterHashtable @{ LogName = 'Application'; ProviderName = '.NET Runtime', 'Application Error'; StartTime = (Get-Date).AddMinutes(-30) } -ErrorAction SilentlyContinue | Where-Object Message -match 'Mivo' | Select-Object -First 3 | ForEach-Object { $_.Message }
