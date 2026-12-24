@@ -1,197 +1,396 @@
+import Network
 import UIKit
 import WebKit
 
-/// The Mivo site in a full-screen web view, with what a browser tab cannot do on iPhone:
-/// saving exported files (Excel) and a screen of its own when there is no connection.
-final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDelegate {
+/// The Mivo system in the app's own window. The page is drawn by the web view; what a page cannot do on an iPhone is done
+/// here: the camera reads barcodes, documents print or go out as PDF, files are shared, and there is a screen for no internet.
+/// The page and the app talk through one small bridge (docs/ios-app.md in the site's repository).
+final class WebViewController: UIViewController {
+    static let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0"
     static let home = URL(string: "https://mivoo.cloud/?app=ios")!
     static let hosts: Set<String> = ["mivoo.cloud", "www.mivoo.cloud"]
-    static let navy = UIColor.black
+    /// pages that are not the system itself: they open in a sheet over it, with a way back
+    private static let sidePages = ["/privacy", "/terms", "/help", "/delete-account", "/statement", "/store", "/menu", "/queue"]
 
-    private var webView: WKWebView!
-    private let offline = UIView()
-    private var downloadURL: URL?
+    private var web: WKWebView!
+    private let splash = UIView()
+    private let offline = OfflineView()
+    private var barStyle = UIStatusBarStyle.default
+    private var ready = false
+    private var waitingGo: String?
+    private var popups: [WKWebView: UIViewController] = [:]
+    private var files: [ObjectIdentifier: URL] = [:]
+    private weak var scanner: ScannerViewController?
+    private let network = NWPathMonitor()
+    private var online = true
+
+    override var preferredStatusBarStyle: UIStatusBarStyle { barStyle }
+
+    static func ours(_ url: URL?) -> Bool {
+        guard let url, url.scheme == "https", let h = url.host?.lowercased() else { return false }
+        return hosts.contains(h)
+    }
+
+    // MARK: the window
 
     override func loadView() {
         let root = UIView()
-        root.backgroundColor = Self.navy
+        root.backgroundColor = UIColor(named: "LaunchBackground")
+        web = Self.makeWeb(handler: self)
+        web.navigationDelegate = self
+        web.uiDelegate = self
+        web.scrollView.contentInsetAdjustmentBehavior = .never
+        web.scrollView.bounces = false
+        web.isOpaque = false
+        web.backgroundColor = .clear
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            // the clock and the battery stand on a strip of the page's colour, never half on the dark side menu
+            web.translatesAutoresizingMaskIntoConstraints = false
+            root.addSubview(web)
+            NSLayoutConstraint.activate([
+                web.topAnchor.constraint(equalTo: root.safeAreaLayoutGuide.topAnchor), web.bottomAnchor.constraint(equalTo: root.bottomAnchor),
+                web.leadingAnchor.constraint(equalTo: root.leadingAnchor), web.trailingAnchor.constraint(equalTo: root.trailingAnchor),
+            ])
+        } else {
+            fill(root, web)
+        }
 
-        let config = WKWebViewConfiguration()
-        config.applicationNameForUserAgent = "MivoApp/1.0 Mobile/15E148 Safari/604.1"
-        config.allowsInlineMediaPlayback = true
+        splash.backgroundColor = UIColor(named: "LaunchBackground")
+        let logo = UIImageView(image: UIImage(named: "Logo"))
+        logo.translatesAutoresizingMaskIntoConstraints = false
+        splash.addSubview(logo)
+        NSLayoutConstraint.activate([logo.centerXAnchor.constraint(equalTo: splash.centerXAnchor), logo.centerYAnchor.constraint(equalTo: splash.centerYAnchor)])
+        fill(root, splash)
 
-        webView = WKWebView(frame: .zero, configuration: config)
-        webView.navigationDelegate = self
-        webView.uiDelegate = self
-        webView.allowsBackForwardNavigationGestures = true
-        webView.isOpaque = false
-        webView.backgroundColor = Self.navy
-        webView.scrollView.contentInsetAdjustmentBehavior = .never
-        let refresh = UIRefreshControl()
-        refresh.addTarget(self, action: #selector(reloadPage), for: .valueChanged)
-        webView.scrollView.refreshControl = refresh
-        webView.frame = root.bounds
-        webView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-        root.addSubview(webView)
-
-        buildOffline(in: root)
+        offline.isHidden = true
+        offline.retry = { [weak self] in self?.reload() }
+        fill(root, offline)
         view = root
+    }
+
+    private func fill(_ root: UIView, _ v: UIView) {
+        v.frame = root.bounds
+        v.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        root.addSubview(v)
+    }
+
+    private static func makeWeb(handler: WKScriptMessageHandler) -> WKWebView {
+        let c = WKWebViewConfiguration()
+        c.applicationNameForUserAgent = "MivoApp/\(version) Mobile/15E148 Safari/604.1"
+        c.allowsInlineMediaPlayback = true
+        c.limitsNavigationsToAppBoundDomains = true
+        c.userContentController.add(Weak(handler), name: "mivo")
+        c.userContentController.addUserScript(WKUserScript(source: printScript, injectionTime: .atDocumentStart, forMainFrameOnly: false))
+        let w = WKWebView(frame: .zero, configuration: c)
+        #if DEBUG
+        if #available(iOS 16.4, *) { w.isInspectable = true }
+        #endif
+        return w
     }
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        webView.load(URLRequest(url: Self.home))
+        waitingGo = waitingGo ?? UserDefaults.standard.string(forKey: "go") // the tests start at a chosen screen: -go cash
+        web.load(URLRequest(url: Self.home))
+        network.pathUpdateHandler = { [weak self] p in
+            DispatchQueue.main.async {
+                guard let self else { return }
+                let was = self.online
+                self.online = p.status == .satisfied
+                self.offline.set(online: self.online)
+                if !was && self.online && !self.offline.isHidden { self.reload() }
+            }
+        }
+        network.start(queue: .global(qos: .utility))
     }
 
-    func open(_ url: URL) {
-        if isViewLoaded { webView.load(URLRequest(url: url)) }
+    /// the page says when its first screen is drawn; if it never does, the person still sees whatever is there
+    private func began() { DispatchQueue.main.asyncAfter(deadline: .now() + 12) { [weak self] in self?.hideSplash() } }
+
+    private func hideSplash() {
+        guard !splash.isHidden, splash.alpha == 1 else { return }
+        if UIAccessibility.isReduceMotionEnabled { splash.isHidden = true; return }
+        UIView.animate(withDuration: 0.25, animations: { self.splash.alpha = 0 }) { _ in self.splash.isHidden = true; self.splash.alpha = 1 }
     }
 
-    @objc private func reloadPage() {
+    private func reload() {
         offline.isHidden = true
-        if webView.url == nil { webView.load(URLRequest(url: Self.home)) } else { webView.reload() }
+        splash.isHidden = false
+        ready = false
+        if Self.ours(web.url) { web.reload() } else { web.load(URLRequest(url: Self.home)) }
     }
 
-    // MARK: no connection
-
-    private func buildOffline(in root: UIView) {
-        offline.backgroundColor = Self.navy
-        offline.isHidden = true
-        offline.translatesAutoresizingMaskIntoConstraints = false
-        root.addSubview(offline)
-
-        let title = UILabel()
-        title.text = "ما وصلنا لـ Mivo"
-        title.font = .boldSystemFont(ofSize: 22)
-        title.textColor = .white
-        title.textAlignment = .center
-        let body = UILabel()
-        body.text = "تأكد من النت وحاول مرة ثانية."
-        body.textColor = UIColor(white: 1, alpha: 0.8)
-        body.numberOfLines = 0
-        body.textAlignment = .center
-        let retry = UIButton(type: .system)
-        retry.setTitle("حاول مرة ثانية", for: .normal)
-        retry.titleLabel?.font = .boldSystemFont(ofSize: 17)
-        retry.setTitleColor(.white, for: .normal)
-        retry.backgroundColor = UIColor(red: 0xE5 / 255.0, green: 0x37 / 255.0, blue: 0x0C / 255.0, alpha: 1)
-        retry.layer.cornerRadius = 22
-        retry.contentEdgeInsets = UIEdgeInsets(top: 12, left: 28, bottom: 12, right: 28)
-        retry.addTarget(self, action: #selector(reloadPage), for: .touchUpInside)
-
-        let stack = UIStackView(arrangedSubviews: [title, body, retry])
-        stack.axis = .vertical
-        stack.alignment = .center
-        stack.spacing = 14
-        stack.translatesAutoresizingMaskIntoConstraints = false
-        offline.addSubview(stack)
-        NSLayoutConstraint.activate([
-            offline.leadingAnchor.constraint(equalTo: root.leadingAnchor),
-            offline.trailingAnchor.constraint(equalTo: root.trailingAnchor),
-            offline.topAnchor.constraint(equalTo: root.topAnchor),
-            offline.bottomAnchor.constraint(equalTo: root.bottomAnchor),
-            stack.centerYAnchor.constraint(equalTo: offline.centerYAnchor),
-            stack.leadingAnchor.constraint(equalTo: offline.leadingAnchor, constant: 24),
-            stack.trailingAnchor.constraint(equalTo: offline.trailingAnchor, constant: -24),
-        ])
-    }
-
-    private func failed(_ error: Error) {
-        webView.scrollView.refreshControl?.endRefreshing()
+    fileprivate func failed(_ error: Error) {
         let e = error as NSError
         if e.domain == NSURLErrorDomain && e.code == NSURLErrorCancelled { return }
         if e.domain == "WebKitErrorDomain" && e.code == 102 { return } // a download took over the page load
+        offline.set(online: online && e.code != NSURLErrorNotConnectedToInternet)
         offline.isHidden = false
+        splash.isHidden = true
+        barStyle = .default
+        setNeedsStatusBarAppearanceUpdate()
     }
 
-    // MARK: navigation
+    // MARK: talking to the page
 
-    func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
-                 decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
-        if #available(iOS 14.5, *), action.shouldPerformDownload { decisionHandler(.download); return }
-        guard let url = action.request.url else { decisionHandler(.cancel); return }
-        let scheme = (url.scheme ?? "").lowercased()
-        if ["about", "blob", "data"].contains(scheme) { decisionHandler(.allow); return }
-        if action.targetFrame?.isMainFrame == false { decisionHandler(.allow); return }
-        if (scheme == "https" || scheme == "http"), let host = url.host?.lowercased(), Self.hosts.contains(host) {
-            decisionHandler(.allow); return
-        }
-        // anything else (other sites, phone numbers, email) opens outside the app
-        UIApplication.shared.open(url)
-        decisionHandler(.cancel)
+    private func tell(_ m: [String: Any]) {
+        guard let d = try? JSONSerialization.data(withJSONObject: m), let s = String(data: d, encoding: .utf8) else { return }
+        web.evaluateJavaScript("window.__mvApp&&window.__mvApp.on(\(s))", completionHandler: nil)
     }
 
-    func webView(_ webView: WKWebView, decidePolicyFor response: WKNavigationResponse,
-                 decisionHandler: @escaping (WKNavigationResponsePolicy) -> Void) {
-        if #available(iOS 14.5, *), !response.canShowMIMEType { decisionHandler(.download); return }
-        decisionHandler(.allow)
+    /// a shortcut from the app's icon: the cashier, the items, a new invoice
+    func go(_ place: String) {
+        if ready, place.hasPrefix("w_") { // the tests only: any window by its name, once the first screen has settled
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2) { self.web.evaluateJavaScript("window.__mvGo&&__mvGo(\(String(reflecting: place)))", completionHandler: nil) }
+        } else if ready { tell(["t": "go", "k": place]) } else { waitingGo = place }
     }
 
-    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
-        offline.isHidden = true
-        webView.scrollView.refreshControl?.endRefreshing()
+    private func tellLock() {
+        guard let kind = AppLock.kind else { return }
+        tell(["t": "lock", "on": AppLock.on, "kind": kind])
     }
 
-    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) { failed(error) }
-    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) { failed(error) }
-    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { webView.reload() }
-
-    // links that ask for a new window
-    func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration,
-                 for action: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
-        if let url = action.request.url {
-            if let host = url.host?.lowercased(), Self.hosts.contains(host) { webView.load(action.request) }
-            else { UIApplication.shared.open(url) }
-        }
-        return nil
+    private func setBars(_ m: [String: Any]) {
+        func n(_ k: String) -> CGFloat { CGFloat((m[k] as? NSNumber)?.doubleValue ?? 0) / 255 }
+        view.backgroundColor = UIColor(red: n("r"), green: n("g"), blue: n("b"), alpha: 1)
+        barStyle = (m["dark"] as? Bool) == true ? .lightContent : .darkContent
+        if let l = m["lang"] as? String { Words.lang = l }
+        setNeedsStatusBarAppearanceUpdate()
     }
 
-    func webView(_ webView: WKWebView, runJavaScriptAlertPanelWithMessage message: String,
-                 initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping () -> Void) {
-        let a = UIAlertController(title: nil, message: message, preferredStyle: .alert)
-        a.addAction(UIAlertAction(title: "تمام", style: .default) { _ in completionHandler() })
-        present(a, animated: true)
+    private func scan(many: Bool) {
+        guard scanner == nil else { return }
+        let s = ScannerViewController(many: many) { [weak self] code in self?.tell(["t": "code", "v": code]) }
+        scanner = s
+        topMost.present(s, animated: true)
     }
 
-    func webView(_ webView: WKWebView, runJavaScriptConfirmPanelWithMessage message: String,
-                 initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping (Bool) -> Void) {
-        let a = UIAlertController(title: nil, message: message, preferredStyle: .alert)
-        a.addAction(UIAlertAction(title: "إلغاء", style: .cancel) { _ in completionHandler(false) })
-        a.addAction(UIAlertAction(title: "تمام", style: .default) { _ in completionHandler(true) })
-        present(a, animated: true)
-    }
+    // MARK: files the page made (Excel and the like), saved through the share sheet
 
+    fileprivate func save(_ d: WKDownload) { d.delegate = self }
+
+    /// window.print() does nothing in a web view, so the app takes its place in every frame. The page is taken as it stands at
+    /// that moment, because Mivo tidies a receipt away right after printing.
+    private static let printScript = """
+    (function(){
+      function snap(){
+        var root=document.documentElement,c=root.cloneNode(true),q=function(r,s){return Array.prototype.slice.call(r.querySelectorAll(s))};
+        var a=q(root,'canvas'),b=q(c,'canvas');
+        a.forEach(function(x,i){try{var m=document.createElement('img'),r=x.getBoundingClientRect();m.src=x.toDataURL('image/png');m.className=x.className;m.setAttribute('style',(x.getAttribute('style')||'')+';width:'+r.width+'px;height:'+r.height+'px');b[i].replaceWith(m)}catch(e){}});
+        a=q(root,'img');b=q(c,'img');
+        a.forEach(function(x,i){if(!b[i]||!/^blob:/.test(x.src))return;try{var k=document.createElement('canvas');k.width=x.naturalWidth;k.height=x.naturalHeight;k.getContext('2d').drawImage(x,0,0);b[i].src=k.toDataURL('image/png')}catch(e){}});
+        a=q(root,'input,textarea,select');b=q(c,'input,textarea,select');
+        a.forEach(function(x,i){var y=b[i];if(!y)return;if(x.tagName==='TEXTAREA')y.textContent=x.value;else if(x.tagName==='SELECT'){Array.prototype.forEach.call(y.options,function(o,j){o.toggleAttribute('selected',j===x.selectedIndex)})}else if(x.type==='checkbox'||x.type==='radio')y.toggleAttribute('checked',x.checked);else if(x.type!=='password')y.setAttribute('value',x.value)});
+        q(c,'script,iframe,noscript,link[rel=manifest]').forEach(function(x){x.remove()});
+        return '<!doctype html>'+c.outerHTML;
+      }
+      window.print=function(){
+        var t=document.title;try{if(!t&&window.top!==window)t=window.top.document.title}catch(e){}
+        try{window.webkit.messageHandlers.mivo.postMessage({t:'print',html:snap(),title:t||''})}catch(e){}
+        setTimeout(function(){try{window.dispatchEvent(new Event('afterprint'))}catch(e){}},600);
+      };
+    })();
+    """
 }
 
-// MARK: saving exported files (Excel and the like) through the share sheet
+/// the web view keeps its message handler for ever; this lets the window go
+private final class Weak: NSObject, WKScriptMessageHandler {
+    weak var h: WKScriptMessageHandler?
+    init(_ h: WKScriptMessageHandler) { self.h = h }
+    func userContentController(_ c: WKUserContentController, didReceive m: WKScriptMessage) { h?.userContentController(c, didReceive: m) }
+}
 
-@available(iOS 14.5, *)
+extension WebViewController: WKScriptMessageHandler {
+    func userContentController(_ c: WKUserContentController, didReceive m: WKScriptMessage) {
+        // only Mivo's own pages, and the empty frames they write themselves, may ask the phone for anything
+        guard let b = m.body as? [String: Any], let t = b["t"] as? String,
+              Self.hosts.contains(m.frameInfo.securityOrigin.host.lowercased()) else { return }
+        if t == "print" {
+            PrintJob.start(html: b["html"] as? String ?? "", title: b["title"] as? String ?? "", base: Self.home, host: self)
+            return
+        }
+        guard m.webView === web, m.frameInfo.isMainFrame else { return }
+        switch t {
+        case "hello": tellLock()
+        case "ready":
+            ready = true
+            hideSplash()
+            if let g = waitingGo { waitingGo = nil; go(g) }
+        case "bars": setBars(b)
+        case "scan": scan(many: b["many"] as? Bool ?? false)
+        case "got": scanner?.got(ok: b["ok"] as? Bool ?? false, text: String((b["text"] as? String ?? "").prefix(120)))
+        case "lock":
+            // turning it on or off both need the owner of the phone
+            let on = b["on"] as? Bool ?? false
+            AppLock.ask { ok in if ok { AppLock.on = on }; self.tellLock() }
+        default: break
+        }
+    }
+}
+
+// MARK: navigation
+
+extension WebViewController: WKNavigationDelegate, WKUIDelegate {
+    func webView(_ w: WKWebView, decidePolicyFor action: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+        if action.shouldPerformDownload { decisionHandler(.download); return }
+        guard let url = action.request.url else { decisionHandler(.cancel); return }
+        let scheme = (url.scheme ?? "").lowercased()
+        if ["about", "blob", "data"].contains(scheme) || action.targetFrame?.isMainFrame == false { decisionHandler(.allow); return }
+        if Self.ours(url) {
+            if w === web, Self.sidePages.contains(where: { url.path == $0 || url.path.hasPrefix($0 + "/") || url.path == $0 + ".html" }) {
+                decisionHandler(.cancel)
+                openSide(url)
+            } else if w !== web, popups[w] != nil, url.path == "/" {
+                decisionHandler(.cancel) // the side page's own way home closes it
+                popups[w]?.dismiss(animated: true)
+            } else { decisionHandler(.allow) }
+            return
+        }
+        decisionHandler(.cancel)
+        leave(url)
+    }
+
+    /// other sites, WhatsApp, phone numbers and email open outside the app
+    private func leave(_ url: URL) {
+        guard ["https", "http", "tel", "mailto", "sms", "whatsapp", "maps", "facetime"].contains((url.scheme ?? "").lowercased()) else { return }
+        UIApplication.shared.open(url)
+    }
+
+    private func openSide(_ url: URL) {
+        let w = WKWebView(frame: .zero, configuration: web.configuration)
+        show(w)
+        w.load(URLRequest(url: url))
+    }
+
+    private func show(_ w: WKWebView) {
+        w.navigationDelegate = self
+        w.uiDelegate = self
+        let c = UIViewController()
+        c.view = w
+        c.view.backgroundColor = .systemBackground
+        c.view.semanticContentAttribute = Words.rightToLeft ? .forceRightToLeft : .forceLeftToRight
+        c.navigationItem.rightBarButtonItem = UIBarButtonItem(title: Words.t("done"), primaryAction: UIAction(title: Words.t("done")) { [weak c] _ in c?.dismiss(animated: true) })
+        c.navigationItem.rightBarButtonItem?.accessibilityIdentifier = "sheet.done"
+        let n = UINavigationController(rootViewController: c)
+        n.view.semanticContentAttribute = c.view.semanticContentAttribute
+        n.navigationBar.semanticContentAttribute = c.view.semanticContentAttribute
+        n.modalPresentationStyle = .pageSheet
+        n.presentationController?.delegate = self
+        popups[w] = c
+        topMost.present(n, animated: true)
+    }
+
+    func webView(_ w: WKWebView, decidePolicyFor r: WKNavigationResponse, decisionHandler: @escaping (WKNavigationResponsePolicy) -> Void) {
+        decisionHandler(r.canShowMIMEType ? .allow : .download)
+    }
+
+    func webView(_ w: WKWebView, didStartProvisionalNavigation n: WKNavigation!) { if w === web { ready = false; began() } }
+    func webView(_ w: WKWebView, didFinish n: WKNavigation!) { if w === web { offline.isHidden = true } else { popups[w]?.navigationItem.title = w.title } }
+    func webView(_ w: WKWebView, didFail n: WKNavigation!, withError e: Error) { if w === web { failed(e) } }
+    func webView(_ w: WKWebView, didFailProvisionalNavigation n: WKNavigation!, withError e: Error) { if w === web { failed(e) } else { popups[w]?.dismiss(animated: true) } }
+    func webViewWebContentProcessDidTerminate(_ w: WKWebView) { if w === web { reload() } else { popups[w]?.dismiss(animated: true) } }
+
+    // links that ask for a new window; an empty one is a paper the page writes itself, such as a journal entry to print
+    func webView(_ w: WKWebView, createWebViewWith c: WKWebViewConfiguration, for action: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
+        let url = action.request.url
+        if let url, !url.absoluteString.isEmpty, url.scheme != "about", url.scheme != "blob" {
+            if Self.ours(url) { openSide(url) } else { leave(url) }
+            return nil
+        }
+        let p = WKWebView(frame: view.bounds, configuration: c)
+        show(p)
+        return p
+    }
+    func webViewDidClose(_ w: WKWebView) { popups[w]?.dismiss(animated: true); popups[w] = nil }
+
+    // the camera and the microphone inside the page: Mivo's own pages only; the iPhone itself asks the person first
+    func webView(_ w: WKWebView, requestMediaCapturePermissionFor o: WKSecurityOrigin, initiatedByFrame f: WKFrameInfo, type: WKMediaCaptureType, decisionHandler: @escaping (WKPermissionDecision) -> Void) {
+        decisionHandler(Self.hosts.contains(o.host.lowercased()) ? .grant : .deny)
+    }
+
+    private func dialog(_ message: String, _ build: (UIAlertController) -> Void) {
+        let a = UIAlertController(title: nil, message: message, preferredStyle: .alert)
+        build(a)
+        topMost.present(a, animated: true)
+    }
+    func webView(_ w: WKWebView, runJavaScriptAlertPanelWithMessage m: String, initiatedByFrame f: WKFrameInfo, completionHandler done: @escaping () -> Void) {
+        dialog(m) { $0.addAction(UIAlertAction(title: Words.t("ok"), style: .default) { _ in done() }) }
+    }
+    func webView(_ w: WKWebView, runJavaScriptConfirmPanelWithMessage m: String, initiatedByFrame f: WKFrameInfo, completionHandler done: @escaping (Bool) -> Void) {
+        dialog(m) {
+            $0.addAction(UIAlertAction(title: Words.t("cancel"), style: .cancel) { _ in done(false) })
+            $0.addAction(UIAlertAction(title: Words.t("ok"), style: .default) { _ in done(true) })
+        }
+    }
+    func webView(_ w: WKWebView, runJavaScriptTextInputPanelWithPrompt m: String, defaultText: String?, initiatedByFrame f: WKFrameInfo, completionHandler done: @escaping (String?) -> Void) {
+        dialog(m) { a in
+            a.addTextField { $0.text = defaultText }
+            a.addAction(UIAlertAction(title: Words.t("cancel"), style: .cancel) { _ in done(nil) })
+            a.addAction(UIAlertAction(title: Words.t("ok"), style: .default) { _ in done(a.textFields?.first?.text ?? "") })
+        }
+    }
+}
+
+extension WebViewController: UIAdaptivePresentationControllerDelegate {
+    func presentationControllerDidDismiss(_ p: UIPresentationController) {
+        let c = (p.presentedViewController as? UINavigationController)?.viewControllers.first
+        popups = popups.filter { $0.value !== c }
+    }
+}
+
 extension WebViewController: WKDownloadDelegate {
-    func webView(_ webView: WKWebView, navigationAction: WKNavigationAction, didBecome download: WKDownload) {
-        download.delegate = self
-    }
+    func webView(_ w: WKWebView, navigationAction: WKNavigationAction, didBecome d: WKDownload) { save(d) }
+    func webView(_ w: WKWebView, navigationResponse: WKNavigationResponse, didBecome d: WKDownload) { save(d) }
 
-    func webView(_ webView: WKWebView, navigationResponse: WKNavigationResponse, didBecome download: WKDownload) {
-        download.delegate = self
+    func download(_ d: WKDownload, decideDestinationUsing response: URLResponse, suggestedFilename name: String, completionHandler done: @escaping (URL?) -> Void) {
+        // each file gets a folder of its own, so two with one name never meet
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let url = folder.appendingPathComponent((name as NSString).lastPathComponent)
+        files[ObjectIdentifier(d)] = url
+        done(url)
     }
+    func downloadDidFinish(_ d: WKDownload) { if let u = files.removeValue(forKey: ObjectIdentifier(d)) { share(u) } }
+    func download(_ d: WKDownload, didFailWithError e: Error, resumeData: Data?) { files[ObjectIdentifier(d)] = nil }
+}
 
-    func download(_ download: WKDownload, decideDestinationUsing response: URLResponse,
-                  suggestedFilename: String, completionHandler: @escaping (URL?) -> Void) {
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent(suggestedFilename)
-        try? FileManager.default.removeItem(at: url)
-        downloadURL = url
-        completionHandler(url)
+/// what the app shows instead of the browser's error page
+private final class OfflineView: UIView {
+    var retry: (() -> Void)?
+    private let titleLabel = UILabel(), bodyLabel = UILabel(), icon = UIImageView()
+    private let button = UIButton(configuration: .filled())
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        backgroundColor = UIColor(named: "LaunchBackground")
+        accessibilityIdentifier = "offline"
+        icon.preferredSymbolConfiguration = .init(pointSize: 44, weight: .light)
+        icon.tintColor = .secondaryLabel
+        titleLabel.font = .preferredFont(forTextStyle: .title2)
+        bodyLabel.font = .preferredFont(forTextStyle: .body)
+        bodyLabel.textColor = .secondaryLabel
+        for l in [titleLabel, bodyLabel] { l.numberOfLines = 0; l.textAlignment = .center; l.adjustsFontForContentSizeCategory = true }
+        button.configuration?.cornerStyle = .capsule
+        button.configuration?.buttonSize = .large
+        button.accessibilityIdentifier = "offline.retry"
+        button.addAction(UIAction { [weak self] _ in self?.retry?() }, for: .touchUpInside)
+        let s = UIStackView(arrangedSubviews: [icon, titleLabel, bodyLabel, button])
+        s.axis = .vertical; s.alignment = .center; s.spacing = 12
+        s.setCustomSpacing(20, after: icon); s.setCustomSpacing(28, after: bodyLabel)
+        s.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(s)
+        NSLayoutConstraint.activate([
+            s.centerXAnchor.constraint(equalTo: centerXAnchor), s.centerYAnchor.constraint(equalTo: centerYAnchor),
+            s.widthAnchor.constraint(lessThanOrEqualToConstant: 420), s.leadingAnchor.constraint(greaterThanOrEqualTo: leadingAnchor, constant: 28),
+        ])
+        set(online: false)
     }
+    required init?(coder: NSCoder) { fatalError() }
 
-    func downloadDidFinish(_ download: WKDownload) {
-        guard let url = downloadURL else { return }
-        let share = UIActivityViewController(activityItems: [url], applicationActivities: nil)
-        share.popoverPresentationController?.sourceView = view
-        share.popoverPresentationController?.sourceRect = CGRect(x: view.bounds.midX, y: view.bounds.midY, width: 1, height: 1)
-        present(share, animated: true)
-    }
-
-    func download(_ download: WKDownload, didFailWithError error: Error, resumeData: Data?) {
-        downloadURL = nil
+    func set(online: Bool) {
+        icon.image = UIImage(systemName: online ? "exclamationmark.icloud" : "wifi.slash")
+        titleLabel.text = Words.t(online ? "off.server" : "off.title")
+        bodyLabel.text = Words.t(online ? "off.serverBody" : "off.body")
+        button.configuration?.title = Words.t("off.retry")
     }
 }

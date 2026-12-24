@@ -19,8 +19,10 @@
 4. حتى يفتح التطبيق بدون شريط المتصفح: بصفحة Google Play Console ← App integrity، انسخ بصمة SHA-256، وحطها بإعدادات السيرفر (`ANDROID_PACKAGE=com.mivoo.app` و `ANDROID_SHA256=...`).
 
 ## آيفون
-1. كل مرة يتأكد إن التطبيق يتبنى بدون أخطاء.
-2. للرفع لـ App Store (TestFlight) يحتاج حساب Apple Developer، وأربع قيم بـ Secrets: `APPLE_TEAM_ID`، `ASC_KEY_ID`، `ASC_ISSUER_ID`، `ASC_KEY_P8`. بعدها: Actions ← iOS app ← Run workflow ← أشّر «upload». ما تحتاج جهاز ماك.
+التطبيق يفتح على شاشة الدخول ويعرض شغل الشركة بس، بدون أسعار ولا اشتراك (شرط أبل). بيه: مسح الباركود بالكاميرا، الطباعة وإرسال PDF، قفل الوجه، اختصارات على الأيقونة، وشاشة لانقطاع النت.
+1. كل تغيير بـ `ios/` ينبني بـ Xcode 26، ويتجرب على آيفون وآيباد افتراضي ويا محل وهمي (`ios/test/`). الصور تلگاها بصفحة الـ Run تحت **Artifacts**.
+2. للرفع إلى TestFlight يحتاج اشتراك Apple Developer Program، وأربع قيم بـ Settings ← Secrets and variables ← Actions: `APPLE_TEAM_ID`، `ASC_KEY_ID`، `ASC_ISSUER_ID`، `ASC_KEY_P8`. بعدها: Actions ← iOS app ← Run workflow ← أشّر «upload». ما تحتاج جهاز ماك.
+3. حتى يشتغل حضور الموظفين ببصمة الوجه جوه التطبيق: حط `APPLE_TEAM_ID` بإعدادات Vercel لموقع Mivo هم.
 
 ## ويندوز
 1. نزّل `Mivo.msi` من آخر Run ونصبه. ينفتح بنافذة خاصة بيه، بدون متصفح.

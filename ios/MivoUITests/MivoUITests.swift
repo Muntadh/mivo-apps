@@ -1,0 +1,178 @@
+import XCTest
+
+/// Tries the app the way a person does, against a made-up shop (test/server.mjs), and photographs each step into $SHOTS.
+final class MivoUITests: XCTestCase {
+    private let app = XCUIApplication()
+    private var shots: String { ProcessInfo.processInfo.environment["SHOTS"] ?? NSTemporaryDirectory() }
+
+    override func setUp() {
+        continueAfterFailure = false
+        // the iPhone asks before notifications, location…; the tests need none of it
+        addUIInterruptionMonitor(withDescription: "system") { a in a.buttons.element(boundBy: 0).tap(); return true }
+        XCUIDevice.shared.orientation = .portrait
+    }
+
+    private func ctl(_ what: String) {
+        let done = expectation(description: what)
+        URLSession.shared.dataTask(with: URL(string: "https://mivoo.cloud/__ctl/\(what)")!) { _, _, e in XCTAssertNil(e); done.fulfill() }.resume()
+        wait(for: [done], timeout: 20)
+    }
+    private func open(_ go: String? = nil) {
+        app.terminate()
+        app.launchArguments = ["-AppleLanguages", "(ar)", "-AppleLocale", "ar_IQ"] + (go.map { ["-go", $0] } ?? [])
+        app.launch()
+    }
+    private func shot(_ name: String) {
+        Thread.sleep(forTimeInterval: 1.2)
+        let d = XCUIScreen.main.screenshot().pngRepresentation
+        let file = URL(fileURLWithPath: shots + "/" + name + ".png")
+        try? FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try? d.write(to: file)
+        print("SHOT", name, d.count)
+    }
+    private func text(_ s: String) -> XCUIElement {
+        app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", s)).firstMatch
+    }
+    /// signed in: the shop's name on an iPhone, the person's on an iPad
+    private var shop: XCUIElement {
+        app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'النخبة' OR label CONTAINS 'أبو علي' OR label CONTAINS 'Nukhba' OR label CONTAINS 'Abu Ali'")).firstMatch
+    }
+    /// a slow test Mac can miss the first touch: touch again until the box has the keyboard
+    private func type(_ text: String, in box: XCUIElement) {
+        for _ in 0..<4 {
+            box.tap()
+            if app.keyboards.firstMatch.waitForExistence(timeout: 5) { break }
+        }
+        Thread.sleep(forTimeInterval: 0.8)
+        box.typeText(text)
+    }
+    private func signIn() {
+        ctl("up"); ctl("out")
+        open()
+        let user = app.webViews.textFields.firstMatch
+        XCTAssertTrue(user.waitForExistence(timeout: 60), "the sign-in screen is the first screen")
+        type("mivo.demo", in: user)
+        type("made-up-1\n", in: app.webViews.secureTextFields.firstMatch)
+        XCTAssertTrue(shop.waitForExistence(timeout: 40), "the shop opens")
+    }
+
+    func test1_FirstOpenWithoutInternet() {
+        ctl("up"); ctl("out"); ctl("down")
+        open()
+        XCTAssertTrue(app.buttons["offline.retry"].waitForExistence(timeout: 60), "a screen of the app's own, not an error page")
+        shot("t-offline")
+        ctl("up")
+        app.buttons["offline.retry"].tap()
+        XCTAssertTrue(app.webViews.textFields.firstMatch.waitForExistence(timeout: 60))
+        shot("t-signin")
+        let privacy = app.webViews.links["سياسة الخصوصية"].firstMatch
+        XCTAssertTrue(privacy.exists)
+        privacy.tap()
+        XCTAssertTrue(app.buttons["sheet.done"].waitForExistence(timeout: 30), "the policy opens over the app with a way back")
+        XCTAssertTrue(text("البيانات التي نحفظها").waitForExistence(timeout: 30))
+        shot("t-privacy")
+        app.buttons["sheet.done"].tap()
+        XCTAssertTrue(app.webViews.textFields.firstMatch.waitForExistence(timeout: 10))
+    }
+
+    /// the pictures of the store, in one language: day, then night
+    private func pictures(_ lang: String) {
+        ctl(lang); ctl("light")
+        for (screen, name) in [("dash", "1-home"), ("cash", "2-cashier"), ("items", "3-items"), ("w_parties", "6-debts"), ("w_reports", "7-profit")] {
+            open(screen)
+            XCTAssertTrue(shop.waitForExistence(timeout: 40))
+            Thread.sleep(forTimeInterval: 4)
+            if screen == "cash" {
+                // a bill with a few things on it, as at a real counter (the bill of the last language goes first)
+                let clear = app.webViews.buttons[lang == "ar" ? "تفريغ" : "Clear"].firstMatch
+                if clear.exists, clear.isHittable { clear.tap(); Thread.sleep(forTimeInterval: 0.6) }
+                for item in lang == "ar" ? ["خلاط", "محمصة خبز", "ميزان مطبخ"] : ["Blender", "Toaster", "Kitchen scale"] {
+                    let tile = app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", item)).firstMatch
+                    if tile.waitForExistence(timeout: 5) { tile.tap(); Thread.sleep(forTimeInterval: 0.6) } else { print("NO TILE", item) }
+                }
+            }
+            if screen == "cash" { XCTAssertFalse(app.keyboards.firstMatch.exists, "the keyboard stays down while items are tapped") }
+            shot(lang + "/" + name)
+        }
+        open("sale")
+        let row = text("#172")
+        XCTAssertTrue(row.waitForExistence(timeout: 40))
+        row.tap()
+        Thread.sleep(forTimeInterval: 1)
+        shot(lang + "/5-invoice")
+        ctl("dark")
+        open("dash")
+        Thread.sleep(forTimeInterval: 5)
+        shot(lang + "/8-night")
+        ctl("light"); ctl("ar")
+    }
+
+    func test2_ScanAndPrint() {
+        ctl("ar"); ctl("light")
+        signIn()
+        shot("t-first-screen")
+
+        open("cash")
+        let scan = app.webViews.buttons["امسح الباركود بالكاميرا"].firstMatch
+        XCTAssertTrue(scan.waitForExistence(timeout: 40))
+        scan.tap()
+        let close = app.buttons["scanner.close"]
+        XCTAssertTrue(close.waitForExistence(timeout: 15))
+        shot("t-scanner")
+        close.tap()
+
+        // one invoice as an A4 file, another as an 80 mm receipt: the workflow keeps both files
+        for (no, paper, name) in [("#171", "طباعة A4", "t-pdf-a4"), ("#172", "80 ملم", "t-pdf-80mm")] {
+            let ask = askToPrint(no, paper)
+            shot("t-print-ask")
+            ask.tap()
+            Thread.sleep(forTimeInterval: 6)
+            shot(name)
+        }
+        let ask = askToPrint("#172", "طباعة A4")
+        app.buttons["طباعة"].firstMatch.tap()
+        XCTAssertTrue(ask.waitForNonExistence(timeout: 20))
+        Thread.sleep(forTimeInterval: 12)
+        shot("t-print-a4")
+        try? app.debugDescription.write(toFile: shots + "/print-tree.txt", atomically: true, encoding: .utf8)
+    }
+
+    private func askToPrint(_ no: String, _ paper: String) -> XCUIElement {
+        open("sale")
+        let row = text(no)
+        XCTAssertTrue(row.waitForExistence(timeout: 40))
+        row.tap()
+        let b = text(paper)
+        XCTAssertTrue(b.waitForExistence(timeout: 10))
+        b.tap()
+        let ask = app.buttons["إرسال أو حفظ PDF"].firstMatch
+        XCTAssertTrue(ask.waitForExistence(timeout: 20), "the app takes over printing")
+        return ask
+    }
+
+    func test3_PicturesArabic() { ctl("up"); ctl("in"); pictures("ar") }
+    func test4_PicturesEnglish() { ctl("up"); ctl("in"); pictures("en") }
+
+    /// the workflow shows the simulator a matching face every few seconds
+    func test5_FaceLock() {
+        ctl("up"); ctl("in"); ctl("ar"); ctl("light")
+        open("dash")
+        XCTAssertTrue(shop.waitForExistence(timeout: 40))
+        Thread.sleep(forTimeInterval: 2)
+        let me = app.webViews.buttons.matching(NSPredicate(format: "label CONTAINS %@ OR label == %@", "أبو علي", "أ")).firstMatch
+        XCTAssertTrue(me.waitForExistence(timeout: 10), "the account menu")
+        me.tap()
+        let lock = app.webViews.switches.matching(NSPredicate(format: "label CONTAINS %@", "قفل التطبيق")).firstMatch
+        XCTAssertTrue(lock.waitForExistence(timeout: 10), "the lock is offered once the iPhone has a face or a passcode")
+        shot("t-menu")
+        lock.tap()
+        let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.buttons.element(boundBy: 1)
+        if allow.waitForExistence(timeout: 6) { allow.tap() }
+        Thread.sleep(forTimeInterval: 8)
+        open("cash")
+        shot("t-locked")
+        XCTAssertTrue(app.webViews.buttons["امسح الباركود بالكاميرا"].firstMatch.waitForExistence(timeout: 40), "the face opens it")
+        Thread.sleep(forTimeInterval: 6)
+        shot("t-unlocked")
+    }
+}
