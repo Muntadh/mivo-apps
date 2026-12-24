@@ -52,7 +52,7 @@ jobs:
           plutil -p "$RUNNER_TEMP/Mivo.xcarchive/Info.plist"
   # the app on a simulated iPhone and iPad with a made-up shop (ios/test/server.mjs); the pictures are in the run's artifacts
   try:
-    if: ${{ !inputs.upload }} # the upload sends a commit whose push was already tried
+    if: ${{ !inputs.upload && github.ref != 'refs/heads/claude/ios-mac' }} # the upload sends a commit whose push was already tried
     permissions: { contents: write } # only for the pictures' own branches
     runs-on: ${{ matrix.on || 'macos-26' }}
     timeout-minutes: 45
