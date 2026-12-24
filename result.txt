@@ -1,0 +1,4 @@
+ping: unknown host mivoo.cloud
+OK (2 tests)
+no real PDF
+the printer did not get its receipts
