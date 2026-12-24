@@ -120,6 +120,7 @@ jobs:
       matrix:
         include:
           - { name: steps-open, api: 36, target: google_apis, stand-in: true }
+          - { name: steps-sideways, api: 36, target: google_apis, stand-in: true }
           - { name: steps-scan, api: 36, target: google_apis, stand-in: true }
           - { name: steps-print, api: 36, target: google_apis, stand-in: true }
           - { name: pictures-ar, api: 36, target: google_apis, stand-in: true }

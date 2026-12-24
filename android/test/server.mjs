@@ -2,6 +2,7 @@
 // The pages come from the live site; the shop behind them is made up (shop.json), and nothing is ever written anywhere.
 //   sudo node test/server.mjs cert.pem key.pem     (the emulator is told that mivoo.cloud is this computer)
 //   GET /__ctl/down | up | out | in | ar | en | light | dark     no answer, answers again, signed out or in, language, day or night
+//   GET /__ctl/shop     the next opening of the first page is a phone whose owner chose «customer»
 import http from 'node:http';
 import https from 'node:https';
 import dns from 'node:dns/promises';
@@ -17,7 +18,7 @@ const names = JSON.parse(readFileSync(new URL('./names.en.json', import.meta.url
 const english = o => Array.isArray(o) ? o.map(english) : o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, english(v)])) : names[o] || o;
 const uid = shop['GET /api/bootstrap'].me.id;
 const kept = new Map();
-let down = false, signed = false, lang = 'ar', theme = 'light';
+let down = false, signed = false, shopper = false, lang = 'ar', theme = 'light';
 
 const TYPE = { js: 'text/javascript', css: 'text/css', html: 'text/html; charset=utf-8', svg: 'image/svg+xml', woff2: 'font/woff2', webp: 'image/webp', png: 'image/png', webmanifest: 'application/json' };
 const live = path => new Promise((ok, no) => {
@@ -39,7 +40,7 @@ const answer = async (q, a) => {
   if (u.pathname.startsWith('/__ctl/')) {
     const w = u.pathname.slice(7);
     if (w === 'down') down = true; else if (w === 'up') down = false; else if (w === 'out') signed = false; else if (w === 'in') signed = true;
-    else if (w === 'ar' || w === 'en') lang = w; else if (w === 'light' || w === 'dark') theme = w;
+    else if (w === 'shop') shopper = true; else if (w === 'ar' || w === 'en') lang = w; else if (w === 'light' || w === 'dark') theme = w;
     return json(200, { down, signed });
   }
   if (down) return q.socket.destroy();
@@ -49,7 +50,12 @@ const answer = async (q, a) => {
     a.writeHead(200, { 'content-type': 'text/javascript', 'cache-control': 'no-store' });
     return a.end('window.MIVO_CLOUD=null;window.MIVO_SENTRY=null;try{const k=' + JSON.stringify(keep) + ';for(const x in k)localStorage.setItem(x,k[x])}catch(_){}');
   }
-  if (u.pathname.startsWith('/api/')) {
+  if (u.pathname === '/' && shopper) {
+    shopper = false; a.writeHead(200, { 'content-type': 'text/html', 'cache-control': 'no-store' });
+    return a.end("<!doctype html><script>localStorage.setItem('mv-side','shop');location.replace('/store')</script>");
+  }
+  const open = q.method === 'GET' && /^\/api\/(public\/stores?|img)(\/|$)/.test(u.pathname); // what any visitor of the store sees
+  if (u.pathname.startsWith('/api/') && !open) {
     q.resume();
     const k = q.method + ' ' + u.pathname;
     if (k === 'POST /api/login') { signed = true; return json(200, { ok: true }); }
@@ -58,7 +64,7 @@ const answer = async (q, a) => {
     return shop[k] !== undefined ? json(200, lang === 'en' ? english(shop[k]) : shop[k]) : json(q.method === 'GET' ? 404 : 200, q.method === 'GET' ? { error: '-' } : { ok: true });
   }
   try {
-    const v = await live(u.pathname);
+    const v = await live(open ? u.pathname + u.search : u.pathname);
     const h = {};
     for (const n of ['content-type', 'cache-control', 'content-security-policy', 'location', 'service-worker-allowed']) if (v.h[n]) h[n] = v.h[n];
     a.writeHead(v.s, h); a.end(v.b);

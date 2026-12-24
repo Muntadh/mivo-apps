@@ -100,6 +100,8 @@ class MainActivity : AppCompatActivity() {
         startedAt = SystemClock.elapsedRealtime()
         // until the page's first screen is drawn; if it never says so, the person still sees whatever is there
         splash.setKeepOnScreenCondition { !shown && SystemClock.elapsedRealtime() - startedAt < 12_000 }
+        // the still logo gives way to the page at once: no fading or sliding of its own
+        splash.setOnExitAnimationListener { it.remove(); bars() }
         dark = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
 
         root = FrameLayout(this).apply { setBackgroundColor(getColor(R.color.ground)) }
@@ -203,7 +205,11 @@ class MainActivity : AppCompatActivity() {
         scanner?.let { it.close(); return }
         side?.let { it.back(); return }
         if (lock.cover.visibility == View.VISIBLE || !ready || failed) { moveTaskToBack(true); return }
-        web.evaluateJavascript("!!(window.__mvBack&&window.__mvBack())") { if (it != "true") moveTaskToBack(true) }
+        web.evaluateJavascript("!!(window.__mvBack&&window.__mvBack())") {
+            if (it == "true") return@evaluateJavascript
+            // a customer goes from a shop back to the shops, and from there out of the app
+            if (inStore(web.url) && Uri.parse(web.url).path != "/store" && web.canGoBack()) web.goBack() else moveTaskToBack(true)
+        }
     }
 
     override fun onNewIntent(i: Intent) { super.onNewIntent(i); i.getStringExtra("go")?.let(::go); if (BuildConfig.DEBUG) i.getStringExtra("show")?.let(::show) }
@@ -431,6 +437,12 @@ class MainActivity : AppCompatActivity() {
             if (!r.isForMainFrame) return false
             if (!ours(u.toString())) { leave(u); return true }
             val path = u.path ?: "/"
+            if (w === web && inStore(u.toString())) {
+                if (inStore(w.url)) return false
+                // chosen as a customer on the first screen: the store is the app. Otherwise it is a page over the system
+                w.evaluateJavascript("(function(){try{return localStorage.getItem('mv-side')}catch(e){return ''}})()") { if (it == "\"shop\"") w.loadUrl(u.toString()) else openSide(u) }
+                return true
+            }
             if (w === web && SIDE.any { path == it || path.startsWith("$it/") || path == "$it.html" }) { openSide(u); return true }
             if (w !== web && path == "/") { side?.close(); return true } // the side page's own way home closes it
             return false
@@ -528,7 +540,8 @@ class MainActivity : AppCompatActivity() {
         const val HOME = "https://mivoo.cloud/?app=android"
         private val OURS = setOf("https://mivoo.cloud", "https://www.mivoo.cloud")
         /** pages that are not the system itself */
-        private val SIDE = listOf("/privacy", "/terms", "/help", "/delete-account", "/statement", "/store", "/menu", "/queue")
+        private val SIDE = listOf("/privacy", "/terms", "/help", "/delete-account", "/statement", "/menu", "/queue")
+        private fun inStore(u: String?) = ours(u) && Uri.parse(u).path.let { it == "/store" || it == "/store.html" || it?.startsWith("/store/") == true }
         fun ours(u: String?) = u != null && runCatching { Uri.parse(u) }.getOrNull()?.let { it.scheme == "https" && it.host?.lowercase() in setOf("mivoo.cloud", "www.mivoo.cloud") && (it.port == -1 || it.port == 443) } == true
     }
 }

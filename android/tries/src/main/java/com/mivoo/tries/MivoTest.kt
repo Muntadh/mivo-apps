@@ -94,6 +94,32 @@ class MivoTest {
         assertTrue("back leaves the app from its first screen", d.wait(Until.gone(By.pkg("com.mivoo.app").depth(0)), 8000))
     }
 
+    /** the one who chose «customer»: the store fills the app, back leaves it, and the way to the system stays open */
+    @Test fun t6_Customer() {
+        ctl("up"); ctl("out"); ctl("ar"); ctl("light"); ctl("shop")
+        open()
+        need(words("متجر|المحلات"), "the store opens", 60000)
+        shot("t-store", 4000)
+        assertTrue("the store is not a page over the system", d.findObject(id("side_done")) == null)
+        d.setOrientationLeft(); shot("t-store-sideways", 3000)
+        d.setOrientationNatural(); Thread.sleep(2000)
+        d.pressBack()
+        assertTrue("back leaves the app", d.wait(Until.gone(By.pkg("com.mivoo.app").depth(0)), 8000))
+    }
+
+    /** the phone turned on its side: nothing under the camera hole or the rounded corners, and the work still fits */
+    @Test fun t7_Sideways() {
+        ctl("up"); ctl("out"); ctl("ar"); ctl("light")
+        open(); need(By.clazz("android.widget.EditText"), "sign-in", 60000)
+        d.setOrientationLeft(); shot("t-side-signin", 3000)
+        d.setOrientationNatural(); ctl("in")
+        for (s in listOf("cash", "dash", "w_parties", "items")) {
+            open(s); shop(); d.setOrientationLeft(); shot("t-side-$s", 3500)
+            d.setOrientationNatural(); Thread.sleep(1000)
+        }
+        ctl("dark"); open("dash"); shop(); d.setOrientationRight(); shot("t-side-night", 3500); ctl("light"); d.setOrientationNatural()
+    }
+
     @Test fun t3_Scan() {
         ctl("up"); ctl("in"); ctl("ar"); ctl("light")
         open("cash"); shop()

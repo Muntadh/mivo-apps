@@ -67,6 +67,23 @@ object Bridge {
   HTMLAnchorElement.prototype.click=function(){if(!give(this))click0.call(this)};
   window.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a[download]');if(a&&give(a))e.preventDefault()},true);
 
+  // the store is a plain page of the site that knows nothing of the app: its colours and its readiness are read off it here
+  if(window.top===window&&/^\/store(\.html|\/|$)/.test(location.pathname)){
+    var was='',due=0;
+    var top1=function(el){
+      for(var c,m;el;el=el.parentElement){c=getComputedStyle(el);m=/(?:rgba?|color|oklab|oklch)\([^()]*\)/.exec(c.backgroundImage);c=c.backgroundColor;
+        if(m&&/^rgba\(0, 0, 0, 0\)$|^transparent$/.test(c))c=m[0];
+        try{var k=document.createElement('canvas');k.width=k.height=1;var g=k.getContext('2d');g.fillStyle=c;g.fillRect(0,0,1,1);var d=g.getImageData(0,0,1,1).data;if(d[3]>200)return [d[0],d[1],d[2]]}catch(e){}}
+      return null};
+    var tint=function(){due=0;if(!document.body)return;var c=top1(document.elementFromPoint(innerWidth/2,2)||document.body);if(!c)return;
+      var h=document.documentElement,l=h.lang==='ckb'?'ku':h.lang||'ar',s=c.join()+l+h.dataset.theme;if(s===was)return;was=s;
+      post({t:'bars',r:c[0],g:c[1],b:c[2],dark:(c[0]*299+c[1]*587+c[2]*114)/1000<128,lang:l})};
+    var soon=function(){if(!due)due=setTimeout(tint,120)};
+    document.addEventListener('DOMContentLoaded',function(){
+      new MutationObserver(soon).observe(document.documentElement,{attributes:true,childList:true,subtree:true,attributeFilter:['data-theme','lang']});
+      addEventListener('scroll',soon,{passive:true});tint()});
+    window.addEventListener('load',function(){tint();post({t:'ready'})})}
+
   // the phone's back button: closes what is open, then goes back through the windows, and at the first one leaves the app
   if(window.top!==window)return;
   var been=[],now='',win=function(){try{return (window.MIVO_PHONE||{}).win||''}catch(e){return ''}},look=0;

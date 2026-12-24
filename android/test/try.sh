@@ -24,9 +24,13 @@ case $WHAT in
 steps-*|pictures-*)
   adb install -r -g try/app.apk && adb install -r try/test.apk && adb install -r -g try/tries.apk || exit 1 ;;&
 steps-open)
-  for t in t1_FirstOpenWithoutInternet t2_SignInAndBack; do run $T#$t || R=1; done
+  for t in t1_FirstOpenWithoutInternet t2_SignInAndBack t6_Customer; do run $T#$t || R=1; done
   timeout 60 adb shell locksettings set-pin 1234
   run $T#t5_Lock || R=1 ;;
+steps-sideways)
+  # a phone with a camera hole and round corners, turned
+  adb shell cmd overlay enable --user 0 com.android.internal.display.cutout.emulation.hole; sleep 5
+  run $T#t7_Sideways || R=1 ;;
 steps-scan)
   # the barcode hangs on the wall that the emulator's camera looks at
   adb emu virtualscene-image wall "$PWD/android/app/src/androidTest/assets/ean13.png"
