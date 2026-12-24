@@ -19,6 +19,8 @@ permissions:
   contents: read
 env:
   TEAM: 876LZWG646
+  XCODEGEN: https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip
+  XCODEGEN_SHA: 85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b
 concurrency: { group: "ios-${{ github.ref }}-${{ inputs.upload }}", cancel-in-progress: true }
 jobs:
   build:
@@ -29,8 +31,7 @@ jobs:
       - name: Make the Xcode project
         run: |
           xcodebuild -version
-          brew install xcodegen
-          cd ios && xcodegen generate
+          bash ios/project.sh
       - name: Build for the iPhone (no signing)
         run: |
           cd ios
@@ -81,7 +82,7 @@ jobs:
       - name: Try the app
         env: { TEST_RUNNER_SHOTS: "/tmp/shots" }
         run: |
-          brew install xcodegen && cd ios && xcodegen generate && mkdir -p /tmp/shots
+          bash ios/project.sh && cd ios && mkdir -p /tmp/shots
           xcodebuild test -project Mivo.xcodeproj -scheme Mivo -destination "id=$UDID" -resultBundlePath /tmp/result.xcresult \
             -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO > /tmp/test.log 2>&1; R=$?
           grep -E "error:|SHOT|Test Case|TEST|failed" /tmp/test.log | sort -u | head -60
@@ -115,7 +116,7 @@ jobs:
         run: |
           if [ -z "$K" ] || [ -z "$I" ] || [ -z "$P" ]; then echo "::error::Add ASC_KEY_ID, ASC_ISSUER_ID and ASC_KEY_P8 in the repository secrets"; exit 1; fi
       - name: Make the Xcode project
-        run: brew install xcodegen && cd ios && xcodegen generate
+        run: bash ios/project.sh
       - name: Archive and upload
         shell: bash -eo pipefail {0}
         env:
