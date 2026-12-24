@@ -17,9 +17,10 @@ on:
         default: false
 permissions:
   contents: read
+concurrency: { group: "ios-${{ github.ref }}-${{ inputs.upload }}", cancel-in-progress: true }
 jobs:
   build:
-    runs-on: macos-26
+    runs-on: macos-26-intel # a shorter queue than the Apple-chip Macs
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -37,7 +38,6 @@ jobs:
           test "${PIPESTATUS[0]}" = 0
   # the app on a simulated iPhone and iPad with a made-up shop (ios/test/server.mjs); the pictures are in the run's artifacts
   try:
-    needs: build
     runs-on: macos-26
     timeout-minutes: 45
     strategy:
