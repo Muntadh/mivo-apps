@@ -1,5 +1,5 @@
 // Tries the installed app on a real Windows with a made-up shop and pretend printers. Every step is said aloud; the first that fails stops it.
-import { spawn } from 'node:child_process'; import { existsSync, mkdirSync, readFileSync, rmSync, statSync } from 'node:fs'; import readline from 'node:readline';
+import { spawn } from 'node:child_process'; import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'; import readline from 'node:readline';
 import { chromium } from 'playwright-core';
 const [app, shots, part] = process.argv.slice(2); mkdirSync(shots, { recursive: true });
 const hand = spawn('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', new URL('hand.ps1', import.meta.url).pathname.slice(1), '-App', app], { stdio: ['pipe', 'pipe', 'inherit'] });
@@ -42,7 +42,7 @@ const steps = {
     await start(); await signedIn(); await go('w_cash'); await page.waitForSelector('#csq'); await wait(1200); await shot('cashier');
     ok('no camera button at the counter', await page.locator('.ia-scan:visible').count() === 0);
     // the scanner: real key strokes from Windows, as fast as a scanner types, into whatever has the focus
-    await ask('front'); await page.click('#csq'); await ask('keys 6281010001230{ENTER}'); await wait(700); await ask('keys 6281010001230{ENTER}'); await wait(900);
+    await ask('front'); await page.click('#csq'); await ask('keys 6281010072505{ENTER}'); await wait(700); await ask('keys 6281010072505{ENTER}'); await wait(900);
     const lines = await page.locator('.cs-ln').count(), q = await page.locator('.cs-ln input').first().inputValue(); ok('the scanner adds the item, twice: ' + lines + ' line, ' + q, lines === 1 && +q === 2); await shot('scanned');
     // the drawer, as the page itself asks for it
     const got = await page.evaluate(async () => { const r = await fetch('http://127.0.0.1:17662/v1/printers', { mode: 'cors', credentials: 'omit' }); return r.json(); }); console.log('      printers', JSON.stringify(got)); ok('the page sees the printers, with no other program', got.ok && got.printers.some(p => p.n === 'DRAWER 80 وصل'));
@@ -64,14 +64,31 @@ const steps = {
     await go('w_sales'); await page.locator('text=#172').first().click(); await wait(900); await shot('invoice');
     await page.locator('button, a').filter({ hasText: 'طباعة A4' }).first().click(); const d = await other('A4 asks', /print\.html/); await d.waitForSelector('.one'); await wait(1500); await d.locator('.one', { hasText: 'HP Laser' }).click(); await shot('a4-ask'); await d.click('.acts .main'); await pdf('page.pdf'); ok('A4 is out');
     // the printers' window from the account menu
-    await wait(6000); await page.evaluate(() => { const b = document.querySelector('[data-role], .axwho, #axrole, [aria-controls=axup]'); return b && b.outerHTML.slice(0, 200); }).then(x => console.log('      menu button', x));
-    await page.evaluate(() => webkit.messageHandlers.mivo.postMessage({ t: 'printers' })); const s = await other('the printers', /print\.html/); await s.waitForSelector('[data-k]'); await wait(2200); await shot('printers'); await s.locator('.acts .main').click();
+    await wait(6000); await page.click('[data-pop=axup]'); await page.locator('[data-mvpr]').waitFor(); await wait(500); await shot('account-menu'); await page.click('[data-mvpr]'); const s = await other('the printers', /print\.html/); await s.waitForSelector('[data-k]'); await wait(2200); await shot('printers'); await s.locator('.acts .main').click();
     // a label, exactly its own size
     await page.evaluate(() => { const f = document.createElement('iframe'); document.body.appendChild(f); f.onload = () => f.contentWindow.print(); f.srcdoc = '<!doctype html><html dir="rtl"><head><title>ملصق</title><style>@page{size:50mm 30mm;margin:0}*{box-sizing:border-box}html,body{margin:0}div{width:50mm;height:29.8mm;border:.4mm solid #000;font:3.4mm Tahoma;text-align:center;padding:3mm}</style></head><body><div>خلاط 1.5 لتر<br>42,000</div></body></html>'; });
     const l = await other('a label asks', /print\.html/); await l.waitForSelector('.one'); await wait(1200); await l.locator('.one', { hasText: 'XP-365B' }).click(); await shot('label-ask'); await l.click('.acts .main'); await pdf('label.pdf'); ok('the label is out');
     // a printer that is switched off: the app says so by itself
     await page.evaluate(() => webkit.messageHandlers.mivo.postMessage({ t: 'printers' })); const o = await other('the printers again', /print\.html/); await o.waitForSelector('[data-k=label] select'); await o.selectOption('[data-k=label] select', 'OFF 80'); await wait(400); await o.locator('.acts .main').click(); await wait(800);
     await page.evaluate(() => { const f = document.createElement('iframe'); document.body.appendChild(f); f.onload = () => f.contentWindow.print(); f.srcdoc = '<!doctype html><title>x</title><style>@page{size:50mm 30mm;margin:0}</style>x'; }); await wait(15000); await shot('printer-is-off'); await ask('clear OFF 80');
+    await stop();
+  },
+  // the pictures for the store page: the app's own window, at twice its size
+  async pics(lang) {
+    const T = (a, e) => lang === 'ar' ? a : e; await ctl('up'); await ctl('in'); await ctl(lang); await ctl('light'); fresh();
+    const big = async (name, p = page, w = 1520, h = 872) => { const c = await p.context().newCDPSession(p); if (w) { await c.send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 2, mobile: false }); await wait(1600); } const m = w ? {} : await p.evaluate(() => ({ x: 0, y: 0, width: innerWidth, height: innerHeight })); const { data } = await c.send('Page.captureScreenshot', { format: 'png', ...(w ? {} : { clip: { ...m, scale: 2 } }) }); writeFileSync(shots + '\\' + name + '.png', Buffer.from(data, 'base64')); if (w) await c.send('Emulation.clearDeviceMetricsOverride'); await c.detach(); console.log('      ', name); };
+    const calm = () => page.evaluate(() => { document.activeElement && document.activeElement.blur(); });
+    await start(); await signedIn(); await wait(2500); await big('home');
+    const add = async () => { for (const n of T(['خلاط', 'محمصة خبز', 'ميزان مطبخ'], ['Blender', 'Toaster', 'Kitchen scale'])) { const q = page.locator('button:visible').filter({ hasText: n }).last(); if (await q.count()) await q.click(); await wait(400); } };
+    for (const l of ['1', '2', '3', '4', '5', '6']) { await page.evaluate(l => localStorage.setItem('mv-cslay', JSON.stringify(l)), l); await page.reload(); await signedIn(); await go('w_cash'); await wait(1500); if (l === '1') await add(); await calm(); await big('cashier-' + l).catch(e => console.log(l, e.message)); }
+    await page.evaluate(() => localStorage.removeItem('mv-cslay')); await page.reload(); await signedIn(); await go('w_cash'); await page.waitForSelector('#csq'); await add(); await calm(); await big('cashier');
+    await ask('front'); await page.keyboard.press('F9'); await page.waitForSelector('.cs-done, .cs-acts', { timeout: 20000 }); await wait(700); await big('sold');
+    await page.locator('[data-cs=print]').first().click(); const d = await other('print window', /print\.html/); await d.waitForSelector('.one'); await wait(2500); await big('ask', d, 0); await d.click('.acts .main'); await pdf('receipt.pdf');
+    await wait(5000); await page.evaluate(() => webkit.messageHandlers.mivo.postMessage({ t: 'printers' })); const s = await other('the printers', /print\.html/); await s.waitForSelector('[data-k]'); await wait(1500); await s.selectOption('[data-k=receipt] select', 'Xprinter XP-80T'); await wait(300); await big('printers', s, 0); await s.locator('.acts .main').click(); await wait(600);
+    for (const [k, w] of [['items', 'w_items'], ['debts', 'w_parties'], ['accounts', 'w_fs'], ['profit', 'w_reports'], ['orders', 'w_shoporders']]) { await go(k && w); await wait(1500); await big(k); }
+    await go('w_sales'); await page.locator('text=#172').first().click(); await wait(900); await big('invoice');
+    await ctl('dark'); await page.reload(); await signedIn(); await wait(2500); await big('night'); await ctl('light');
+    await page.goto('https://mivoo.cloud/store/mivo-shop'); await wait(4000); await big('store'); await page.goto('https://mivoo.cloud/store'); await wait(5000); await big('street');
     await stop();
   },
   async sizes() {
@@ -81,6 +98,6 @@ const steps = {
     await ctl('dark'); await page.reload(); await signedIn(); await wait(1500); await shot('night'); await ctl('light'); await stop();
   },
 };
-try { for (const s of (part || 'open,sell,papers,sizes').split(',')) { console.log('== ' + s); await steps[s](); } console.log('ALL OK'); process.exitCode = 0; }
+try { for (const s of (part || 'open,sell,papers,sizes').split(',')) { console.log('== ' + s); await steps[s.split('-')[0]](s.split('-')[1]); } console.log('ALL OK'); process.exitCode = 0; }
 catch (e) { console.log(e.stack); process.exitCode = 1; await shot('failed').catch(() => {}); if (b) for (const p of pages()) console.log('open page', p.url()); }
 hand.stdin.end(); process.exit();

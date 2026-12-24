@@ -13,6 +13,13 @@ Copy-Item $here\..\out\Mivo.msixbundle $T\try.msixbundle -Force
 Export-Certificate -Cert $c -FilePath $T\try.cer | Out-Null; Import-Certificate -FilePath $T\try.cer -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null; Import-Certificate -FilePath $T\try.cer -CertStoreLocation Cert:\LocalMachine\Root | Out-Null
 Add-AppxPackage $T\try.msixbundle; $p = Get-AppxPackage $id.name; "installed $($p.PackageFullName) $($p.Architecture)"
 $app = "$($p.PackageFamilyName)!Mivo"
+if ($Part -eq 'kit') {
+  # Microsoft's own check of the package, the one the Store runs too
+  $a = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\App Certification Kit\appcert.exe"; $ErrorActionPreference = 'Continue'
+  Remove-AppxPackage $p.PackageFullName; & $a reset | Out-Null; & $a test -appxpackagepath $T\try.msixbundle -reportoutputpath $Shots\kit.xml | Select-Object -Last 15
+  [xml]$r = Get-Content $Shots\kit.xml; $r.REPORT.REQUIREMENTS.REQUIREMENT.TEST | ForEach-Object { "$($_.RESULT.InnerText)  $($_.NAME)  $(if ($_.RESULT.InnerText -ne 'PASS') { ($_.MESSAGES.MESSAGE.TEXT -join ' | ') })" }
+  "overall $($r.REPORT.OVERALL_RESULT)"; if ($r.REPORT.OVERALL_RESULT -ne 'FAIL' -and $r.REPORT.OVERALL_RESULT) { 'ALL OK'; exit 0 }; exit 1
+}
 
 # mivoo.cloud is this computer
 $cnf = "[req]`ndistinguished_name=d`nx509_extensions=e`nprompt=no`n[d]`nCN=mivoo.cloud`n[e]`nsubjectAltName=DNS:mivoo.cloud,DNS:www.mivoo.cloud`nbasicConstraints=critical,CA:TRUE`nextendedKeyUsage=serverAuth"

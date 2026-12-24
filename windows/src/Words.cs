@@ -8,7 +8,7 @@ namespace Mivo
     {
         public static string Lang
         {
-            get => Kept.Now.lang ?? (CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "en" ? "en" : CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ku" ? "ku" : "ar");
+            get => Kept.Now.lang ?? ("ar");
             set { if ((value == "ar" || value == "en" || value == "ku") && value != Kept.Now.lang) { Kept.Now.lang = value; Kept.Save(); } }
         }
         public static bool Rtl => Lang != "en";

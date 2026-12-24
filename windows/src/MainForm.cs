@@ -27,7 +27,7 @@ namespace Mivo
             Text = "Mivo"; Icon = Host.Icon; AutoScaleMode = AutoScaleMode.Dpi; AutoScaleDimensions = new SizeF(96, 96); MinimumSize = new Size(480, 480);
             var k = Kept.Now; var area = Screen.PrimaryScreen.WorkingArea;
             if (k.at != null && k.at.Length == 4 && Screen.AllScreens.Any(s => s.WorkingArea.IntersectsWith(new Rectangle(k.at[0] + 40, k.at[1] + 10, 200, 40)))) { StartPosition = FormStartPosition.Manual; Bounds = new Rectangle(k.at[0], k.at[1], k.at[2], k.at[3]); if (k.max) WindowState = FormWindowState.Maximized; }
-            else { StartPosition = FormStartPosition.CenterScreen; ClientSize = new Size(Math.Min(1360, area.Width * 9 / 10), Math.Min(860, area.Height * 9 / 10)); if (area.Width < 1500) WindowState = FormWindowState.Maximized; }
+            else { StartPosition = FormStartPosition.CenterScreen; ClientSize = new Size(Math.Min(1360, area.Width * 9 / 10), Math.Min(860, area.Height * 9 / 10)); WindowState = FormWindowState.Maximized; }
             Paint0(); Controls.Add(cover); Controls.Add(web); cover.BringToFront();
             late.Tick += (o, e) => Uncover(); retry.Tick += (o, e) => { if (off) Home(); };
             NetworkChange.NetworkAvailabilityChanged += (o, e) => { if (e.IsAvailable) try { BeginInvoke((Action)(async () => { await Task.Delay(1500); if (off) Home(); })); } catch (InvalidOperationException) { } };

@@ -115,7 +115,7 @@ namespace Mivo
             {
                 p.PrinterName = printer;
                 // a printer already set to this paper keeps its own form: receipt drivers know best how long a roll is
-                double own = kind == "label" ? 0 : Printers.OwnWidth(printer), off = Math.Abs(own - a.Width);
+                double own = Printers.OwnWidth(printer), off = Math.Abs(own - a.Width);
                 p.MediaSize = own > 0 && off <= (kind == "receipt" ? 11 : 3) ? CoreWebView2PrintMediaSize.Default : CoreWebView2PrintMediaSize.Custom;
             }
             return p;

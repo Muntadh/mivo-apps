@@ -18,7 +18,7 @@ namespace Mivo
         public const string Home = "https://mivoo.cloud/?app=windows", Ui = "https://mivoo.cloud/api/__app/", Drawer = "http://127.0.0.1:17662/";
         public static readonly string Version = Assembly.GetExecutingAssembly().GetName().Version.ToString(3);
         static Task<CoreWebView2Environment> env;
-        public static Task<CoreWebView2Environment> Env => env ?? (env = CoreWebView2Environment.CreateAsync(null, Path.Combine(Kept.Folder, "WebView2"), new CoreWebView2EnvironmentOptions { AreBrowserExtensionsEnabled = false }));
+        public static Task<CoreWebView2Environment> Env => env ?? (env = CoreWebView2Environment.CreateAsync(null, Path.Combine(Kept.Folder, "WebView2"), new CoreWebView2EnvironmentOptions { AreBrowserExtensionsEnabled = false, ScrollBarStyle = CoreWebView2ScrollbarStyle.FluentOverlay }));
 
         public static bool Ours(string url) => Uri.TryCreate(url, UriKind.Absolute, out Uri u) && u.Scheme == "https" && (u.Host == "mivoo.cloud" || u.Host == "www.mivoo.cloud") && u.IsDefaultPort;
         public static Stream Part(string name) => Assembly.GetExecutingAssembly().GetManifestResourceStream(name);

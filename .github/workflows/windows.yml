@@ -33,7 +33,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [windows-latest]
-        part: [open, sell, papers, sizes]
+        part: [open, sell, papers, sizes, kit, pics-ar, pics-en]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4

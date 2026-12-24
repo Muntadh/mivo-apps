@@ -1,7 +1,7 @@
 {
-  "about": "From Partner Center, Product identity. None of this is secret. Until the name is reserved, builds carry a made-up identity and can only be tried.",
-  "name": "MivoTry.MivoStore",
-  "publisher": "CN=Mivo Try",
-  "publisherName": "Mivo",
+  "about": "From Partner Center, Product identity. None of this is secret; the Store signs the package itself.",
+  "name": "madarerp.MIVO",
+  "publisher": "CN=D0A1F4E6-D6BA-4989-A3ED-2B6885F1743C",
+  "publisherName": "madar_erp",
   "display": "Mivo Store"
 }

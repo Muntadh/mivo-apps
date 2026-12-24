@@ -42,7 +42,7 @@
 
   // a shop's computer has a scanner at the counter, which types; the phone's camera button is not for it
   document.addEventListener('DOMContentLoaded',function(){
-    var s=document.createElement('style');s.textContent='.ia-scan{display:none!important}';document.head.appendChild(s);
+    var s=document.createElement('style');s.textContent='.ia-scan{display:none!important}#axside{overflow-x:hidden!important}';document.head.appendChild(s);
     // «طابعات هاي الحاسبة» in the account menu, above signing out
     new MutationObserver(function(){var m=document.getElementById('axup'),o=m&&m.querySelector('[data-out]');if(!o||m.querySelector('[data-mvpr]')||!S.menu)return;
       var b=document.createElement('button');b.type='button';b.className='axi';b.setAttribute('data-mvpr','');
