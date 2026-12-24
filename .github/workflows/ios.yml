@@ -106,7 +106,7 @@ jobs:
   upload:
     if: ${{ inputs.upload }}
     needs: [build]
-    runs-on: macos-26
+    runs-on: macos-26-intel # a shorter queue than the Apple-chip Macs
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
