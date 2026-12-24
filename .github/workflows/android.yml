@@ -122,7 +122,7 @@ jobs:
       matrix:
         include:
           - { name: steps-open, api: 36, target: google_apis, stand-in: true }
-          - { name: steps-store, api: 36, target: google_apis, stand-in: true }
+          - { name: steps-store, api: 36, target: google_apis, stand-in: true, gpu: guest } # the store's street brings the usual drawing without a graphics card down
           - { name: steps-sideways, api: 36, target: google_apis, stand-in: true }
           - { name: steps-scan, api: 36, target: google_apis, stand-in: true }
           - { name: steps-print, api: 36, target: google_apis, stand-in: true }
@@ -132,6 +132,7 @@ jobs:
           - { name: pictures-tablet10, api: 36, target: google_apis, stand-in: true }
           - { name: old-phone, api: 28, target: google_apis }
           - { name: live, api: 36, target: google_apis }
+          - { name: live-store, api: 36, target: google_apis, gpu: guest }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -161,7 +162,7 @@ jobs:
           profile: pixel_7
           ram-size: 4096M
           disable-animations: true # drawn without a graphics card, Mivo's moving parts would stop the emulator
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -camera-back virtualscene -camera-front none ${{ matrix.stand-in && '-dns-server 127.0.0.1' || '' }}
+          emulator-options: -no-window -gpu ${{ matrix.gpu || 'swiftshader_indirect' }} -noaudio -no-boot-anim -no-snapshot -camera-back virtualscene -camera-front none ${{ matrix.stand-in && '-dns-server 127.0.0.1' || '' }}
           script: bash android/test/try.sh ${{ matrix.name }}
       - name: Keep the pictures in a branch of their own (android-pictures-…)
         if: ${{ always() && github.ref != 'refs/heads/main' }}

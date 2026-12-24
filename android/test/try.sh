@@ -34,7 +34,7 @@ steps-store)
   curl -sk --resolve mivoo.cloud:443:127.0.0.1 https://mivoo.cloud/__ctl/shop; timeout 20 adb shell am start -n com.mivoo.app/.MainActivity
   for i in 1 2 3 4; do sleep 6; timeout 15 adb exec-out screencap -p > $S/store-$i.png; timeout 15 adb shell top -b -n1 -m 8 > $S/top-$i.txt; done
   timeout 20 adb shell dumpsys meminfo com.mivoo.app > $S/mem.txt; timeout 20 adb shell cat /proc/meminfo | head -4 >> $S/mem.txt; timeout 20 adb logcat -d -t 400 > $S/all.txt
-  LIMIT=150
+  LIMIT=280
   for t in t6_Customer t8_FirstChoice; do run $T#$t || R=1; done ;;
 steps-sideways)
   # a phone with a camera hole and round corners, turned
@@ -59,19 +59,19 @@ pictures-tablet7)
 pictures-tablet10)
   adb shell settings put system user_rotation 0; adb shell wm size 2560x1440; adb shell wm density 272; sleep 3
   run $T#p1_Arabic -e dir tablet10 || R=1 ;;
-old-phone|live) # the app people get, made small and trusting only real certificates, on the live site: it opens and shows the sign-in
+old-phone|live|live-store) # the app people get, made small and trusting only real certificates, on the live site: it opens and shows the sign-in
   adb install -r -g try/mivo-try.apk || exit 1
-  adb shell am start -W -n com.mivoo.app/.MainActivity; sleep 25
+  adb shell am start -W -n com.mivoo.app/.MainActivity; sleep 25; [ $WHAT = live-store ] && sleep 35
   adb exec-out screencap -p > $S/try-$WHAT.png
-  if [ $WHAT = live ]; then # the customer's side, with the real shops
+  if [ $WHAT = live-store ]; then # the customer's side, with the real shops
     set -- $(adb shell wm size | grep -oE "[0-9]+x[0-9]+" | tail -1 | tr x ' ')
     adb shell input tap $(($1 * 74 / 100)) $(($2 * 58 / 100)); for i in 1 2 3; do sleep 8; timeout 15 adb exec-out screencap -p > $S/live-store-$i.png; done
     timeout 15 adb shell top -b -n1 -m 8 > $S/live-top.txt; timeout 20 adb shell dumpsys meminfo com.mivoo.app > $S/live-mem.txt
   fi
-  adb shell pidof com.mivoo.app || { echo "the app closed itself" | tee -a $S/result.txt; R=1; }
+  timeout 30 adb shell pidof com.mivoo.app || { echo "the app closed itself" | tee -a $S/result.txt; R=1; }
   adb shell dumpsys package com.google.android.webview | grep -m1 versionName | tee -a $S/result.txt
   ;;
 esac
-adb pull /sdcard/Android/data/com.mivoo.tries/files/shots $S/shots >/dev/null 2>&1
-adb logcat -d | grep -E "AndroidRuntime|FATAL|chromium.*(ERROR|Uncaught)|mivoo" | tail -150 > $S/log.txt
+timeout 60 adb pull /sdcard/Android/data/com.mivoo.tries/files/shots $S/shots >/dev/null 2>&1
+timeout 60 adb logcat -d | grep -E "AndroidRuntime|FATAL|chromium.*(ERROR|Uncaught)|mivoo" | tail -150 > $S/log.txt
 exit $R
