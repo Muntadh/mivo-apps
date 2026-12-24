@@ -52,7 +52,7 @@ const answer = async (q, a) => {
   }
   if (u.pathname === '/' && shopper) {
     shopper = false; a.writeHead(200, { 'content-type': 'text/html', 'cache-control': 'no-store' });
-    return a.end("<!doctype html><script>localStorage.setItem('mv-side','shop');location.replace('/store')</script>");
+    return a.end("<!doctype html><script>localStorage.setItem('mv-app-side','shop');location.replace('/store?app=1')</script>");
   }
   if (q.method === 'GET' && u.pathname === '/api/public/stores') { // the customers' store, with this one made-up shop in it
     const st = { slug: 'nukhba', name: 'النخبة للأجهزة المنزلية', mode: 'shop', logo: false, about: 'أجهزة منزلية بضمان سنة', city: 'بغداد', type: 'electronics', n: 6 };

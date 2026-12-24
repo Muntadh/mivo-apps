@@ -79,6 +79,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var stage: FrameLayout
     private lateinit var foot: View
     private lateinit var head: View
+    private var under = 0
+    private var bar = 0
     private lateinit var web: WebView
     private lateinit var lock: AppLock
     private var offline: Offline? = null
@@ -120,7 +122,7 @@ class MainActivity : AppCompatActivity() {
             val i = w.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
             val key = w.getInsets(WindowInsetsCompat.Type.ime()).bottom
             stage.setPadding(i.left, i.top, i.right, maxOf(i.bottom, key))
-            foot.layoutParams = foot.layoutParams.apply { height = i.bottom }
+            under = i.bottom; foot(bar)
             head.layoutParams = head.layoutParams.apply { height = i.top }
             w
         }
@@ -248,6 +250,9 @@ class MainActivity : AppCompatActivity() {
 
     private fun tellLock() { lock.kind?.let { tell(JSONObject().put("t", "lock").put("on", lock.on).put("kind", it)) } }
 
+    /** the strip under the page, as high as the phone's own and the page's bottom bar together */
+    private fun foot(barHeight: Int) { bar = barHeight; foot.layoutParams = foot.layoutParams.apply { height = under + bar } }
+
     private fun rgb(m: JSONObject, k: String) = m.optJSONArray(k)?.let { Color.rgb(it.optInt(0), it.optInt(1), it.optInt(2)) }
 
     private fun heard(from: WebView, data: String, main: Boolean) {
@@ -264,10 +269,10 @@ class MainActivity : AppCompatActivity() {
                 Words.lang = m.optString("lang")
                 val c = Color.rgb(m.optInt("r"), m.optInt("g"), m.optInt("b"))
                 dark = m.optBoolean("dark")
-                head.setBackgroundColor(c); root.setBackgroundColor(rgb(m, "page") ?: c); foot.setBackgroundColor(rgb(m, "foot") ?: c)
+                head.setBackgroundColor(c); root.setBackgroundColor(rgb(m, "page") ?: c); foot.setBackgroundColor(rgb(m, "foot") ?: c); foot(m.optInt("bar"))
                 bars()
             }
-            "edge" -> { rgb(m, "page")?.let(root::setBackgroundColor); rgb(m, "foot")?.let(foot::setBackgroundColor) }
+            "edge" -> { rgb(m, "page")?.let(root::setBackgroundColor); rgb(m, "foot")?.let(foot::setBackgroundColor); foot(m.optInt("bar")) }
             "scan" -> scan(m.optBoolean("many"))
             "got" -> scanner?.got(m.optBoolean("ok"), m.optString("text").take(120))
             "lock" -> lock.change(m.optBoolean("on")) { tellLock() }
@@ -450,12 +455,8 @@ class MainActivity : AppCompatActivity() {
             if (!r.isForMainFrame) return false
             if (!ours(u.toString())) { leave(u); return true }
             val path = u.path ?: "/"
-            if (w === web && inStore(u.toString())) {
-                if (inStore(w.url)) return false
-                // chosen as a customer on the first screen: the store is the app. Otherwise it is a page over the system
-                w.evaluateJavascript("(function(){try{return localStorage.getItem('mv-side')}catch(e){return ''}})()") { if (it == "\"shop\"") w.loadUrl(u.toString()) else openSide(u) }
-                return true
-            }
+            // the site opens the store as the whole app for a customer (/store?app=1); otherwise a shop's page is a page over the system
+            if (w === web && inStore(u.toString())) { if (inStore(w.url) || u.getQueryParameter("app") != null) return false; openSide(u); return true }
             if (w === web && SIDE.any { path == it || path.startsWith("$it/") || path == "$it.html" }) { openSide(u); return true }
             if (w !== web && path == "/") { side?.close(); return true } // the side page's own way home closes it
             return false

@@ -18,9 +18,13 @@ object Bridge {
     return seen[c]}
   function colour(el){for(var c;el;el=el.parentElement)if(c=solid(getComputedStyle(el).backgroundColor))return c;return null}
   // what stands behind the phone's own strips: the bottom bar's colour below, the page's at the sides of a turned phone
-  function edges(){try{var b=colour(document.body);return {foot:colour(document.elementFromPoint(innerWidth/2,innerHeight-3))||b,page:colour(document.elementFromPoint(2,innerHeight/2))||b}}catch(e){return {}}}
-  var edge='';
+  // (a bar is as wide as the page: a button that happens to stand there is not one; its height lets the colour go on beside the camera)
+  function edges(){try{var b=colour(document.body),f=b,h=0,c,r;
+    for(var el=document.elementFromPoint(innerWidth/2,innerHeight-3);el;el=el.parentElement){r=el.getBoundingClientRect();if(r.width>innerWidth*.96&&(c=solid(getComputedStyle(el).backgroundColor))){f=c;if(r.height<innerHeight/3)h=r.height;break}}
+    return {foot:f,bar:Math.round(h*devicePixelRatio),page:colour(document.elementFromPoint(2,innerHeight/2))||b}}catch(e){return {}}}
+  var edge='',store=null;
   function post(m){
+    if(store&&m&&m.t==='bars'&&!m.own){store();return}
     if(m&&m.t==='bars'){var x=edges();edge=JSON.stringify(x);m=Object.assign({},m,x)}
     N.postMessage(JSON.stringify(m))}
   if(window.top===window)document.addEventListener('DOMContentLoaded',function(){
@@ -84,8 +88,8 @@ object Bridge {
       return null};
     var tint=function(){due=0;if(!document.body)return;var c=top1(document.elementFromPoint(innerWidth/2,2)||document.body);if(!c)return;
       var h=document.documentElement,l=h.lang==='ckb'?'ku':h.lang||'ar',s=c.join()+l+h.dataset.theme;if(s===was)return;was=s;
-      post({t:'bars',r:c[0],g:c[1],b:c[2],dark:(c[0]*299+c[1]*587+c[2]*114)/1000<128,lang:l})};
-    var soon=function(){if(!due)due=setTimeout(tint,120)};
+      post({t:'bars',own:1,r:c[0],g:c[1],b:c[2],dark:(c[0]*299+c[1]*587+c[2]*114)/1000<128,lang:l})};
+    var soon=function(){if(!due)due=setTimeout(tint,120)};store=soon;
     document.addEventListener('DOMContentLoaded',function(){
       new MutationObserver(soon).observe(document.documentElement,{attributes:true,childList:true,subtree:true,attributeFilter:['data-theme','lang']});
       addEventListener('scroll',soon,{passive:true});tint()});
