@@ -114,13 +114,18 @@ jobs:
     needs: [build, release]
     permissions: { contents: write } # only for the pictures' own branches
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { name: steps, api: 36, target: google_apis }
-          - { name: pictures, api: 36, target: google_apis }
+          - { name: steps-open, api: 36, target: google_apis, stand-in: true }
+          - { name: steps-scan, api: 36, target: google_apis, stand-in: true }
+          - { name: steps-print, api: 36, target: google_apis, stand-in: true }
+          - { name: pictures-ar, api: 36, target: google_apis, stand-in: true }
+          - { name: pictures-en, api: 36, target: google_apis, stand-in: true }
+          - { name: pictures-tablet7, api: 36, target: google_apis, stand-in: true }
+          - { name: pictures-tablet10, api: 36, target: google_apis, stand-in: true }
           - { name: old-phone, api: 28, target: google_apis }
           - { name: live, api: 36, target: google_apis }
     steps:
@@ -130,7 +135,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { name: "mivo-android-${{ github.run_number }}", path: try }
       - name: Stand-in for mivoo.cloud, its address, and a receipt printer
-        if: matrix.name == 'steps' || matrix.name == 'pictures'
+        if: matrix.stand-in
         run: |
           sudo "$(which node)" android/test/server.mjs try/site.pem try/site.key > server.log 2>&1 &
           python3 android/test/printer.py /tmp/shots/printer > printer.log 2>&1 &
@@ -150,8 +155,8 @@ jobs:
           arch: x86_64
           profile: pixel_7
           ram-size: 4096M
-          disable-animations: false
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -camera-back virtualscene -camera-front none ${{ (matrix.name == 'steps' || matrix.name == 'pictures') && '-dns-server 127.0.0.1' || '' }}
+          disable-animations: true # drawn without a graphics card, Mivo's moving parts would stop the emulator
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -camera-back virtualscene -camera-front none ${{ matrix.stand-in && '-dns-server 127.0.0.1' || '' }}
           script: bash android/test/try.sh ${{ matrix.name }}
       - name: Keep the pictures in a branch of their own (android-pictures-…)
         if: ${{ always() && github.ref != 'refs/heads/main' }}

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Runs on the workflow's computer once the emulator is up: try.sh steps | pictures | old-phone | live
+# Runs on the workflow's computer once the emulator is up: try.sh steps-… | pictures-… | old-phone | live
 set -u
 WHAT=$1; S=/tmp/shots; mkdir -p $S
 adb wait-for-device; adb root >/dev/null; sleep 3; adb wait-for-device
@@ -20,27 +20,31 @@ run() { # class#method…, more arguments
 }
 T=com.mivoo.tries.MivoTest; PKG=com.mivoo.tries; R=0
 case $WHAT in
-steps)
-  adb install -r -g try/app.apk && adb install -r try/test.apk && adb install -r -g try/tries.apk || exit 1
+steps-*|pictures-*)
+  adb install -r -g try/app.apk && adb install -r try/test.apk && adb install -r -g try/tries.apk || exit 1 ;;&
+steps-open)
+  for t in t1_FirstOpenWithoutInternet t2_SignInAndBack; do run $T#$t || R=1; done
+  adb shell locksettings set-pin 1234
+  run $T#t5_Lock || R=1 ;;
+steps-scan)
   # the barcode hangs on the wall that the emulator's camera looks at
   adb emu virtualscene-image wall "$PWD/android/app/src/androidTest/assets/ean13.png"
   PKG=com.mivoo.app.test; run com.mivoo.app.PartsTest || R=1; PKG=com.mivoo.tries
-  for t in t1_FirstOpenWithoutInternet t2_SignInAndBack t3_Scan t4_Print; do run $T#$t || R=1; done
-  adb shell locksettings set-pin 1234
-  run $T#t5_Lock || R=1
+  run $T#t3_Scan || R=1 ;;
+steps-print)
+  run $T#t4_Print || R=1
   adb pull /data/data/com.mivoo.app/cache/files $S/files >/dev/null 2>&1
   F=$(find $S/files -name "*.pdf" -size +4k | head -1); head -c 4 "$F" | grep -q PDF || { echo "no real PDF" | tee -a $S/result.txt; R=1; }
-  [ "$(grep -c "^receipt" printer.log)" -ge 3 ] && ! grep -q BAD printer.log || { echo "the printer did not get its receipts" | tee -a $S/result.txt; R=1; }
-  ;;
-pictures)
-  adb install -r -g try/app.apk && adb install -r try/test.apk && adb install -r -g try/tries.apk || exit 1
+  [ "$(grep -c "^receipt" printer.log)" -ge 3 ] && ! grep -q BAD printer.log || { echo "the printer did not get its receipts" | tee -a $S/result.txt; R=1; } ;;
+pictures-ar|pictures-en)
   adb shell wm size 1080x2000; adb shell wm density 400; sleep 3
-  run $T#p1_Arabic,$T#p2_English -e dir phone || R=1
+  case $WHAT in *ar) run $T#p1_Arabic -e dir phone;; *) run $T#p2_English -e dir phone;; esac || R=1 ;;
+pictures-tablet7)
   adb shell wm size 1080x1920; adb shell wm density 288; sleep 3
-  run $T#p1_Arabic -e dir tablet7 || R=1
+  run $T#p1_Arabic -e dir tablet7 || R=1 ;;
+pictures-tablet10)
   adb shell settings put system user_rotation 0; adb shell wm size 2560x1440; adb shell wm density 272; sleep 3
-  run $T#p1_Arabic -e dir tablet10 || R=1
-  ;;
+  run $T#p1_Arabic -e dir tablet10 || R=1 ;;
 old-phone|live) # the app people get, made small and trusting only real certificates, on the live site: it opens and shows the sign-in
   adb install -r -g try/mivo-try.apk || exit 1
   adb shell am start -W -n com.mivoo.app/.MainActivity; sleep 25
