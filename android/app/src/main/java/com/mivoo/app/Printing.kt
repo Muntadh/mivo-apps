@@ -119,7 +119,9 @@ class PrintJob private constructor(private val a: MainActivity, html: String, ti
     }.getOrDefault(1)
 
     private fun send() = pdf(true) { f ->
-        if (f == null) system() else { a.share(f, "application/pdf"); finish() }
+        if (f != null) { a.share(f, "application/pdf"); finish() }
+        else if (a.getSystemService(Context.PRINT_SERVICE) != null) system()
+        else { a.say(Words.t("file.bad")); finish() }
     }
 
     private fun receipt(p: ReceiptPrinter) {
