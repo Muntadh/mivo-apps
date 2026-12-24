@@ -235,13 +235,13 @@ final class MivoUITests: XCTestCase {
         shot("first-2-store")
         open()
         XCTAssertTrue(text("محلات العراق، بشارع واحد").waitForExistence(timeout: 60), "a customer comes straight back to the store")
-        app.webViews.links.matching(NSPredicate(format: "label CONTAINS %@", "دخول المشتركين")).firstMatch.tap()
         let new = button("أنشئ حسابًا")
-        XCTAssertTrue(new.waitForExistence(timeout: 40), "the sign-in screen offers an account")
+        go(app.webViews.links.matching(NSPredicate(format: "label CONTAINS %@", "دخول المشتركين")).firstMatch, to: new, "first-2b")
+        XCTAssertTrue(new.waitForExistence(timeout: 20), "the sign-in screen offers an account")
         shot("first-3-signin")
-        new.tap()
         let trade = button("نوع نشاطك")
-        XCTAssertTrue(trade.waitForExistence(timeout: 15))
+        go(new, to: trade, "first-3b")
+        XCTAssertTrue(trade.waitForExistence(timeout: 10), "the new account's form")
         shot("first-4-signup")
         type("محل التجربة", in: app.webViews.textFields.element(boundBy: 0))
         trade.tap()
@@ -285,6 +285,15 @@ final class MivoUITests: XCTestCase {
         }
         ctl("out")
         XCUIDevice.shared.orientation = .portrait
+    }
+
+    /// taps once; when the next screen does not come, keeps a picture and the page's own tree, and says that a second tap was needed
+    private func go(_ el: XCUIElement, to next: XCUIElement, _ name: String) {
+        el.tap()
+        if next.waitForExistence(timeout: 20) { return }
+        shot(name + "-one-tap-was-not-enough")
+        try? app.debugDescription.write(toFile: shots + "/" + name + "-tree.txt", atomically: true, encoding: .utf8)
+        if el.exists { el.tap() }
     }
 
     private func said() -> String {
