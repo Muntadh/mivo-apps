@@ -98,11 +98,13 @@ class MivoTest {
     @Test fun t6_Customer() {
         ctl("up"); ctl("out"); ctl("ar"); ctl("light"); ctl("shop")
         open()
-        need(words("متجر|المحلات"), "the store opens", 60000)
+        need(words("ثلاجة 16"), "the store opens", 60000)
         shot("t-store", 4000)
         assertTrue("the store is not a page over the system", d.findObject(id("side_done")) == null)
         d.setOrientationLeft(); shot("t-store-sideways", 3000)
         d.setOrientationNatural(); Thread.sleep(2000)
+        need(words("دخول المشتركين"), "the way to the system").click()
+        need(By.clazz("android.widget.EditText"), "the system's sign-in", 60000); shot("t-store-to-system", 2500)
         d.pressBack()
         assertTrue("back leaves the app", d.wait(Until.gone(By.pkg("com.mivoo.app").depth(0)), 8000))
     }

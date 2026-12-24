@@ -54,8 +54,12 @@ const answer = async (q, a) => {
     shopper = false; a.writeHead(200, { 'content-type': 'text/html', 'cache-control': 'no-store' });
     return a.end("<!doctype html><script>localStorage.setItem('mv-side','shop');location.replace('/store')</script>");
   }
-  const open = q.method === 'GET' && /^\/api\/(public\/stores?|img)(\/|$)/.test(u.pathname); // what any visitor of the store sees
-  if (u.pathname.startsWith('/api/') && !open) {
+  if (q.method === 'GET' && u.pathname === '/api/public/stores') { // the customers' store, with this one made-up shop in it
+    const st = { slug: 'nukhba', name: 'النخبة للأجهزة المنزلية', mode: 'shop', logo: false, about: 'أجهزة منزلية بضمان سنة', city: 'بغداد', type: 'electronics', n: 6 };
+    const it = [['ثلاجة 16 قدم', 685000], ['غسالة 9 كغم', 540000], ['مكيف 1.5 طن', 795000], ['مكنسة 2200 واط', 118000], ['ميكروويف 30 لتر', 132000], ['خلاط 1.5 لتر', 42000]];
+    return json(200, { stores: [st], items: it.map(([name, price], i) => ({ slug: st.slug, store: st.name, id: 'p' + i, name, price, img: 1, out: false })) });
+  }
+  if (u.pathname.startsWith('/api/')) {
     q.resume();
     const k = q.method + ' ' + u.pathname;
     if (k === 'POST /api/login') { signed = true; return json(200, { ok: true }); }
@@ -64,7 +68,7 @@ const answer = async (q, a) => {
     return shop[k] !== undefined ? json(200, lang === 'en' ? english(shop[k]) : shop[k]) : json(q.method === 'GET' ? 404 : 200, q.method === 'GET' ? { error: '-' } : { ok: true });
   }
   try {
-    const v = await live(open ? u.pathname + u.search : u.pathname);
+    const v = await live(u.pathname);
     const h = {};
     for (const n of ['content-type', 'cache-control', 'content-security-policy', 'location', 'service-worker-allowed']) if (v.h[n]) h[n] = v.h[n];
     a.writeHead(v.s, h); a.end(v.b);

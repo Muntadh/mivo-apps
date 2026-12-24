@@ -54,6 +54,7 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.webkit.WebSettingsCompat
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
@@ -77,6 +78,7 @@ class MainActivity : AppCompatActivity() {
     lateinit var behind: FrameLayout; private set
     private lateinit var stage: FrameLayout
     private lateinit var foot: View
+    private lateinit var head: View
     private lateinit var web: WebView
     private lateinit var lock: AppLock
     private var offline: Offline? = null
@@ -105,11 +107,12 @@ class MainActivity : AppCompatActivity() {
         dark = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
 
         root = FrameLayout(this).apply { setBackgroundColor(getColor(R.color.ground)) }
-        foot = View(this)
+        foot = View(this); head = View(this)
         behind = FrameLayout(this)
-        stage = FrameLayout(this).apply { setBackgroundColor(getColor(R.color.ground)) }
+        stage = FrameLayout(this) // no colour of its own: around it show the page's colour at the sides, the header's above and the bottom bar's below
         root.addView(behind, FrameLayout.LayoutParams(1, 1)) // one pixel is enough to stay attached; the paper itself is as wide as it needs
         root.addView(foot, FrameLayout.LayoutParams(MATCH_PARENT, 0, Gravity.BOTTOM))
+        root.addView(head, FrameLayout.LayoutParams(MATCH_PARENT, 0, Gravity.TOP))
         root.addView(stage, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
         behind.clipChildren = false
         setContentView(root)
@@ -118,6 +121,7 @@ class MainActivity : AppCompatActivity() {
             val key = w.getInsets(WindowInsetsCompat.Type.ime()).bottom
             stage.setPadding(i.left, i.top, i.right, maxOf(i.bottom, key))
             foot.layoutParams = foot.layoutParams.apply { height = i.bottom }
+            head.layoutParams = head.layoutParams.apply { height = i.top }
             w
         }
         bars()
@@ -172,9 +176,16 @@ class MainActivity : AppCompatActivity() {
         if (BuildConfig.DEBUG) WebView.setWebContentsDebuggingEnabled(true)
     }
 
+    override fun onConfigurationChanged(c: android.content.res.Configuration) { super.onConfigurationChanged(c); if (::root.isInitialized && scanner == null) bars() }
+
     /** the clock and the battery stand on the page's own colours */
     private fun bars() {
-        WindowCompat.getInsetsController(window, window.decorView).apply { isAppearanceLightStatusBars = !dark; isAppearanceLightNavigationBars = !dark }
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            isAppearanceLightStatusBars = !dark; isAppearanceLightNavigationBars = !dark
+            // a phone on its side has no height to spare: the clock comes down with a finger from the top edge
+            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            if (resources.configuration.screenHeightDp < 480) hide(WindowInsetsCompat.Type.statusBars()) else show(WindowInsetsCompat.Type.statusBars())
+        }
     }
 
     private fun watchNetwork() {
@@ -237,6 +248,8 @@ class MainActivity : AppCompatActivity() {
 
     private fun tellLock() { lock.kind?.let { tell(JSONObject().put("t", "lock").put("on", lock.on).put("kind", it)) } }
 
+    private fun rgb(m: JSONObject, k: String) = m.optJSONArray(k)?.let { Color.rgb(it.optInt(0), it.optInt(1), it.optInt(2)) }
+
     private fun heard(from: WebView, data: String, main: Boolean) {
         val m = runCatching { JSONObject(data) }.getOrNull() ?: return
         when (m.optString("t")) {
@@ -251,10 +264,10 @@ class MainActivity : AppCompatActivity() {
                 Words.lang = m.optString("lang")
                 val c = Color.rgb(m.optInt("r"), m.optInt("g"), m.optInt("b"))
                 dark = m.optBoolean("dark")
-                root.setBackgroundColor(c); stage.setBackgroundColor(c)
-                foot.setBackgroundColor(m.optJSONArray("foot")?.let { Color.rgb(it.optInt(0), it.optInt(1), it.optInt(2)) } ?: c)
+                head.setBackgroundColor(c); root.setBackgroundColor(rgb(m, "page") ?: c); foot.setBackgroundColor(rgb(m, "foot") ?: c)
                 bars()
             }
+            "edge" -> { rgb(m, "page")?.let(root::setBackgroundColor); rgb(m, "foot")?.let(foot::setBackgroundColor) }
             "scan" -> scan(m.optBoolean("many"))
             "got" -> scanner?.got(m.optBoolean("ok"), m.optString("text").take(120))
             "lock" -> lock.change(m.optBoolean("on")) { tellLock() }

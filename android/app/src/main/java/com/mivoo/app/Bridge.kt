@@ -12,13 +12,21 @@ object Bridge {
   var N=window.MivoNative;if(!N||window.__mvPhone)return;
   Object.defineProperty(window,'__mvPhone',{value:'android'});
   var list=function(r,s){return Array.prototype.slice.call(r.querySelectorAll(s))};
-  function colour(el){
-    for(var c;el;el=el.parentElement){c=getComputedStyle(el).backgroundColor;if(c&&c!=='transparent'){try{
-      var k=document.createElement('canvas');k.width=k.height=1;var g=k.getContext('2d');g.fillStyle=c;g.fillRect(0,0,1,1);var d=g.getImageData(0,0,1,1).data;if(d[3]>200)return [d[0],d[1],d[2]]}catch(e){}}}
-    return null}
+  var seen={};
+  function solid(c){if(!c||c==='transparent')return null;if(!(c in seen)){seen[c]=null;try{
+    var k=document.createElement('canvas');k.width=k.height=1;var g=k.getContext('2d');g.fillStyle=c;g.fillRect(0,0,1,1);var d=g.getImageData(0,0,1,1).data;if(d[3]>200)seen[c]=[d[0],d[1],d[2]]}catch(e){}}
+    return seen[c]}
+  function colour(el){for(var c;el;el=el.parentElement)if(c=solid(getComputedStyle(el).backgroundColor))return c;return null}
+  // what stands behind the phone's own strips: the bottom bar's colour below, the page's at the sides of a turned phone
+  function edges(){try{var b=colour(document.body);return {foot:colour(document.elementFromPoint(innerWidth/2,innerHeight-3))||b,page:colour(document.elementFromPoint(2,innerHeight/2))||b}}catch(e){return {}}}
+  var edge='';
   function post(m){
-    if(m&&m.t==='bars'){try{var f=colour(document.elementFromPoint(innerWidth/2,innerHeight-3));if(f)m=Object.assign({},m,{foot:f})}catch(e){}}
+    if(m&&m.t==='bars'){var x=edges();edge=JSON.stringify(x);m=Object.assign({},m,x)}
     N.postMessage(JSON.stringify(m))}
+  if(window.top===window)document.addEventListener('DOMContentLoaded',function(){
+    var w8=0,look=function(){w8=0;if(!edge||document.querySelector('dialog[open],.axpop.on,#axdrw.on'))return;var x=edges(),s=JSON.stringify(x);if(s===edge)return;edge=s;N.postMessage(JSON.stringify(Object.assign({t:'edge'},x)))},
+      soon=function(){if(!w8)w8=setTimeout(look,400)};
+    new MutationObserver(soon).observe(document.body,{childList:true,subtree:true});addEventListener('resize',soon)});
   try{var w=window.webkit||{};w.messageHandlers={mivo:{postMessage:post}};window.webkit=w}catch(e){}
 
   // printing: a web view on Android ignores window.print(). The paper is taken as it stands at that moment, because Mivo tidies a receipt away right after.
@@ -71,9 +79,8 @@ object Bridge {
   if(window.top===window&&/^\/store(\.html|\/|$)/.test(location.pathname)){
     var was='',due=0;
     var top1=function(el){
-      for(var c,m;el;el=el.parentElement){c=getComputedStyle(el);m=/(?:rgba?|color|oklab|oklch)\([^()]*\)/.exec(c.backgroundImage);c=c.backgroundColor;
-        if(m&&/^rgba\(0, 0, 0, 0\)$|^transparent$/.test(c))c=m[0];
-        try{var k=document.createElement('canvas');k.width=k.height=1;var g=k.getContext('2d');g.fillStyle=c;g.fillRect(0,0,1,1);var d=g.getImageData(0,0,1,1).data;if(d[3]>200)return [d[0],d[1],d[2]]}catch(e){}}
+      for(var c,m;el;el=el.parentElement){c=getComputedStyle(el);m=/(?:rgba?|color|oklab|oklch)\([^()]*\)/.exec(c.backgroundImage);
+        if(c=solid(c.backgroundColor)||m&&solid(m[0]))return c}
       return null};
     var tint=function(){due=0;if(!document.body)return;var c=top1(document.elementFromPoint(innerWidth/2,2)||document.body);if(!c)return;
       var h=document.documentElement,l=h.lang==='ckb'?'ku':h.lang||'ar',s=c.join()+l+h.dataset.theme;if(s===was)return;was=s;
