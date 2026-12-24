@@ -74,6 +74,13 @@ final class MivoUITests: XCTestCase {
             open(screen)
             XCTAssertTrue(shop.waitForExistence(timeout: 40))
             Thread.sleep(forTimeInterval: 4)
+            if screen == "cash" {
+                // a bill with a few things on it, as at a real counter
+                for item in lang == "ar" ? ["خلاط", "محمصة خبز", "ميزان مطبخ"] : ["Blender", "Toaster", "Kitchen scale"] {
+                    let tile = app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", item)).firstMatch
+                    if tile.waitForExistence(timeout: 5) { tile.tap(); Thread.sleep(forTimeInterval: 0.6) } else { print("NO TILE", item) }
+                }
+            }
             shot(lang + "/" + name)
         }
         open("sale")

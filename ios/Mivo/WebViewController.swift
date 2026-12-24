@@ -43,7 +43,17 @@ final class WebViewController: UIViewController {
         web.scrollView.bounces = false
         web.isOpaque = false
         web.backgroundColor = .clear
-        fill(root, web)
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            // the clock and the battery stand on a strip of the page's colour, never half on the dark side menu
+            web.translatesAutoresizingMaskIntoConstraints = false
+            root.addSubview(web)
+            NSLayoutConstraint.activate([
+                web.topAnchor.constraint(equalTo: root.safeAreaLayoutGuide.topAnchor), web.bottomAnchor.constraint(equalTo: root.bottomAnchor),
+                web.leadingAnchor.constraint(equalTo: root.leadingAnchor), web.trailingAnchor.constraint(equalTo: root.trailingAnchor),
+            ])
+        } else {
+            fill(root, web)
+        }
 
         splash.backgroundColor = UIColor(named: "LaunchBackground")
         let logo = UIImageView(image: UIImage(named: "Logo"))
