@@ -140,9 +140,10 @@ jobs:
       - name: Try the app as a Mac window
         env: { TEST_RUNNER_SHOTS: "/tmp/shots" }
         run: |
-          bash ios/project.sh && cd ios && mkdir -p /tmp/shots
+          sed -i '' 's/^    SWIFT_VERSION: .*/&\n    SUPPORTS_MACCATALYST: "YES"/' ios/project.yml; sed -n '/^settings/,/^targets/p' ios/project.yml
+          bash ios/project.sh && cd ios && mkdir -p /tmp/shots; xcodebuild -project Mivo.xcodeproj -scheme Mivo -showdestinations | head -20
           xcodebuild test -project Mivo.xcodeproj -scheme Mivo -destination 'platform=macOS,variant=Mac Catalyst' \
-            SUPPORTS_MACCATALYST=YES CODE_SIGN_IDENTITY=- CODE_SIGN_ENTITLEMENTS= -only-testing:MivoUITests/MacTests \
+            CODE_SIGN_IDENTITY=- CODE_SIGN_ENTITLEMENTS= -only-testing:MivoUITests/MacTests \
             -resultBundlePath /tmp/result.xcresult -parallel-testing-enabled NO > /tmp/test.log 2>&1; R=$?
           grep -E "error:|SHOT|SIZE|Test Case|TEST|failed" /tmp/test.log | sort -u | head -60
           exit $R
