@@ -1,4 +1,4 @@
-# Builds the Mivo iPhone/iPad app (ios/) on a Mac runner. Every push checks that it compiles.
+# Builds the Mivo iPhone/iPad app (ios/) on a Mac runner (Xcode 26, which Apple requires). Every push compiles it and tries it.
 # "Run workflow" with "upload" signs it and sends it to App Store Connect (TestFlight), no Mac needed.
 # Repository secrets for the upload (see README.ar.md):
 #   APPLE_TEAM_ID      the 10-character Team ID of the Apple developer account
@@ -12,6 +12,80 @@ on:
   workflow_dispatch:
     inputs:
       upload:
+        description: "Sign and upload to App Store Connect (TestFlight)"
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Make the Xcode project
+        run: |
+          xcodebuild -version
+          brew install xcodegen
+          cd ios && xcodegen generate
+      - name: Build for the iPhone (no signing)
+        run: |
+          cd ios
+          xcodebuild -project Mivo.xcodeproj -scheme Mivo -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' \
+            CODE_SIGNING_ALLOWED=NO build | grep -E "error:|warning: .*Mivo/|BUILD" | sort -u | head -60
+          test "${PIPESTATUS[0]}" = 0
+  # the app on a simulated iPhone and iPad with a made-up shop (ios/test/server.mjs); the pictures are in the run's artifacts
+  try:
+    needs: build
+    runs-on: macos-26
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: iphone-69, device: "iPhone 17 Pro Max" }
+          - { name: iphone-63, device: "iPhone 17 Pro" }
+          - { name: ipad-13, device: "iPad Pro 13-inch (M5)" }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Stand-in for mivoo.cloud on this Mac
+        run: |
+          cd "$RUNNER_TEMP"
+          openssl req -x509 -newkey rsa:2048 -nodes -days 30 -keyout ca.key -out ca.pem -subj "/CN=Mivo test" 2>/dev/null
+          openssl req -newkey rsa:2048 -nodes -keyout site.key -out site.csr -subj "/CN=mivoo.cloud" 2>/dev/null
+          printf 'subjectAltName=DNS:mivoo.cloud,DNS:www.mivoo.cloud\nextendedKeyUsage=serverAuth\nbasicConstraints=CA:FALSE\n' > ext
+          openssl x509 -req -in site.csr -CA ca.pem -CAkey ca.key -CAcreateserial -days 30 -sha256 -extfile ext -out site.pem 2>/dev/null
+          echo "127.0.0.1 mivoo.cloud www.mivoo.cloud" | sudo tee -a /etc/hosts >/dev/null
+          sudo "$(which node)" "$GITHUB_WORKSPACE/ios/test/server.mjs" site.pem site.key > server.log 2>&1 &
+          sleep 4; cat server.log
+          curl -s --cacert ca.pem https://mivoo.cloud/__ctl/up
+      - name: The simulator
+        run: |
+          UDID=$(xcrun simctl list devices available -j | jq -r --arg d "${{ matrix.device }}" '[.devices[][] | select(.name==$d)][-1].udid')
+          test "$UDID" != null || { xcrun simctl list devices available; exit 1; }
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b | tail -1
+          xcrun simctl keychain "$UDID" add-root-cert "$RUNNER_TEMP/ca.pem"
+          xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState discharging --batteryLevel 100 --wifiBars 3 --cellularBars 4 --operatorName ""
+      - name: Try the app
+        env: { TEST_RUNNER_SHOTS: "/tmp/shots" }
+        run: |
+          brew install xcodegen && cd ios && xcodegen generate && mkdir -p /tmp/shots
+          xcodebuild test -project Mivo.xcodeproj -scheme Mivo -destination "id=$UDID" -resultBundlePath /tmp/result.xcresult \
+            -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO > /tmp/test.log 2>&1; R=$?
+          grep -E "error:|SHOT|Test Case|TEST|failed" /tmp/test.log | sort -u | head -60
+          exit $R
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tried-${{ matrix.name }}
+          path: |
+            /tmp/shots
+            /tmp/test.log
+            ${{ runner.temp }}/server.log
+          retention-days: 14
+  upload:
         description: "Sign and upload to App Store Connect (TestFlight)"
         type: boolean
         default: false
@@ -40,8 +114,8 @@ jobs:
         with: { name: "mivo-ios-${{ github.run_number }}", path: mivo-ios-project.zip, retention-days: 30 }
   upload:
     if: ${{ inputs.upload }}
-    needs: build
-    runs-on: macos-15
+    needs: [build, try]
+    runs-on: macos-26
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -63,7 +137,7 @@ jobs:
           AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$KEY" -authenticationKeyID "$KID" -authenticationKeyIssuerID "$ISS")
           xcodebuild -project Mivo.xcodeproj -scheme Mivo -configuration Release -destination 'generic/platform=iOS' \
             -archivePath "$RUNNER_TEMP/Mivo.xcarchive" archive \
-            DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Automatic CURRENT_PROJECT_VERSION="${{ github.run_number }}" "${AUTH[@]}" | tail -30
+            DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Automatic MIVO_ENTITLEMENTS=Mivo.entitlements CURRENT_PROJECT_VERSION="${{ github.run_number }}" "${AUTH[@]}" | tail -30
           cat > "$RUNNER_TEMP/export.plist" <<P
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">

@@ -1,35 +1,71 @@
 # Mivo iPhone/iPad app. Generate the Xcode project with XcodeGen (`cd ios && xcodegen`).
-# Built by .github/workflows/ios.yml; see README.ar.md.
+# Built by .github/workflows/ios.yml; see README.ar.md and docs/APP-STORE.ar.md.
 name: Mivo
 options:
   bundleIdPrefix: com.mivoo
-  deploymentTarget: { iOS: "15.0" }
+  deploymentTarget: { iOS: "16.0" }
   developmentLanguage: ar
 settings:
   base:
     MARKETING_VERSION: "1.0"
     CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.0"
 targets:
   Mivo:
     type: application
     platform: iOS
     sources: [Mivo]
-    scheme: {}
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.mivoo.app
         PRODUCT_NAME: Mivo
         TARGETED_DEVICE_FAMILY: "1,2"
-        SWIFT_VERSION: "5.0"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: Brand
+        CODE_SIGN_ENTITLEMENTS: $(MIVO_ENTITLEMENTS)
     info:
       path: Mivo/Info.plist
       properties:
         CFBundleDisplayName: "Mivo"
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleDevelopmentRegion: ar
+        CFBundleLocalizations: [ar, en]
         LSRequiresIPhoneOS: true
         ITSAppUsesNonExemptEncryption: false
-        UILaunchScreen: { UIColorName: LaunchBackground }
-        UIStatusBarStyle: UIStatusBarStyleLightContent
+        UILaunchScreen: { UIColorName: LaunchBackground, UIImageName: Logo }
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
         UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+          UISceneConfigurations:
+            UIWindowSceneSessionRoleApplication:
+              - UISceneConfigurationName: Main
+                UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).SceneDelegate
+        # the site is bound to the app: its offline copy (service worker) works, and no other site can reach the bridge
+        WKAppBoundDomains: [mivoo.cloud, www.mivoo.cloud]
+        NSCameraUsageDescription: "يستعمل Mivo الكاميرا عندما تمسح باركود مادة، أو تصوّر وصلًا للقارئ الذكي، أو تقرأ لوحة سيارة في كراج الوقوف."
+        NSMicrophoneUsageDescription: "يستعمل Mivo المايكروفون فقط عندما تضغط زر التسجيل في القارئ الذكي، ليحوّل كلامك إلى سند تراجعه بنفسك."
+        NSLocationWhenInUseUsageDescription: "يتأكد Mivo من موقعك عند تسجيل حضورك أو انصرافك، وعندما تختار شركتك أن تُفتح حساباتها في مكان العمل فقط."
+        NSFaceIDUsageDescription: "يستعمل Mivo بصمة الوجه لفتح التطبيق إذا شغّلت القفل."
+        NSPhotoLibraryAddUsageDescription: "يحفظ Mivo صورة الفاتورة أو الملصق في صورك فقط عندما تختار حفظ الصورة."
+        UIApplicationShortcutItems:
+          - { UIApplicationShortcutItemType: cash, UIApplicationShortcutItemTitle: shortcut_cash, UIApplicationShortcutItemIconSymbolName: cart.fill }
+          - { UIApplicationShortcutItemType: items, UIApplicationShortcutItemTitle: shortcut_items, UIApplicationShortcutItemIconSymbolName: shippingbox.fill }
+          - { UIApplicationShortcutItemType: sale, UIApplicationShortcutItemTitle: shortcut_sale, UIApplicationShortcutItemIconSymbolName: doc.text.fill }
+  MivoUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [MivoUITests]
+    dependencies: [{ target: Mivo }]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.mivoo.app.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TARGETED_DEVICE_FAMILY: "1,2"
+schemes:
+  Mivo:
+    build: { targets: { Mivo: all, MivoUITests: [test] } }
+    run: { config: Debug }
+    test: { config: Release, targets: [MivoUITests] }
+    archive: { config: Release }

@@ -1,0 +1,9 @@
+"CFBundleDisplayName" = "Mivo";
+"NSCameraUsageDescription" = "يستعمل Mivo الكاميرا عندما تمسح باركود مادة، أو تصوّر وصلًا للقارئ الذكي، أو تقرأ لوحة سيارة في كراج الوقوف.";
+"NSMicrophoneUsageDescription" = "يستعمل Mivo المايكروفون فقط عندما تضغط زر التسجيل في القارئ الذكي، ليحوّل كلامك إلى سند تراجعه بنفسك.";
+"NSLocationWhenInUseUsageDescription" = "يتأكد Mivo من موقعك عند تسجيل حضورك أو انصرافك، وعندما تختار شركتك أن تُفتح حساباتها في مكان العمل فقط.";
+"NSFaceIDUsageDescription" = "يستعمل Mivo بصمة الوجه لفتح التطبيق إذا شغّلت القفل.";
+"NSPhotoLibraryAddUsageDescription" = "يحفظ Mivo صورة الفاتورة أو الملصق في صورك فقط عندما تختار حفظ الصورة.";
+"shortcut_cash" = "الكاشير";
+"shortcut_items" = "المواد والمخزون";
+"shortcut_sale" = "فواتير البيع";
