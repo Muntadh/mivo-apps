@@ -88,7 +88,7 @@ const steps = {
     for (const [k, w] of [['items', 'w_items'], ['debts', 'w_parties'], ['accounts', 'w_fs'], ['profit', 'w_reports'], ['orders', 'w_shoporders']]) { await go(k && w); await wait(1500); await big(k); }
     await go('w_sales'); await page.locator('text=#172').first().click(); await wait(900); await big('invoice');
     await ctl('dark'); await page.reload(); await signedIn(); await wait(2500); await big('night'); await ctl('light');
-    await page.goto('https://mivoo.cloud/store/mivo-shop'); await wait(4000); await big('store'); await page.goto('https://mivoo.cloud/store'); await wait(5000); await big('street');
+    await page.evaluate(() => { location.href = '/store/mivo-shop'; }).catch(() => {}); const m = await other('the shop\'s own store', /\/store\/mivo-shop/); await wait(6000); await big('store', m); await m.close().catch(() => {});
     await stop();
   },
   async sizes() {
