@@ -1,7 +1,7 @@
 // Stands in for mivoo.cloud on the test Mac, so the app can be tried and photographed without a real account.
 // The pages come from the live site; the shop behind them is made up (shop.json), and nothing is ever written anywhere.
 //   sudo node test/server.mjs cert.pem key.pem     (mivoo.cloud must point to 127.0.0.1 in /etc/hosts)
-//   GET /__ctl/down | up | out | in | ar | en | light | dark     no answer, answers again, signed out or in, language, day or night
+//   GET /__ctl/down | up | out | in | fresh | ar | en | light | dark     no answer, answers again, signed out or in, as on a phone that never opened it (fresh), language, day or night
 import http from 'node:http';
 import https from 'node:https';
 import dns from 'node:dns/promises';
@@ -17,7 +17,7 @@ const names = JSON.parse(readFileSync(new URL('./names.en.json', import.meta.url
 const english = o => Array.isArray(o) ? o.map(english) : o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, english(v)])) : names[o] || o;
 const uid = shop['GET /api/bootstrap'].me.id;
 const kept = new Map();
-let down = false, signed = false, lang = 'ar', theme = 'light';
+let down = false, signed = false, fresh = false, lang = 'ar', theme = 'light';
 
 if (!shop.imgs) shop.imgs = {};
 const first = ['p9', 'p10', 'p20', 'p11', 'p3', 'p6', 'p14', 'p15', 'p4', 'p24', 'p21', 'p13', 'p12', 'p16', 'p8', 'p1', 'p5', 'p22', 'p7', 'p19', 'p18', 'p23', 'p2', 'p17'];
@@ -42,7 +42,7 @@ const answer = async (q, a) => {
   const json = (s, o) => { a.writeHead(s, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); a.end(JSON.stringify(o)); };
   if (u.pathname.startsWith('/__ctl/')) {
     const w = u.pathname.slice(7);
-    if (w === 'down') down = true; else if (w === 'up') down = false; else if (w === 'out') signed = false; else if (w === 'in') signed = true;
+    if (w === 'down') down = true; else if (w === 'up') down = false; else if (w === 'out') signed = false; else if (w === 'in') signed = true; else if (w === 'fresh') fresh = true;
     else if (w === 'ar' || w === 'en') lang = w; else if (w === 'light' || w === 'dark') theme = w;
     return json(200, { down, signed });
   }
@@ -51,14 +51,17 @@ const answer = async (q, a) => {
     // the first-time questions (layout) are answered already, and the pictures choose their language and theme
     const keep = { 'mv-lay': 'orig', ['mv-lay-' + uid]: 'orig', ['mv-lay-asked-' + uid]: '1', 'mv-lang': lang, 'mv-theme': theme };
     a.writeHead(200, { 'content-type': 'text/javascript', 'cache-control': 'no-store' });
-    return a.end('window.MIVO_CLOUD=null;window.MIVO_SENTRY=null;try{const k=' + JSON.stringify(keep) + ';for(const x in k)localStorage.setItem(x,k[x])}catch(_){}');
+    return a.end('window.MIVO_CLOUD=null;window.MIVO_SENTRY=null;try{const k=' + JSON.stringify(keep) + ';for(const x in k)localStorage.setItem(x,k[x])' + (fresh ? ';localStorage.removeItem("mv-app-side")' : '') + '}catch(_){}', () => { fresh = false; });
   }
   if (u.pathname.startsWith('/api/')) {
-    q.resume();
+    const body = new Promise(ok => { let s = ''; q.on('data', d => { s += d; }); q.on('end', () => ok(s)); });
     const k = q.method + ' ' + u.pathname;
     if (u.pathname === '/api/img') { const p = shop.imgs && shop.imgs[u.searchParams.get('p')]; if (!p) return json(404, {}); const m = /^data:(image\/[a-z]+);base64,(.*)$/.exec(p); a.writeHead(200, { 'content-type': m[1], 'cache-control': 'max-age=300' }); return a.end(Buffer.from(m[2], 'base64')); }
     if (u.pathname === '/api/store/imgs') { const o = {}; for (const i of (u.searchParams.get('ids') || '').split(',')) if (shop.imgs && shop.imgs[i]) o[i] = shop.imgs[i]; return json(200, { imgs: o }); }
     if (k === 'POST /api/login') { signed = true; return json(200, { ok: true }); }
+    // a new account: any details do, the code on "WhatsApp" is 123456, and it opens the same made-up shop
+    if (k === 'POST /api/signup') return json(200, { ok: true, verify: true, pendingId: 'try', to: '0770 *** 4567' });
+    if (k === 'POST /api/signup/verify') { const s = await body; if (!/123456/.test(s)) return json(401, { error: 'الرمز غير صحيح.' }); signed = true; return json(200, { ok: true, recoveryCode: 'MVTR-Y7K2-9QFA-4HXD' }); }
     if (k === 'POST /api/logout') { signed = false; return json(200, { ok: true }); }
     if (!u.pathname.startsWith('/api/public/') && !signed) return json(401, { error: 'سجّل الدخول.' });
     return shop[k] !== undefined ? json(200, lang === 'en' ? english(shop[k]) : shop[k]) : json(q.method === 'GET' ? 404 : 200, q.method === 'GET' ? { error: '-' } : { ok: true });

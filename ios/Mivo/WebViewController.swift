@@ -9,7 +9,8 @@ final class WebViewController: UIViewController {
     static let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0"
     static let home = URL(string: "https://mivoo.cloud/?app=ios")!
     static let hosts: Set<String> = ["mivoo.cloud", "www.mivoo.cloud"]
-    /// pages that are not the system itself: they open in a sheet over it, with a way back
+    /// pages that are not the system itself: they open in a sheet over it, with a way back (the store is the whole app for a
+    /// customer, who chose it at the first open: `shopping`)
     private static let sidePages = ["/privacy", "/terms", "/help", "/delete-account", "/statement", "/store", "/menu", "/queue"]
 
     private var web: WKWebView!
@@ -237,7 +238,7 @@ extension WebViewController: WKNavigationDelegate, WKUIDelegate {
         let scheme = (url.scheme ?? "").lowercased()
         if ["about", "blob", "data"].contains(scheme) || action.targetFrame?.isMainFrame == false { decisionHandler(.allow); return }
         if Self.ours(url) {
-            if w === web, Self.sidePages.contains(where: { url.path == $0 || url.path.hasPrefix($0 + "/") || url.path == $0 + ".html" }) {
+            if w === web, !shopping(url), Self.sidePages.contains(where: { url.path == $0 || url.path.hasPrefix($0 + "/") || url.path == $0 + ".html" }) {
                 decisionHandler(.cancel)
                 openSide(url)
             } else if w !== web, popups[w] != nil, url.path == "/" {
@@ -248,6 +249,13 @@ extension WebViewController: WKNavigationDelegate, WKUIDelegate {
         }
         decisionHandler(.cancel)
         leave(url)
+    }
+
+    /// the customer's side: the page opens the store with "app" in its address, and from then on the store's pages stay in the
+    /// window; the company's side opens a shop's front over the system
+    private func shopping(_ url: URL) -> Bool {
+        func store(_ u: URL?) -> Bool { u?.path == "/store" || u?.path.hasPrefix("/store/") == true }
+        return store(url) && (store(web.url) || url.query?.contains("app=") == true)
     }
 
     /// other sites, WhatsApp, phone numbers and email open outside the app
@@ -286,7 +294,7 @@ extension WebViewController: WKNavigationDelegate, WKUIDelegate {
     }
 
     func webView(_ w: WKWebView, didStartProvisionalNavigation n: WKNavigation!) { if w === web { ready = false; began() } }
-    func webView(_ w: WKWebView, didFinish n: WKNavigation!) { if w === web { offline.isHidden = true } else { popups[w]?.navigationItem.title = w.title } }
+    func webView(_ w: WKWebView, didFinish n: WKNavigation!) { if w === web { offline.isHidden = true; w.allowsBackForwardNavigationGestures = w.url?.path.hasPrefix("/store/") == true } else { popups[w]?.navigationItem.title = w.title } }
     func webView(_ w: WKWebView, didFail n: WKNavigation!, withError e: Error) { if w === web { failed(e) } }
     func webView(_ w: WKWebView, didFailProvisionalNavigation n: WKNavigation!, withError e: Error) { if w === web { failed(e) } else { popups[w]?.dismiss(animated: true) } }
     func webViewWebContentProcessDidTerminate(_ w: WKWebView) { if w === web { reload() } else { popups[w]?.dismiss(animated: true) } }

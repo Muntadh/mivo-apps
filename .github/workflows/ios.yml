@@ -52,7 +52,7 @@ jobs:
           plutil -p "$RUNNER_TEMP/Mivo.xcarchive/Info.plist"
   # the app on a simulated iPhone and iPad with a made-up shop (ios/test/server.mjs); the pictures are in the run's artifacts
   try:
-    if: ${{ !inputs.upload && github.ref != 'refs/heads/claude/ios-mac' }} # the upload sends a commit whose push was already tried
+    if: ${{ !inputs.upload }} # the upload sends a commit whose push was already tried
     permissions: { contents: write } # only for the pictures' own branches
     runs-on: ${{ matrix.on || 'macos-26' }}
     timeout-minutes: 45
@@ -62,7 +62,7 @@ jobs:
         include:
           - { name: iphone-69, device: "iPhone 17 Pro Max" }
           - { name: ipad-13, device: "iPad Pro 13-inch (M5)" }
-          - { name: duo, device: "iPhone Duo", on: xcode-27 }
+          - { name: duo, device: "iPhone Duo", on: xcode-27, only: "test7_TurnedMidSale test9_OnItsSide test6_ShopFront test8_FirstOpen test3_PicturesArabic" } # slow there
     steps:
       - uses: actions/checkout@v4
       - name: Stand-in for mivoo.cloud on this Mac
@@ -93,10 +93,12 @@ jobs:
           (while sleep 4; do for k in pearl fingerTouch; do xcrun simctl spawn "$UDID" notifyutil -p com.apple.BiometricKit_Sim.$k.match; done; done) >/dev/null 2>&1 &
           xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState discharging --batteryLevel 100 --wifiBars 3 --cellularBars 4 --operatorName ""
       - name: Try the app
+        timeout-minutes: 32 # leaves time to keep the pictures
         env: { TEST_RUNNER_SHOTS: "/tmp/shots" }
         run: |
           bash ios/project.sh && cd ios && mkdir -p /tmp/shots
-          xcodebuild test -project Mivo.xcodeproj -scheme Mivo -destination "id=$UDID" -resultBundlePath /tmp/result.xcresult \
+          ONLY=(); for t in ${{ matrix.only }}; do ONLY+=(-only-testing:MivoUITests/MivoUITests/$t); done
+          xcodebuild test -project Mivo.xcodeproj -scheme Mivo -destination "id=$UDID" "${ONLY[@]}" -resultBundlePath /tmp/result.xcresult \
             -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO > /tmp/test.log 2>&1; R=$?
           grep -E "error:|SHOT|Test Case|TEST|failed" /tmp/test.log | sort -u | head -60
           exit $R
@@ -138,19 +140,15 @@ jobs:
           sudo "$(which node)" "$GITHUB_WORKSPACE/ios/test/server.mjs" site.pem site.key > server.log 2>&1 &
           sleep 4; curl -s https://mivoo.cloud/__ctl/up
       - name: Try the app as a Mac window
-        env: { TEST_RUNNER_SHOTS: "/tmp/shots" }
         run: |
           sed -i '' 's/^    SWIFT_VERSION: .*/&\n    SUPPORTS_MACCATALYST: "YES"/' ios/project.yml; sed -n '/^settings/,/^targets/p' ios/project.yml
           bash ios/project.sh && cd ios && mkdir -p /tmp/shots; xcodebuild -project Mivo.xcodeproj -scheme Mivo -showdestinations | head -20
-          xcodebuild test -project Mivo.xcodeproj -scheme Mivo -destination 'platform=macOS,variant=Mac Catalyst' \
-            CODE_SIGN_IDENTITY=- CODE_SIGN_ENTITLEMENTS= -only-testing:MivoUITests/MacTests \
-            -resultBundlePath /tmp/result.xcresult -parallel-testing-enabled NO > /tmp/test.log 2>&1; R=$?
-          grep -E "error:|SHOT|SIZE|Test Case|TEST|failed" /tmp/test.log | sort -u | head -60
-          exit $R
+          xcodebuild build -project Mivo.xcodeproj -scheme Mivo -configuration Debug -destination 'platform=macOS,variant=Mac Catalyst' -derivedDataPath /tmp/dd \
+            CODE_SIGN_IDENTITY=- CODE_SIGN_ENTITLEMENTS= > /tmp/test.log 2>&1 || { grep -E "error:" /tmp/test.log | sort -u | head -30; exit 1; }
+          APP=$(ls -d /tmp/dd/Build/Products/Debug-maccatalyst/Mivo.app); bash test/mac.sh "$APP" 2>&1 | tee /tmp/shots/result.txt
       - name: Keep the pictures in a branch of their own (ios-pictures-mac)
         if: always()
         run: |
-          grep -E "error:|SHOT|SIZE|Test Case|TEST" /tmp/test.log | sort -u > /tmp/shots/result.txt || true
           cd /tmp/shots && git init -q -b pics && git add -A
           git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Pictures of run ${{ github.run_number }}"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "pics:ios-pictures-mac"

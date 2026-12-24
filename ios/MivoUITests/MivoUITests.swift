@@ -1,4 +1,3 @@
-#if !targetEnvironment(macCatalyst)
 import XCTest
 
 /// Tries the app the way a person does, against a made-up shop (test/server.mjs), and photographs each step into $SHOTS.
@@ -47,11 +46,18 @@ final class MivoUITests: XCTestCase {
         Thread.sleep(forTimeInterval: 0.8)
         box.typeText(text)
     }
+    private func button(_ s: String) -> XCUIElement { app.webViews.buttons.matching(NSPredicate(format: "label CONTAINS %@", s)).firstMatch }
+    /// the first open asks which side this phone is for; it is asked once
+    private func business() {
+        let b = button("شركة أو محل")
+        if b.waitForExistence(timeout: 30) { b.tap() }
+    }
     private func signIn() {
         ctl("up"); ctl("out")
         open()
+        business()
         let user = app.webViews.textFields.firstMatch
-        XCTAssertTrue(user.waitForExistence(timeout: 60), "the sign-in screen is the first screen")
+        XCTAssertTrue(user.waitForExistence(timeout: 60), "the sign-in screen")
         type("mivo.demo", in: user)
         type("made-up-1\n", in: app.webViews.secureTextFields.firstMatch)
         XCTAssertTrue(shop.waitForExistence(timeout: 40), "the shop opens")
@@ -64,6 +70,7 @@ final class MivoUITests: XCTestCase {
         shot("t-offline")
         ctl("up")
         app.buttons["offline.retry"].tap()
+        business()
         XCTAssertTrue(app.webViews.textFields.firstMatch.waitForExistence(timeout: 60))
         shot("t-signin")
         let privacy = app.webViews.links["سياسة الخصوصية"].firstMatch
@@ -214,5 +221,69 @@ final class MivoUITests: XCTestCase {
         shot("turn-3-back")
         XCTAssertTrue(text("67,500").exists, "and back")
     }
+
+    /// a phone that never opened Mivo: the question, the store as the whole app, back to the company's side, and an account opened
+    func test8_FirstOpen() {
+        ctl("up"); ctl("out"); ctl("ar"); ctl("light"); ctl("fresh")
+        open()
+        let shopper = button("أتسوق من محلات العراق")
+        XCTAssertTrue(shopper.waitForExistence(timeout: 60), "a business or a customer?")
+        shot("first-1-ask")
+        shopper.tap()
+        XCTAssertTrue(text("محلات العراق، بشارع واحد").waitForExistence(timeout: 40), "the store")
+        XCTAssertFalse(app.buttons["sheet.done"].exists, "the store is the app itself, not a sheet")
+        shot("first-2-store")
+        open()
+        XCTAssertTrue(text("محلات العراق، بشارع واحد").waitForExistence(timeout: 60), "a customer comes straight back to the store")
+        app.webViews.links.matching(NSPredicate(format: "label CONTAINS %@", "دخول المشتركين")).firstMatch.tap()
+        let new = button("أنشئ حسابًا")
+        XCTAssertTrue(new.waitForExistence(timeout: 40), "the sign-in screen offers an account")
+        shot("first-3-signin")
+        new.tap()
+        let trade = button("نوع نشاطك")
+        XCTAssertTrue(trade.waitForExistence(timeout: 15))
+        shot("first-4-signup")
+        type("محل التجربة", in: app.webViews.textFields.element(boundBy: 0))
+        trade.tap()
+        let mine = button("هذا نشاطي")
+        XCTAssertTrue(mine.waitForExistence(timeout: 20))
+        shot("first-5-trade")
+        mine.tap()
+        XCTAssertTrue(mine.waitForNonExistence(timeout: 15))
+        type("Ali", in: app.webViews.textFields.element(boundBy: 1))
+        type("07701234567", in: app.webViews.textFields.element(boundBy: 2))
+        type("ali.try", in: app.webViews.textFields.element(boundBy: 3))
+        type("made-up-1\n", in: app.webViews.secureTextFields.firstMatch)
+        XCTAssertTrue(text("أكّد رقمك").waitForExistence(timeout: 30), "the code goes to WhatsApp")
+        shot("first-6-code")
+        type("123456", in: app.webViews.textFields.firstMatch)
+        button("أكّد وافتح الحساب").tap()
+        XCTAssertTrue(text("احفظ رمز الاسترجاع").waitForExistence(timeout: 30))
+        shot("first-7-recovery")
+        text("حفظت الرمز").tap()
+        button("ادخل للنظام").tap()
+        XCTAssertTrue(shop.waitForExistence(timeout: 40), "the account is open")
+        shot("first-8-in")
+    }
+
+    /// the phone on its side, from the first question to the accounts
+    func test9_OnItsSide() {
+        ctl("up"); ctl("out"); ctl("ar"); ctl("light"); ctl("fresh")
+        open()
+        XCUIDevice.shared.orientation = .landscapeLeft
+        XCTAssertTrue(button("شركة أو محل").waitForExistence(timeout: 60))
+        shot("side-1-ask")
+        business()
+        XCTAssertTrue(app.webViews.textFields.firstMatch.waitForExistence(timeout: 20))
+        shot("side-2-signin")
+        ctl("in")
+        for (screen, name) in [("dash", "side-3-home"), ("cash", "side-4-cashier"), ("items", "side-5-items"), ("w_fs", "side-6-accounts")] {
+            open(screen)
+            XCTAssertTrue(shop.waitForExistence(timeout: 40))
+            Thread.sleep(forTimeInterval: 4)
+            shot(name)
+        }
+        ctl("out")
+        XCUIDevice.shared.orientation = .portrait
+    }
 }
-#endif
