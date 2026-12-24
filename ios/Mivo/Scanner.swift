@@ -148,7 +148,8 @@ final class ScannerViewController: UIViewController, AVCaptureMetadataOutputObje
 
     private func corners(_ r: CGRect, radius c: CGFloat, arm: CGFloat) -> CGPath {
         let p = CGMutablePath()
-        for (x, y, dx, dy) in [(r.minX, r.minY, 1.0, 1.0), (r.maxX, r.minY, -1.0, 1.0), (r.maxX, r.maxY, -1.0, -1.0), (r.minX, r.maxY, 1.0, -1.0)] {
+        let at: [(CGFloat, CGFloat, CGFloat, CGFloat)] = [(r.minX, r.minY, 1, 1), (r.maxX, r.minY, -1, 1), (r.maxX, r.maxY, -1, -1), (r.minX, r.maxY, 1, -1)]
+        for (x, y, dx, dy) in at {
             p.move(to: CGPoint(x: x, y: y + dy * (c + arm)))
             p.addLine(to: CGPoint(x: x, y: y + dy * c))
             p.addQuadCurve(to: CGPoint(x: x + dx * c, y: y), control: CGPoint(x: x, y: y))
@@ -171,8 +172,9 @@ final class ScannerViewController: UIViewController, AVCaptureMetadataOutputObje
     func got(ok: Bool, text: String) {
         tick.notificationOccurred(ok ? .success : .error)
         hint.text = text
-        hint.backgroundColor = ok ? UIColor(named: "Brand") : .systemRed
-        frameLayer.strokeColor = (ok ? UIColor(named: "Brand") : .systemRed)?.cgColor
+        let colour = ok ? UIColor(named: "Brand") ?? .systemBlue : .systemRed
+        hint.backgroundColor = colour
+        frameLayer.strokeColor = colour.cgColor
         UIAccessibility.post(notification: .announcement, argument: text)
         NSObject.cancelPreviousPerformRequests(withTarget: self, selector: #selector(calm), object: nil)
         perform(#selector(calm), with: nil, afterDelay: 0.9)

@@ -22,7 +22,7 @@ final class PrintJob: NSObject, WKNavigationDelegate, UIPrintInteractionControll
             }
         }
         private static func numbers(_ s: String) -> [CGFloat] {
-            s.matches(of: /(\d+(?:\.\d+)?)mm/).compactMap { Double($0.1).map { CGFloat($0) } }
+            s.matches(of: #/(\d+(?:\.\d+)?)mm/#).compactMap { Double($0.1).map { CGFloat($0) } }
         }
     }
 
