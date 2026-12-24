@@ -292,8 +292,16 @@ extension WebViewController: WKNavigationDelegate, WKUIDelegate {
         w.navigationDelegate = self
         w.uiDelegate = self
         let c = UIViewController()
-        c.view = w
         c.view.backgroundColor = .systemBackground
+        // the page keeps clear of the camera's column on a folded iPhone Duo, and of the notch when the phone is on its side
+        w.translatesAutoresizingMaskIntoConstraints = false
+        c.view.addSubview(w)
+        NSLayoutConstraint.activate([
+            w.leadingAnchor.constraint(equalTo: c.view.safeAreaLayoutGuide.leadingAnchor),
+            w.trailingAnchor.constraint(equalTo: c.view.safeAreaLayoutGuide.trailingAnchor),
+            w.topAnchor.constraint(equalTo: c.view.topAnchor),
+            w.bottomAnchor.constraint(equalTo: c.view.bottomAnchor),
+        ])
         c.view.semanticContentAttribute = Words.rightToLeft ? .forceRightToLeft : .forceLeftToRight
         c.navigationItem.rightBarButtonItem = UIBarButtonItem(title: Words.t("done"), primaryAction: UIAction(title: Words.t("done")) { [weak c] _ in c?.dismiss(animated: true) })
         c.navigationItem.rightBarButtonItem?.accessibilityIdentifier = "sheet.done"
