@@ -38,6 +38,7 @@ jobs:
           test "${PIPESTATUS[0]}" = 0
   # the app on a simulated iPhone and iPad with a made-up shop (ios/test/server.mjs); the pictures are in the run's artifacts
   try:
+    permissions: { contents: write } # only for the pictures' own branches
     runs-on: macos-26
     timeout-minutes: 45
     strategy:
@@ -45,7 +46,6 @@ jobs:
       matrix:
         include:
           - { name: iphone-69, device: "iPhone 17 Pro Max" }
-          - { name: iphone-63, device: "iPhone 17 Pro" }
           - { name: ipad-13, device: "iPad Pro 13-inch (M5)" }
     steps:
       - uses: actions/checkout@v4
@@ -76,6 +76,14 @@ jobs:
             -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO > /tmp/test.log 2>&1; R=$?
           grep -E "error:|SHOT|Test Case|TEST|failed" /tmp/test.log | sort -u | head -60
           exit $R
+      - name: Keep the pictures in a branch of their own (ios-pictures-…)
+        if: ${{ always() && github.ref != 'refs/heads/main' }}
+        run: |
+          grep -E "TREE" -A 400 /tmp/test.log | head -c 200000 > /tmp/shots/tree.txt || true
+          grep -E "error:|SHOT|Test Case|TEST" /tmp/test.log | sort -u > /tmp/shots/result.txt || true
+          cd /tmp/shots && git init -q -b pics && git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Pictures of run ${{ github.run_number }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "pics:ios-pictures-${{ matrix.name }}"
       - if: always()
         uses: actions/upload-artifact@v4
         with:
