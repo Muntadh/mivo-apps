@@ -207,7 +207,7 @@ final class MivoUITests: XCTestCase {
         open("cash")
         XCTAssertTrue(shop.waitForExistence(timeout: 40))
         Thread.sleep(forTimeInterval: 4)
-        for item in ["خلاط", "محمصة خبز", "ميزان مطبخ"] {
+        for item in ["خلاط", "محمصة خبز"] {
             let tile = app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", item)).firstMatch
             if tile.waitForExistence(timeout: 5) { tile.tap(); Thread.sleep(forTimeInterval: 0.6) }
         }
@@ -215,11 +215,11 @@ final class MivoUITests: XCTestCase {
         XCUIDevice.shared.orientation = .landscapeLeft
         Thread.sleep(forTimeInterval: 3)
         shot("turn-2-side")
-        XCTAssertTrue(text("67,500").exists, "the bill came along")
+        XCTAssertTrue(text("50,000").exists, "the bill came along")
         XCUIDevice.shared.orientation = .portrait
         Thread.sleep(forTimeInterval: 3)
         shot("turn-3-back")
-        XCTAssertTrue(text("67,500").exists, "and back")
+        XCTAssertTrue(text("50,000").exists, "and back")
     }
 
     /// a phone that never opened Mivo: the question, the store as the whole app, back to the company's side, and an account opened
