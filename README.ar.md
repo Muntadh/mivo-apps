@@ -21,7 +21,7 @@
 ## آيفون
 التطبيق يفتح على شاشة الدخول ويعرض شغل الشركة بس، بدون أسعار ولا اشتراك (شرط أبل). بيه: مسح الباركود بالكاميرا، الطباعة وإرسال PDF، قفل الوجه، اختصارات على الأيقونة، وشاشة لانقطاع النت.
 1. كل تغيير بـ `ios/` ينبني بـ Xcode 26، ويتجرب على آيفون وآيباد افتراضي ويا محل وهمي (`ios/test/`). الصور تلگاها بصفحة الـ Run تحت **Artifacts**.
-2. للرفع إلى TestFlight يحتاج اشتراك Apple Developer Program، وثلاث قيم بـ Settings ← Secrets and variables ← Actions: `ASC_KEY_ID`، `ASC_ISSUER_ID`، `ASC_KEY_P8`. بعدها: Actions ← iOS app ← Run workflow ← أشّر «upload». ما تحتاج جهاز ماك.
+2. للرفع إلى TestFlight يحتاج اشتراك Apple Developer Program، وقيمتين بـ Settings ← Secrets and variables ← Actions: `ASC_ISSUER_ID` و`ASC_KEY_P8`، ورقم المفتاح (KID) مكتوب بأول `ios.yml`. بعدها: Actions ← iOS app ← Run workflow ← أشّر «upload». ما تحتاج جهاز ماك.
 3. حتى يشتغل حضور الموظفين ببصمة الوجه جوه التطبيق: `APPLE_TEAM_ID` موجود بإعدادات Vercel لموقع Mivo.
 
 ## ويندوز
