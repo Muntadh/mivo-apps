@@ -25,7 +25,7 @@ namespace Mivo
         {
             say = d; bool set = (string)d["mode"] == "set", dark = Kept.Now.dark;
             Text = set ? Words.T("p.set") : Words.T("p." + d["kind"]); Icon = Host.Icon; ShowInTaskbar = false; MinimizeBox = MaximizeBox = false; StartPosition = FormStartPosition.CenterParent; KeyPreview = true;
-            AutoScaleMode = AutoScaleMode.Dpi; AutoScaleDimensions = new SizeF(96, 96); ClientSize = set ? new Size(560, 640) : new Size(840, 600); MinimumSize = new Size(480, 420);
+            AutoScaleMode = AutoScaleMode.Dpi; AutoScaleDimensions = new SizeF(96, 96); ClientSize = set ? new Size(560, 640) : new Size(840, 660); MinimumSize = new Size(480, 420);
             BackColor = web.DefaultBackgroundColor = dark ? Color.FromArgb(0x16, 0x16, 0x15) : Color.White;
             RightToLeft = Words.Rtl ? RightToLeft.Yes : RightToLeft.No; RightToLeftLayout = false;
             Controls.Add(web);

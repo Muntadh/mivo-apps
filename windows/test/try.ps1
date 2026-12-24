@@ -41,6 +41,8 @@ Add-PrinterDriver -Name 'Generic / Text Only'
 Add-PrinterPort -Name 'MIVO_ON' -PrinterHostAddress '127.0.0.1' -PortNumber 9100; Add-PrinterPort -Name 'MIVO_OFF' -PrinterHostAddress '127.0.0.1' -PortNumber 9109
 Add-Printer -Name "DRAWER 80 $ar" -DriverName 'Generic / Text Only' -PortName 'MIVO_ON'; Add-Printer -Name 'OFF 80' -DriverName 'Generic / Text Only' -PortName 'MIVO_OFF'
 
+(Get-CimInstance Win32_Printer -Filter "Name='Xprinter XP-80T'" | Invoke-CimMethod -MethodName SetDefaultPrinter).ReturnValue | Out-Null # a shop's own default
+
 # a door for the test into the app's web view, by Windows policy: the app itself has none
 $k = 'HKLM:\Software\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments'; New-Item $k -Force | Out-Null; New-ItemProperty $k -Name 'Mivo.exe' -Value '--remote-debugging-port=9333 --remote-allow-origins=*' -Force | Out-Null
 Set-DisplayResolution -Width 1920 -Height 1080 -Force -ErrorAction SilentlyContinue

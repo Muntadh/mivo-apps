@@ -19,7 +19,7 @@ function ask() {
     + '<div class="scroll"><span class="lab" id="lp">' + esc(t('p.which')) + '</span>' + (names.length ? '<div role="radiogroup" aria-labelledby="lp">' + D.printers.map((x, i) => '<label class="one"><input type="radio" name="p" value="' + i + '"' + (x.n === S.p ? ' checked' : '') + '><b>' + esc(x.n) + '</b>' + st(x) + '</label>').join('') + '</div>'
       + '<button type="button" class="lnk" data-a="props">' + esc(t('p.props')) + '</button>' : '<p class="none">' + esc(t('p.none')) + '</p>')
     + (D.kind !== 'receipt' && names.length ? '<div class="row"><span id="lc">' + esc(t('p.copies')) + '</span><span class="num" role="group" aria-labelledby="lc"><button type="button" data-a="less" aria-label="−">−</button><output>1</output><button type="button" data-a="more" aria-label="+">+</button></span></div>' : '')
-    + (names.length ? '<label class="sw"><span>' + esc(t('p.direct')) + '</span><input type="checkbox" role="switch" id="dir"' + (S.d ? ' checked' : '') + '><small>' + esc(t('p.directHint')) + '</small></label>' : '') + '</div>'
+    + '</div>' + (names.length ? '<label class="sw"><span>' + esc(t('p.direct')) + '</span><input type="checkbox" role="switch" id="dir"' + (S.d ? ' checked' : '') + '><small>' + esc(t('p.directHint')) + '</small></label>' : '')
     + '<div class="acts"><button class="btn main" type="submit"' + (names.length ? '' : ' disabled') + '>' + esc(t('p.go')) + '</button><button type="button" class="btn" data-a="pdf">' + esc(t('p.pdf')) + '</button><button type="button" class="btn" data-a="close">' + esc(t('p.cancel')) + '</button></div></form></div>';
   mark(); paper(); $('.acts .main').focus();
 }
