@@ -13,8 +13,9 @@ demo() { adb shell am broadcast -a com.android.systemui.demo -e command "$@" >/d
 demo enter; demo clock -e hhmm 0941; demo battery -e level 100 -e plugged false; demo notifications -e visible false
 run() { # class#method…, more arguments
   local which=$1; shift
-  timeout 900 adb shell am instrument -w -r -e class "$which" "$@" $PKG/androidx.test.runner.AndroidJUnitRunner > /tmp/run.txt 2>&1
+  timeout 300 adb shell am instrument -w -r -e class "$which" "$@" $PKG/androidx.test.runner.AndroidJUnitRunner > /tmp/run.txt 2>&1
   cat /tmp/run.txt >> $S/result-full.txt
+  [ -s /tmp/run.txt ] && grep -q '^OK\|^FAILURES' /tmp/run.txt || echo "$which did not end" | tee -a $S/result.txt
   grep -E "^(OK|FAILURES|Tests run|INSTRUMENTATION_(FAILED|RESULT: shortMsg))|AssertionError|Exception|MivoTest.kt" /tmp/run.txt | sort -u | head -30 | tee -a $S/result.txt
   grep -q "^OK" /tmp/run.txt
 }
@@ -24,7 +25,7 @@ steps-*|pictures-*)
   adb install -r -g try/app.apk && adb install -r try/test.apk && adb install -r -g try/tries.apk || exit 1 ;;&
 steps-open)
   for t in t1_FirstOpenWithoutInternet t2_SignInAndBack; do run $T#$t || R=1; done
-  adb shell locksettings set-pin 1234
+  timeout 60 adb shell locksettings set-pin 1234
   run $T#t5_Lock || R=1 ;;
 steps-scan)
   # the barcode hangs on the wall that the emulator's camera looks at
