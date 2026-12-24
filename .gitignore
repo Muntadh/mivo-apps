@@ -3,3 +3,4 @@ android/build/
 android/app/build/
 android/app/src/debug/res/raw/test_ca.pem
 android/local.properties
+android/tries/build/
