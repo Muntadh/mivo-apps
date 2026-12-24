@@ -79,12 +79,19 @@ final class MivoUITests: XCTestCase {
         XCTAssertTrue(text("آيفون 15").waitForExistence(timeout: 40))
         shot("3-items")
 
+        for (screen, name) in [("w_parties", "6-debts"), ("w_reports", "7-profit"), ("w_vouch", "8-box")] {
+            open(screen)
+            XCTAssertTrue(text("النخبة").waitForExistence(timeout: 40))
+            Thread.sleep(forTimeInterval: 1.5)
+            shot(name)
+        }
+
         open("sale")
-        XCTAssertTrue(text("النخبة").waitForExistence(timeout: 40))
+        let row = text("#172")
+        XCTAssertTrue(row.waitForExistence(timeout: 40))
         shot("4-invoices")
-        print("TREE", app.debugDescription.prefix(24000))
-        let row = app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label MATCHES %@", ".*(S-|INV-|#)?[0-9]{3,}.*")).firstMatch
-        if row.waitForExistence(timeout: 5) { row.tap() }
+        row.tap()
+        Thread.sleep(forTimeInterval: 1)
         shot("5-invoice")
         let a4 = text("طباعة A4")
         XCTAssertTrue(a4.waitForExistence(timeout: 10))

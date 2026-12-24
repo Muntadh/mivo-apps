@@ -130,7 +130,8 @@ final class WebViewController: UIViewController {
 
     /// a shortcut from the app's icon: the cashier, the items, a new invoice
     func go(_ place: String) {
-        if ready { tell(["t": "go", "k": place]) } else { waitingGo = place }
+        if ready, place.hasPrefix("w_") { web.evaluateJavaScript("window.__mvGo&&__mvGo(\(String(reflecting: place)))", completionHandler: nil) } // the tests only
+        else if ready { tell(["t": "go", "k": place]) } else { waitingGo = place }
     }
 
     private func tellLock() {
@@ -203,7 +204,7 @@ extension WebViewController: WKScriptMessageHandler {
         case "ready":
             ready = true
             hideSplash()
-            if let g = waitingGo { waitingGo = nil; tell(["t": "go", "k": g]) }
+            if let g = waitingGo { waitingGo = nil; go(g) }
         case "bars": setBars(b)
         case "scan": scan(many: b["many"] as? Bool ?? false)
         case "got": scanner?.got(ok: b["ok"] as? Bool ?? false, text: String((b["text"] as? String ?? "").prefix(120)))

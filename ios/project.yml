@@ -1,5 +1,5 @@
 # Mivo iPhone/iPad app. Generate the Xcode project with XcodeGen (`cd ios && xcodegen`).
-# Built by .github/workflows/ios.yml; see README.ar.md and docs/APP-STORE.ar.md.
+# Built by .github/workflows/ios.yml; see README.ar.md.
 name: Mivo
 options:
   bundleIdPrefix: com.mivoo
