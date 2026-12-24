@@ -1,5 +1,5 @@
-# Builds the Mivo desktop app for Windows (and a Mac build alongside) with Pake (https://github.com/tw93/Pake):
-# a small native window that opens https://mivoo.cloud. Every run gives an installer in the run's "Artifacts".
+# Builds Mivo for Windows and the file for the Microsoft Store (windows/), then installs it on a real Windows and tries it with a
+# made-up shop and pretend printers. Pictures and papers land in the branch windows-pictures-<part>.
 name: Windows app
 on:
   push:
@@ -7,25 +7,46 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   build:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: "9.0.x" }
+      - name: Build and pack
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File windows\pack.ps1 -Version 1.0.${{ github.run_number }}
+      - uses: actions/upload-artifact@v4
+        with: { name: mivo-windows, path: windows/out/, retention-days: 30 }
+
+  try:
+    needs: build
+    permissions: { contents: write } # only for the pictures' own branches
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 45
+        os: [windows-latest]
+        part: [open, sell, papers, sizes]
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: mivo-windows, path: windows/out }
       - uses: actions/setup-node@v4
         with: { node-version: "22" }
-      - uses: dtolnay/rust-toolchain@stable
-      - name: Build
+      - name: Try the app
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File windows\test\try.ps1 -Shots C:\shots -Part ${{ matrix.part }} 2>&1 | Tee-Object C:\try.log; if ((Get-Content C:\try.log -Raw) -notmatch 'ALL OK') { exit 1 }
+      - name: Keep the pictures in a branch of their own
+        if: ${{ always() && github.ref != 'refs/heads/main' }}
         shell: bash
         run: |
-          ICON=windows/icon.ico; [ "$RUNNER_OS" = "macOS" ] && ICON=windows/icon.png
-          npx --yes pake-cli@3.21.0 https://mivoo.cloud --name Mivo --icon "$ICON" --width 1280 --height 820
-          mkdir out && (cp Mivo*.msi out/ 2>/dev/null || true) && (cp Mivo*.dmg out/ 2>/dev/null || true) && (cp *.msi out/ 2>/dev/null || true) && (cp *.dmg out/ 2>/dev/null || true)
-          ls -la out
-      - uses: actions/upload-artifact@v4
-        with: { name: "mivo-desktop-${{ runner.os }}-${{ github.run_number }}", path: out/, retention-days: 30 }
+          mkdir -p /c/shots && cp /c/try.log /c/shots/ 2>/dev/null; cd /c/shots && rm -rf .git && git init -q -b pics && git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Pictures of run ${{ github.run_number }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "pics:windows-pictures-${{ matrix.part }}"

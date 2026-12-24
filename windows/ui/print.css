@@ -1,0 +1,42 @@
+#root{height:100%}
+.pr{height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.02fr)}
+.tt{overflow-wrap:anywhere}
+.look{background:var(--side);border-inline-end:1px solid var(--line);overflow:auto;display:grid;justify-items:center;align-items:start;padding:28px 24px;scrollbar-width:thin}
+.sheet{direction:ltr;background:#fff;box-shadow:0 0 0 1px rgba(30,30,28,.07),0 1px 2px rgba(30,30,28,.08),0 18px 40px -14px rgba(30,30,28,.28);position:relative;overflow:hidden}
+.dark .sheet{box-shadow:0 18px 40px -10px #000}
+.sheet iframe{border:0;display:block;transform-origin:0 0;pointer-events:none;background:#fff}
+.roll::after{content:"";position:absolute;inset:auto 0 0 0;height:7px;background:linear-gradient(-45deg,var(--side) 5px,transparent 0) 0 0/10px 10px,linear-gradient(45deg,var(--side) 5px,transparent 0) 0 0/10px 10px}
+.ask{display:flex;flex-direction:column;min-height:0;padding:26px 28px 22px}
+.ask>.scroll{flex:1;min-height:0;overflow:auto;margin:16px -6px 0;padding:2px 6px 8px;scrollbar-width:thin}
+.err{color:var(--bad);margin-top:8px}
+.lab{display:block;color:var(--mut);font-size:13px;margin:0 0 7px}
+.one{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:12px;align-items:center;min-height:48px;padding:6px 14px;border:1px solid var(--line);border-radius:12px;background:var(--field);cursor:pointer;margin-bottom:7px;transition:border-color .12s,background .12s}
+.one:hover{border-color:var(--line2)}
+.one.on{border-color:var(--p);background:var(--on)}
+.one input{appearance:none;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--line2);margin:0;background:var(--field)}
+.one input:checked{border:5.5px solid var(--p)}
+.one b{font-weight:400;overflow-wrap:anywhere;unicode-bidi:plaintext;text-align:start}
+.st{font-size:12.5px;color:var(--mut);white-space:nowrap}
+.st.ready{color:var(--good)}.st.off,.st.paper,.st.trouble{color:var(--bad)}
+.none{border:1px dashed var(--line2);border-radius:12px;padding:16px;color:var(--mut)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:14px}
+.num{display:inline-flex;align-items:center;border:1px solid var(--line2);border-radius:11px;overflow:hidden}
+.num button{all:unset;width:40px;height:40px;text-align:center;cursor:pointer}.num button:hover{background:var(--hov)}.num button:focus-visible{outline:2px solid var(--p);outline-offset:-2px}
+.num output{min-width:34px;text-align:center;font-variant-numeric:tabular-nums}
+.sw{display:grid;grid-template-columns:minmax(0,1fr) 42px;gap:4px 16px;align-items:center;cursor:pointer;border-top:1px solid var(--line);padding-top:16px;margin-top:14px}
+.sw small{grid-column:1;color:var(--mut);font-size:12.5px}
+.sw input,.tog{appearance:none;width:42px;height:25px;border-radius:99px;background:var(--line2);position:relative;margin:0;cursor:pointer;transition:background .14s;flex:none}
+.sw input::after,.tog::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:19px;height:19px;border-radius:50%;background:#fff;transition:inset-inline-start .14s}
+.sw input:checked,.tog:checked{background:var(--p)}.sw input:checked::after,.tog:checked::after{inset-inline-start:20px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;padding-top:16px;border-top:1px solid var(--line)}
+.acts .btn{white-space:nowrap;padding:0 18px}.acts .main{flex:1 1 130px}
+.set{height:100%;display:flex;flex-direction:column;padding:26px 30px 24px}
+.set>.scroll{flex:1;overflow:auto;margin:18px -6px 0;padding:0 6px;scrollbar-width:thin}
+.set section{padding:16px 0;border-top:1px solid var(--line)}
+.set section:last-child{border-bottom:1px solid var(--line)}
+.set h2{font-size:15.5px;font-weight:400;margin:0 0 9px;display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.sel{position:relative}.sel select{appearance:none;width:100%;min-height:44px;border:1px solid var(--line2);border-radius:11px;background:var(--field);padding:0 14px;padding-inline-end:38px;cursor:pointer;text-overflow:ellipsis}
+.sel::after{content:"";position:absolute;inset-inline-end:17px;top:17px;width:7px;height:7px;border:solid var(--mut);border-width:0 1.5px 1.5px 0;transform:rotate(45deg);pointer-events:none}
+.set .row{margin-top:10px;color:var(--mut)}.set .row label{display:flex;gap:11px;align-items:center;cursor:pointer}
+@media(max-width:640px){.pr{grid-template-columns:1fr}.look{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}

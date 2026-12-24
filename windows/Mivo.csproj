@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- .NET Framework 4.7.2 is part of Windows 10 (1809 and later) and Windows 11, so nothing else has to be installed with the app -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net472</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <AssemblyName>Mivo</AssemblyName>
+    <RootNamespace>Mivo</RootNamespace>
+    <Product>Mivo</Product>
+    <Company>Mivo</Company>
+    <Copyright>© 2026 Mivo</Copyright>
+    <Version Condition="'$(Version)' == ''">1.0.0</Version>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>build\mivo.ico</ApplicationIcon>
+    <PlatformTarget>$(Platform)</PlatformTarget>
+    <Platforms>x86;x64</Platforms>
+    <DebugType>portable</DebugType>
+    <Deterministic>true</Deterministic>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <GenerateResourceUsePreserializedResources>false</GenerateResourceUsePreserializedResources>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="src\*.cs" />
+    <EmbeddedResource Include="src\bridge.js" LogicalName="bridge.js" />
+    <EmbeddedResource Include="build\logo-day.png" LogicalName="logo-day.png" />
+    <EmbeddedResource Include="build\logo-night.png" LogicalName="logo-night.png" />
+    <EmbeddedResource Include="build\mivo.ico" LogicalName="mivo.ico" />
+    <EmbeddedResource Include="ui\*.html;ui\*.js;ui\*.css" LogicalName="ui/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="ui\fonts\*.woff2" LogicalName="ui/fonts/%(Filename)%(Extension)" />
+    <Reference Include="System.Web.Extensions" />
+    <Reference Include="System.Printing" Condition="false" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.*" />
+  </ItemGroup>
+</Project>

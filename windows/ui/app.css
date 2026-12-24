@@ -1,0 +1,20 @@
+@font-face{font-family:"Readex Pro";font-weight:400;src:url(fonts/readexpro-400-arabic-982df5.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFC,U+200C-200E,U+2010-2011}
+@font-face{font-family:"Readex Pro";font-weight:400;src:url(fonts/readexpro-400-latin-f0cddb.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+2122,U+2191,U+2193,U+2212}
+:root{--p:#2F6BFF;--bg:#fff;--side:#F4F1EA;--ink:#1E1E1C;--mut:#6A665D;--line:#E4DFD3;--line2:#CFC7B6;--field:#fff;--hov:#F7F5F0;--on:#EEF3FF;--good:#1F7A4D;--bad:#B3261E;color-scheme:light}
+:root.dark{--bg:#161615;--side:#0E0E0D;--ink:#F1EFEA;--mut:#A5A096;--line:#2C2B28;--line2:#45433D;--field:#1D1D1B;--hov:#232320;--on:#1B2540;--good:#6FCF9C;--bad:#FF9A92;--p:#5B8AFF;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:400 14.5px/1.6 "Readex Pro","IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif;-webkit-font-smoothing:antialiased;user-select:none;cursor:default}
+button,select,input{font:inherit;color:inherit}
+h1{font-size:20px;line-height:1.45;font-weight:400;margin:0;text-wrap:balance}
+p{margin:0}
+.mut{color:var(--mut)}
+.btn{appearance:none;border:1px solid var(--line2);background:var(--field);border-radius:11px;min-height:44px;padding:0 20px;cursor:pointer;transition:background .12s,border-color .12s}
+.btn:hover{background:var(--hov)}
+.btn.main{background:var(--p);border-color:transparent;color:#fff}
+.dark .btn.main{color:#0B1020}
+.btn.main:hover{background:color-mix(in srgb,var(--p) 90%,#000)}
+.btn:disabled{opacity:.45;cursor:default}
+.lnk{appearance:none;border:0;background:none;color:var(--p);padding:4px 0;cursor:pointer;text-align:start}
+.lnk:hover{text-decoration:underline;text-underline-offset:4px}
+:focus-visible{outline:2px solid var(--p);outline-offset:2px}
