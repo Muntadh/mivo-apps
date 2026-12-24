@@ -25,9 +25,15 @@ steps-*|pictures-*)
   adb install -r -g try/app.apk && adb install -r try/test.apk && adb install -r -g try/tries.apk || exit 1 ;;&
 steps-open)
   for t in t1_FirstOpenWithoutInternet t2_SignInAndBack; do run $T#$t || R=1; done
+  adb shell pm revoke com.mivoo.app android.permission.POST_NOTIFICATIONS; adb shell pm clear-permission-flags com.mivoo.app android.permission.POST_NOTIFICATIONS user-set user-fixed
+  run $T#t9_Alerts || R=1
   timeout 60 adb shell locksettings set-pin 1234
   run $T#t5_Lock || R=1 ;;
 steps-store)
+  # what the store costs the phone, looked at from outside first
+  curl -sk --resolve mivoo.cloud:443:127.0.0.1 https://mivoo.cloud/__ctl/shop; timeout 20 adb shell am start -n com.mivoo.app/.MainActivity
+  for i in 1 2 3 4; do sleep 6; timeout 15 adb exec-out screencap -p > $S/store-$i.png; timeout 15 adb shell top -b -n1 -m 8 > $S/top-$i.txt; done
+  timeout 20 adb shell dumpsys meminfo com.mivoo.app > $S/mem.txt; timeout 20 adb shell cat /proc/meminfo | head -4 >> $S/mem.txt; timeout 20 adb logcat -d -t 400 > $S/all.txt
   LIMIT=150
   for t in t6_Customer t8_FirstChoice; do run $T#$t || R=1; done ;;
 steps-sideways)
@@ -57,6 +63,11 @@ old-phone|live) # the app people get, made small and trusting only real certific
   adb install -r -g try/mivo-try.apk || exit 1
   adb shell am start -W -n com.mivoo.app/.MainActivity; sleep 25
   adb exec-out screencap -p > $S/try-$WHAT.png
+  if [ $WHAT = live ]; then # the customer's side, with the real shops
+    set -- $(adb shell wm size | grep -oE "[0-9]+x[0-9]+" | tail -1 | tr x ' ')
+    adb shell input tap $(($1 * 74 / 100)) $(($2 * 58 / 100)); for i in 1 2 3; do sleep 8; timeout 15 adb exec-out screencap -p > $S/live-store-$i.png; done
+    timeout 15 adb shell top -b -n1 -m 8 > $S/live-top.txt; timeout 20 adb shell dumpsys meminfo com.mivoo.app > $S/live-mem.txt
+  fi
   adb shell pidof com.mivoo.app || { echo "the app closed itself" | tee -a $S/result.txt; R=1; }
   adb shell dumpsys package com.google.android.webview | grep -m1 versionName | tee -a $S/result.txt
   ;;

@@ -61,6 +61,7 @@ import androidx.webkit.WebViewFeature
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import java.io.File
+import java.lang.ref.WeakReference
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLDecoder
@@ -91,6 +92,7 @@ class MainActivity : AppCompatActivity() {
     private var shown = false
     private var failed = false
     private var waitingGo: String? = null
+    private var waitingTap: String? = null
     private var online = true
     private var startedAt = 0L
     var whenBack: (() -> Unit)? = null
@@ -134,6 +136,8 @@ class MainActivity : AppCompatActivity() {
         watchNetwork()
 
         waitingGo = intent.getStringExtra("go")
+        open = WeakReference(this)
+        if (state == null) tapped(intent)
         if (!WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER) || !WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
             // a phone whose web view was never updated: Mivo can't run on it as it is
             shown = true
@@ -225,9 +229,12 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    override fun onNewIntent(i: Intent) { super.onNewIntent(i); i.getStringExtra("go")?.let(::go); if (BuildConfig.DEBUG) i.getStringExtra("show")?.let(::show) }
+    override fun onNewIntent(i: Intent) {
+        super.onNewIntent(i); i.getStringExtra("go")?.let(::go); tapped(i)
+        if (BuildConfig.DEBUG) { i.getStringExtra("show")?.let(::show); i.getStringExtra("alert")?.let(::alert) }
+    }
     override fun onStart() { super.onStart(); if (::web.isInitialized) lock.back(launching = false) }
-    override fun onResume() { super.onResume(); whenBack?.let { whenBack = null; it() } }
+    override fun onResume() { super.onResume(); whenBack?.let { whenBack = null; it() } ?: alertsChanged() }
     override fun onStop() { super.onStop(); lock.left(); CookieManager.getInstance().flush() }
 
     // MARK: talking to the page
@@ -248,6 +255,18 @@ class MainActivity : AppCompatActivity() {
         tell(JSONObject().put("t", "go").put("k", place))
     }
 
+    // MARK: alerts
+
+    private var toldAlerts = ""
+    private fun tellAlerts(m: JSONObject) { toldAlerts = m.toString(); tell(m) }
+    /** the phone's own switch for alerts, or this phone's token, may have changed while Mivo was away */
+    fun alertsChanged() { if (Alerts.there && ready) Alerts.state(this) { if (it.toString() != toldAlerts) tellAlerts(it) } }
+    private fun alert(what: String) { when (what) { "ask" -> Alerts.ask(this, ::tellAlerts); "off" -> Alerts.off(this, ::tellAlerts); "settings" -> Alerts.settings(this, ::tellAlerts)
+        "show" -> if (BuildConfig.DEBUG) Alerts.show(this, "order", "طلب جديد من متجرك", "أحمد علي طلب ثلاجة 16 قدم، والتوصيل لزيونة.", null) } } // the tries only
+    /** an alert was tapped: its window opens once the page is there */
+    private fun tapped(i: Intent?) { Alerts.tapped(i)?.let { i?.removeExtra("k"); if (ready) tellTapped(it) else waitingTap = it } }
+    private fun tellTapped(kind: String) = tell(JSONObject().put("t", "go").put("k", kind).put("from", "push"))
+
     private fun tellLock() { lock.kind?.let { tell(JSONObject().put("t", "lock").put("on", lock.on).put("kind", it)) } }
 
     /** the strip under the page, as high as the phone's own and the page's bottom bar together */
@@ -263,10 +282,12 @@ class MainActivity : AppCompatActivity() {
         }
         if (from !== web || !main) return
         when (m.optString("t")) {
-            "hello" -> tellLock()
-            "ready" -> { ready = true; shown = true; waitingGo?.let { waitingGo = null; go(it) } }
+            "hello" -> { tellLock(); Alerts.state(this, ::tellAlerts) }
+            "push" -> alert(m.optString("do"))
+            "ready" -> { ready = true; shown = true; waitingGo?.let { waitingGo = null; go(it) }; waitingTap?.let { waitingTap = null; tellTapped(it) } }
             "bars" -> {
-                Words.lang = m.optString("lang")
+                val before = Words.lang; Words.lang = m.optString("lang")
+                if (Words.lang != before && Alerts.there) Alerts.channels(this)
                 val c = Color.rgb(m.optInt("r"), m.optInt("g"), m.optInt("b"))
                 dark = m.optBoolean("dark")
                 head.setBackgroundColor(c); root.setBackgroundColor(rgb(m, "page") ?: c); foot.setBackgroundColor(rgb(m, "foot") ?: c); foot(m.optInt("bar"))
@@ -551,6 +572,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     companion object {
+        /** the window that is open now, if any */
+        var open: WeakReference<MainActivity>? = null; private set
         const val HOME = "https://mivoo.cloud/?app=android"
         private val OURS = setOf("https://mivoo.cloud", "https://www.mivoo.cloud")
         /** pages that are not the system itself */

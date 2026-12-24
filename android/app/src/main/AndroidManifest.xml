@@ -15,6 +15,8 @@
     <!-- Bluetooth receipt printers, already paired in the phone's settings; Mivo never searches around it -->
     <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <!-- store orders, items running low…; asked only when the person turns alerts on inside Mivo -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <uses-feature android:name="android.hardware.camera.any" android:required="false" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
@@ -44,6 +46,19 @@
         tools:targetApi="36">
         <!-- Mivo has no ads and sends no statistics about the web view -->
         <meta-data android:name="android.webkit.WebView.MetricsOptOut" android:value="true" />
+
+        <!-- alerts: no token before the person asks for them, and no statistics -->
+        <meta-data android:name="firebase_messaging_auto_init_enabled" android:value="false" />
+        <meta-data android:name="firebase_analytics_collection_deactivated" android:value="true" />
+        <meta-data android:name="delivery_metrics_exported_to_big_query_enabled" android:value="false" />
+        <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_alert" />
+        <meta-data android:name="com.google.firebase.messaging.default_notification_color" android:resource="@color/brand" />
+        <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="order" />
+        <service android:name=".AlertService" android:exported="false">
+            <intent-filter><action android:name="com.google.firebase.MESSAGING_EVENT" /></intent-filter>
+        </service>
+        <!-- started by Alerts.kt from the build's own values instead -->
+        <provider android:name="com.google.firebase.provider.FirebaseInitProvider" android:authorities="${applicationId}.firebaseinitprovider" tools:node="remove" />
 
         <activity
             android:name=".MainActivity"

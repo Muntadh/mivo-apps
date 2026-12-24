@@ -64,6 +64,13 @@ object Words {
         "rp.testLine" to listOf("الطابعة مربوطة بميفو", "The printer is connected to Mivo", "چاپکەرەکە بە میڤۆوە بەستراوە"),
         "lock.why" to listOf("افتح ميفو", "Unlock Mivo", "میڤۆ بکەرەوە"),
         "lock.title" to listOf("ميفو مقفول", "Mivo is locked", "میڤۆ داخراوە"),
+        // the kinds of alerts, as the phone's settings list them. KU-REVIEW
+        "al.order" to listOf("طلبات المتجر", "Store orders", "داواکارییەکانی فرۆشگا"),
+        "al.low" to listOf("مواد قربت تخلص", "Items running low", "کاڵای نزیک لە تەواوبوون"),
+        "al.due" to listOf("ديون صار موعدها", "Debts due", "قەرزی کاتی هاتووە"),
+        "al.night" to listOf("ملخص الليلة", "Tonight’s summary", "پوختەی ئەمشەو"),
+        "al.guard" to listOf("حارس المالك", "Owner’s guard", "پاسەوانی خاوەن"),
+        "al.line" to listOf("الطابور", "The queue", "ڕیز"),
         "leave.none" to listOf("ما كو تطبيق يفتح هذا الرابط.", "No app on this phone opens this link.", "هیچ ئەپێک ئەم بەستەرە ناکاتەوە."),
     )
 

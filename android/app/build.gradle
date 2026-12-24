@@ -6,6 +6,18 @@ plugins {
 // Release signing comes from the CI secrets (see README.ar.md); without them the release build is unsigned.
 def ks = System.getenv("MIVO_KEYSTORE")
 
+// Alerts: the text of the Firebase project's google-services.json, from the secret MIVO_GOOGLE_SERVICES. Without it the app builds and has no alerts.
+def fire = [project: "", app: "", key: "", sender: ""]
+def fireText = System.getenv("MIVO_GOOGLE_SERVICES")?.trim()
+if (fireText) {
+    def j = new groovy.json.JsonSlurper().parseText(fireText)
+    def c = j.client.find { it.client_info.android_client_info.package_name == "com.mivoo.app" }
+    if (!c) throw new GradleException("MIVO_GOOGLE_SERVICES has no app with the name com.mivoo.app")
+    fire = [project: j.project_info.project_id, app: c.client_info.mobilesdk_app_id, key: c.api_key[0].current_key, sender: j.project_info.project_number]
+}
+def fields = { type, v -> type.buildConfigField("String", "FCM_PROJECT", "\"${v.project}\""); type.buildConfigField("String", "FCM_APP", "\"${v.app}\"")
+    type.buildConfigField("String", "FCM_KEY", "\"${v.key}\""); type.buildConfigField("String", "FCM_SENDER", "\"${v.sender}\"") }
+
 android {
     namespace "com.mivoo.app"
     compileSdk 36
@@ -29,7 +41,10 @@ android {
         }
     }
     buildTypes {
+        // the tries need the alerts' own screens, never a real project
+        debug { fields(delegate, [project: "mivo-try", app: "1:100000000000:android:1000000000000000", key: "A" + "0" * 38, sender: "100000000000"]) }
         release {
+            fields(delegate, fire)
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
@@ -55,6 +70,7 @@ dependencies {
     implementation "androidx.camera:camera-camera2:1.5.0"
     implementation "androidx.camera:camera-lifecycle:1.5.0"
     implementation "androidx.camera:camera-view:1.5.0"
+    implementation "com.google.firebase:firebase-messaging:25.0.1" // alerts only: no analytics, no advertising id
     implementation "io.github.zxing-cpp:android:2.3.0" // reads barcodes on the phone itself, no Google service and nothing sent out
     testImplementation "junit:junit:4.13.2"
     androidTestImplementation "androidx.test:runner:1.7.0"

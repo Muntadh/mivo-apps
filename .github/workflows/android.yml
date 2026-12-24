@@ -5,6 +5,7 @@
 # Repository secrets it reads (Settings → Secrets and variables → Actions):
 #   MIVO_UPLOAD_KEY_B64   the upload key file, as base64 text
 #   MIVO_UPLOAD_KEY_PASS  its password
+#   MIVO_GOOGLE_SERVICES  the text of google-services.json, for alerts; without it the app has none
 # This repository is public, so a key must never be an artifact, a file or a line of the log here.
 name: Android app
 on:
@@ -76,6 +77,7 @@ jobs:
           MIVO_KEYSTORE_PASSWORD: ${{ secrets.MIVO_UPLOAD_KEY_PASS }}
           MIVO_VERSION_CODE: ${{ github.run_number }}
           MIVO_VERSION_NAME: "1.0.${{ github.run_number }}"
+          MIVO_GOOGLE_SERVICES: ${{ secrets.MIVO_GOOGLE_SERVICES }}
         run: gradle -p android --no-daemon :app:lintTrial :app:assembleTrial :app:bundleRelease 2>&1 | tee build.log
       - *short
       - name: Collect

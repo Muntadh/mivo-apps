@@ -58,6 +58,8 @@ class MivoTest {
     private fun need(s: BySelector, why: String, ms: Long = 30000): UiObject2 = has(s, ms) ?: run { shot("FAILED-${name.methodName}"); runCatching { d.dumpWindowHierarchy(File(shots, "FAILED-${name.methodName}.xml")) }; throw AssertionError(why) }
     private fun words(w: String): BySelector = By.text(Pattern.compile(".*(" + w + ").*", Pattern.DOTALL))
     private fun id(i: String) = By.res("com.mivoo.app", i)
+    /** the first opening asks which side the person is on; the sign-in stands behind the question */
+    private fun business() { has(words("شركة أو محل"), 6000)?.click(); Thread.sleep(1200) }
     private fun shop() = need(words("النخبة|Nukhba|أبو علي|Abu Ali"), "the shop opens", 45000)
 
     @Test fun t1_FirstOpenWithoutInternet() {
@@ -66,9 +68,11 @@ class MivoTest {
         val again = need(id("retry"), "a screen of the app's own, not an error page", 60000)
         shot("t-offline")
         ctl("up"); again.click()
-        need(By.clazz("android.widget.EditText"), "the sign-in screen is the first screen", 60000)
+        need(words("أنت شركة لو زبون"), "the first screen asks which side", 60000); shot("t-choice", 2500)
+        business()
+        need(By.clazz("android.widget.EditText"), "a business comes to the sign-in")
         shot("t-signin", 2500)
-        assertTrue("no prices, no sign-up", d.findObjects(words("72,000|جرّب مجان|باقة")).isEmpty())
+        assertTrue("no prices", d.findObjects(words("72,000|جرّب مجان|باقة")).isEmpty())
         need(words("سياسة الخصوصية"), "the policy is offered").click()
         need(words("البيانات التي نحفظها"), "the policy opens over the app")
         shot("t-privacy")
@@ -80,7 +84,7 @@ class MivoTest {
         ctl("up"); ctl("out"); ctl("ar"); ctl("light")
         open()
         need(By.clazz("android.widget.EditText"), "sign-in", 60000)
-        Thread.sleep(1500)
+        business()
         val box = d.findObjects(By.clazz("android.widget.EditText"))
         box[0].text = "mivo.demo"; box[1].text = "made-up-1"
         need(words("متابعة"), "the way in").click()
@@ -129,10 +133,24 @@ class MivoTest {
         need(words("ثلاجة 16"), "the store opens", 60000); shot("t-choice-store", 3000)
     }
 
+    /** alerts: the phone is asked only when the person turns them on, and a tapped alert opens the app */
+    @Test fun t9_Alerts() {
+        ctl("up"); ctl("in"); ctl("ar"); ctl("light")
+        open(); shop(); Thread.sleep(2000)
+        assertTrue("the opening asks for nothing", d.findObjects(By.pkg(Pattern.compile(".*permissioncontroller"))).isEmpty())
+        d.executeShellCommand("am start -n com.mivoo.app/.MainActivity --es alert ask")
+        need(By.res(Pattern.compile(".*:id/permission_allow_button")), "the phone asks").also { shot("t-alert-ask") }.click()
+        Thread.sleep(1500)
+        d.executeShellCommand("am start -n com.mivoo.app/.MainActivity --es alert show"); Thread.sleep(1500)
+        d.pressHome(); d.openNotification()
+        val n = need(words("طلب جديد من متجرك"), "the alert is shown"); shot("t-alert"); n.click()
+        shop()
+    }
+
     /** the phone turned on its side: nothing under the camera hole or the rounded corners, and the work still fits */
     @Test fun t7_Sideways() {
         ctl("up"); ctl("out"); ctl("ar"); ctl("light")
-        open(); need(By.clazz("android.widget.EditText"), "sign-in", 60000)
+        open(); need(By.clazz("android.widget.EditText"), "sign-in", 60000); business()
         d.setOrientationLeft(); shot("t-side-signin", 3000)
         d.setOrientationNatural(); ctl("in")
         for (s in listOf("cash", "dash", "w_parties", "items")) {
