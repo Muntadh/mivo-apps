@@ -1,0 +1,14 @@
+# What the newest Mac runner has (Xcode, iPhone Duo simulator). For this branch only; goes away before merging.
+name: Mac probe
+on: { push: { branches: [claude/ios-duo], paths: [".github/workflows/probe.yml"] } }
+permissions: { contents: read }
+jobs:
+  look:
+    runs-on: xcode-27
+    timeout-minutes: 10
+    steps:
+      - run: |
+          sw_vers; uname -m; ls -d /Applications/Xcode*; xcodebuild -version; xcodebuild -showsdks | grep -iE "ios|mac"
+          xcrun simctl list devicetypes | grep -iE "duo|18|ipad pro"; xcrun simctl list runtimes; xcrun simctl list devices available | grep -iE "duo|--|iphone 1|ipad pro"
+          for x in /Applications/Xcode*27*; do echo "$x"; DEVELOPER_DIR=$x/Contents/Developer xcodebuild -version; DEVELOPER_DIR=$x/Contents/Developer xcodebuild -showsdks | grep -i iphone; done
+          which xcodegen node jq brew
