@@ -47,7 +47,7 @@ jobs:
   try:
     if: ${{ !inputs.upload }} # the upload sends a commit whose push was already tried
     permissions: { contents: write } # only for the pictures' own branches
-    runs-on: macos-26
+    runs-on: ${{ matrix.on || 'macos-26' }}
     timeout-minutes: 45
     strategy:
       fail-fast: false
@@ -55,6 +55,7 @@ jobs:
         include:
           - { name: iphone-69, device: "iPhone 17 Pro Max" }
           - { name: ipad-13, device: "iPad Pro 13-inch (M5)" }
+          - { name: duo, device: "iPhone Duo", on: xcode-27 }
     steps:
       - uses: actions/checkout@v4
       - name: Stand-in for mivoo.cloud on this Mac
@@ -70,6 +71,11 @@ jobs:
           curl -s --cacert ca.pem https://mivoo.cloud/__ctl/up
       - name: The simulator
         run: |
+          # iPhone Duo needs the newest Xcode there is on the Mac
+          if [ "${{ matrix.on }}" = xcode-27 ]; then
+            X=$(ls -d /Applications/Xcode_27*.app | sort -V | tail -1); echo "$X"; sudo xcode-select -s "$X"; xcodebuild -version; xcodebuild -showsdks | grep -i ios; xcrun simctl list devicetypes | grep -i duo; xcrun simctl list runtimes
+            xcrun simctl list devices available | grep -q "${{ matrix.device }} (" || xcrun simctl create "${{ matrix.device }}" "${{ matrix.device }}"
+          fi
           UDID=$(xcrun simctl list devices available -j | jq -r --arg d "${{ matrix.device }}" '[.devices[][] | select(.name==$d)][-1].udid')
           test "$UDID" != null || { xcrun simctl list devices available; exit 1; }
           echo "UDID=$UDID" >> "$GITHUB_ENV"
