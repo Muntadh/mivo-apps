@@ -10,14 +10,14 @@ $id = Get-Content $here\..\package\identity.json -Raw | ConvertFrom-Json
 $c = New-SelfSignedCertificate -Type Custom -Subject $id.publisher -KeyUsage DigitalSignature -CertStoreLocation Cert:\CurrentUser\My -TextExtension '2.5.29.37={text}1.3.6.1.5.5.7.3.3', '2.5.29.19={text}'
 Copy-Item $here\..\out\Mivo.msixbundle $T\try.msixbundle -Force
 & $kit\signtool.exe sign /fd SHA256 /sha1 $c.Thumbprint $T\try.msixbundle; if ($LASTEXITCODE) { throw 'sign' }
-Export-Certificate $c -FilePath $T\try.cer | Out-Null; Import-Certificate $T\try.cer -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null; Import-Certificate $T\try.cer -CertStoreLocation Cert:\LocalMachine\Root | Out-Null
+Export-Certificate -Cert $c -FilePath $T\try.cer | Out-Null; Import-Certificate -FilePath $T\try.cer -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null; Import-Certificate -FilePath $T\try.cer -CertStoreLocation Cert:\LocalMachine\Root | Out-Null
 Add-AppxPackage $T\try.msixbundle; $p = Get-AppxPackage $id.name; "installed $($p.PackageFullName) $($p.Architecture)"
 $app = "$($p.PackageFamilyName)!Mivo"
 
 # mivoo.cloud is this computer
 $cnf = "[req]`ndistinguished_name=d`nx509_extensions=e`nprompt=no`n[d]`nCN=mivoo.cloud`n[e]`nsubjectAltName=DNS:mivoo.cloud,DNS:www.mivoo.cloud`nbasicConstraints=critical,CA:TRUE`nextendedKeyUsage=serverAuth"
 [IO.File]::WriteAllText("$T\site.cnf", $cnf); & $ssl req -x509 -newkey rsa:2048 -nodes -days 5 -keyout $T\site.key -out $T\site.pem -config $T\site.cnf 2>$null
-Import-Certificate $T\site.pem -CertStoreLocation Cert:\LocalMachine\Root | Out-Null
+Import-Certificate -FilePath $T\site.pem -CertStoreLocation Cert:\LocalMachine\Root | Out-Null
 Stop-Service W3SVC -Force -ErrorAction SilentlyContinue
 $web = Start-Process node -ArgumentList "$here\server.mjs", "$T\site.pem", "$T\site.key" -PassThru -NoNewWindow -RedirectStandardOutput $Shots\server.log -RedirectStandardError $Shots\server-errors.log
 Start-Sleep 6; Add-Content $env:WINDIR\System32\drivers\etc\hosts "`r`n127.0.0.1 mivoo.cloud www.mivoo.cloud"; ipconfig /flushdns | Out-Null
