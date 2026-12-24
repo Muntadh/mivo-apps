@@ -368,7 +368,7 @@ class MainActivity : AppCompatActivity() {
         val c = Ui.themed(this, dark)
         val col = Ui.column(c, 10)
         lateinit var sheet: Dialog
-        col.addView(Ui.title(c, f.name).apply { setPadding(0, 0, 0, Ui.dp(c, 8)) })
+        col.addView(Ui.title(c, f.name).apply { setPadding(0, 0, 0, Ui.dp(c, 8)); textSize = 17f; isSingleLine = true; ellipsize = android.text.TextUtils.TruncateAt.MIDDLE })
         col.addView(Ui.button(c, Words.t("file.share"), R.drawable.ic_pdf, main = true) { sheet.dismiss(); share(f, type) })
         col.addView(Ui.button(c, Words.t("file.open"), R.drawable.ic_open) {
             sheet.dismiss()
@@ -411,7 +411,7 @@ class MainActivity : AppCompatActivity() {
         private val all = LinearLayout(c).apply {
             orientation = LinearLayout.VERTICAL; setBackgroundColor(c.getColor(R.color.sheet)); isClickable = true; Ui.direction(this)
             val top = LinearLayout(c).apply {
-                gravity = Gravity.CENTER_VERTICAL; setPadding(Ui.dp(c, 20), Ui.dp(c, 6), Ui.dp(c, 8), Ui.dp(c, 6))
+                gravity = Gravity.CENTER_VERTICAL; setPaddingRelative(Ui.dp(c, 20), Ui.dp(c, 6), Ui.dp(c, 8), Ui.dp(c, 6))
                 addView(name, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
                 addView(com.google.android.material.button.MaterialButton(c, null, androidx.appcompat.R.attr.borderlessButtonStyle).apply {
                     id = R.id.side_done; text = Words.t("done"); typeface = Ui.font(c, true); textSize = 16f; isAllCaps = false; letterSpacing = 0f; minHeight = Ui.dp(c, 48); setOnClickListener { close() }
