@@ -49,7 +49,7 @@
       b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V4h10v5M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v6H7z"/></svg><span></span>';b.lastChild.textContent=S.menu;
       o.parentNode.insertBefore(b,o)}).observe(document.documentElement,{childList:true,subtree:true});
     post({t:'drawer'})});
-  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-mvpr]');if(b)post({t:'printers'})},true);
+  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-mvpr]');if(!b)return;post({t:'printers'});var m=document.getElementById('axup');if(m)m.classList.remove('on')},true);
 
   var S={menu:''},box=null,gone=0;
   N.addEventListener('message',function(e){var m=e.data;if(!m)return;
