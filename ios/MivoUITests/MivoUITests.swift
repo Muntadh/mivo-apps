@@ -235,11 +235,12 @@ final class MivoUITests: XCTestCase {
         shot("first-2-store")
         open()
         XCTAssertTrue(text("محلات العراق، بشارع واحد").waitForExistence(timeout: 60), "a customer comes straight back to the store")
+        Thread.sleep(forTimeInterval: 3) // the shops and their pictures are in: from here one tap has to do
         let new = button("أنشئ حسابًا")
         go(app.webViews.links.matching(NSPredicate(format: "label CONTAINS %@", "دخول المشتركين")).firstMatch, to: new, "first-2b")
         XCTAssertTrue(new.waitForExistence(timeout: 20), "the sign-in screen offers an account")
         shot("first-3-signin")
-        let trade = button("نوع نشاطك")
+        let trade = app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "نوع النشاط")).firstMatch // it opens a dialog, so it is not a plain button to the reader
         go(new, to: trade, "first-3b")
         XCTAssertTrue(trade.waitForExistence(timeout: 10), "the new account's form")
         shot("first-4-signup")
@@ -319,6 +320,9 @@ final class MivoUITests: XCTestCase {
         let banner = home.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "طلبية جديدة")).firstMatch
         XCTAssertTrue(banner.waitForExistence(timeout: 40), "shown while the app is open")
         shot("alert-2-banner")
+        XCTAssertTrue(banner.waitForNonExistence(timeout: 20)) // the picture took its time, so a second one is sent for the tap
+        ctl("due")
+        XCTAssertTrue(banner.waitForExistence(timeout: 40))
         banner.tap()
         Thread.sleep(forTimeInterval: 4)
         XCTAssertTrue(said().contains("order"), "a tap opens its place: " + said())
