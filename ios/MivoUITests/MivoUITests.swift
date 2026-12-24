@@ -25,8 +25,9 @@ final class MivoUITests: XCTestCase {
     private func shot(_ name: String) {
         Thread.sleep(forTimeInterval: 1.2)
         let d = XCUIScreen.main.screenshot().pngRepresentation
-        try? FileManager.default.createDirectory(atPath: shots, withIntermediateDirectories: true)
-        try? d.write(to: URL(fileURLWithPath: shots + "/" + name + ".png"))
+        let file = URL(fileURLWithPath: shots + "/" + name + ".png")
+        try? FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try? d.write(to: file)
         print("SHOT", name, d.count)
     }
     private func text(_ s: String) -> XCUIElement {
@@ -61,47 +62,68 @@ final class MivoUITests: XCTestCase {
         XCTAssertTrue(app.webViews.textFields.firstMatch.waitForExistence(timeout: 10))
     }
 
-    func test2_WorkScanPrint() {
+    /// the pictures of the store, in one language: day, then night
+    private func pictures(_ lang: String) {
+        ctl(lang); ctl("light")
+        for (screen, name) in [("dash", "1-home"), ("cash", "2-cashier"), ("items", "3-items"), ("w_parties", "6-debts"), ("w_reports", "7-profit")] {
+            open(screen)
+            XCTAssertTrue(text(lang == "en" ? "Nukhba" : "النخبة").waitForExistence(timeout: 40))
+            Thread.sleep(forTimeInterval: 2.5)
+            shot(lang + "/" + name)
+        }
+        open("sale")
+        let row = text("#172")
+        XCTAssertTrue(row.waitForExistence(timeout: 40))
+        row.tap()
+        Thread.sleep(forTimeInterval: 1)
+        shot(lang + "/5-invoice")
+        ctl("dark")
+        open("dash")
+        Thread.sleep(forTimeInterval: 5)
+        shot(lang + "/8-night")
+        ctl("light"); ctl("ar")
+    }
+
+    func test2_ScanAndPrint() {
+        ctl("ar"); ctl("light")
         signIn()
-        shot("1-home")
+        shot("t-first-screen")
 
         open("cash")
         let scan = app.webViews.buttons["امسح الباركود بالكاميرا"].firstMatch
         XCTAssertTrue(scan.waitForExistence(timeout: 40))
-        shot("2-cashier")
         scan.tap()
         let close = app.buttons["scanner.close"]
         XCTAssertTrue(close.waitForExistence(timeout: 15))
         shot("t-scanner")
         close.tap()
 
-        open("items")
-        XCTAssertTrue(text("آيفون 15").waitForExistence(timeout: 40))
-        shot("3-items")
-
-        for (screen, name) in [("w_parties", "6-debts"), ("w_reports", "7-profit"), ("w_vouch", "8-box")] {
-            open(screen)
-            XCTAssertTrue(text("النخبة").waitForExistence(timeout: 40))
-            Thread.sleep(forTimeInterval: 1.5)
-            shot(name)
-        }
-
         open("sale")
         let row = text("#172")
         XCTAssertTrue(row.waitForExistence(timeout: 40))
-        shot("4-invoices")
         row.tap()
-        Thread.sleep(forTimeInterval: 1)
-        shot("5-invoice")
         let a4 = text("طباعة A4")
         XCTAssertTrue(a4.waitForExistence(timeout: 10))
-        if !a4.isHittable { app.swipeUp() }
         a4.tap()
-        let pdf = app.buttons["إرسال أو حفظ PDF"].firstMatch
-        XCTAssertTrue(pdf.waitForExistence(timeout: 20), "the app takes over printing")
+        let ask = app.buttons["إرسال أو حفظ PDF"].firstMatch
+        XCTAssertTrue(ask.waitForExistence(timeout: 20), "the app takes over printing")
         shot("t-print-ask")
         app.buttons["طباعة"].firstMatch.tap()
+        Thread.sleep(forTimeInterval: 6)
+        shot("t-print-a4")
+
+        open("sale")
+        XCTAssertTrue(row.waitForExistence(timeout: 40))
+        row.tap()
+        let small = text("80 ملم")
+        XCTAssertTrue(small.waitForExistence(timeout: 10))
+        small.tap()
+        XCTAssertTrue(ask.waitForExistence(timeout: 20))
+        ask.tap()
         Thread.sleep(forTimeInterval: 5)
-        shot("t-print")
+        shot("t-pdf-80mm")
     }
+
+    func test3_PicturesArabic() { ctl("up"); ctl("in"); pictures("ar") }
+    func test4_PicturesEnglish() { ctl("up"); ctl("in"); pictures("en") }
 }
