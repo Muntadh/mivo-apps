@@ -80,7 +80,7 @@ const steps = {
     const calm = () => page.evaluate(() => { document.activeElement && document.activeElement.blur(); });
     await start(); await signedIn(); await wait(2500); await big('home');
     const add = async () => { for (const n of T(['خلاط', 'محمصة خبز', 'ميزان مطبخ'], ['Blender', 'Toaster', 'Kitchen scale'])) { const q = page.locator('button:visible').filter({ hasText: n }).last(); if (await q.count()) await q.click(); await wait(400); } };
-    for (const l of ['1', '2', '3', '4', '5', '6']) { await page.evaluate(l => localStorage.setItem('mv-cslay', JSON.stringify(l)), l); await page.reload(); await signedIn(); await go('w_cash'); await wait(1500); if (l === '1') await add(); await calm(); await big('cashier-' + l).catch(e => console.log(l, e.message)); }
+    for (const l of ['1', '2', '3', '4', '5', '6']) { await page.evaluate(l => localStorage.setItem('mv-cslay', JSON.stringify(l)), l); await page.reload(); await signedIn(); await go('w_cash'); await wait(1500); if (l === '1') await add(); await calm(); await big('cashier-' + l, page, 1520, l === '3' ? 700 : 872).catch(e => console.log(l, e.message)); }
     await page.evaluate(() => localStorage.removeItem('mv-cslay')); await page.reload(); await signedIn(); await go('w_cash'); await page.waitForSelector('#csq'); await add(); await calm(); await big('cashier');
     await ask('front'); await page.keyboard.press('F9'); await page.waitForSelector('.cs-done, .cs-acts', { timeout: 20000 }); await wait(700); await big('sold');
     await page.locator('[data-cs=print]').first().click(); const d = await other('print window', /print\.html/); await d.waitForSelector('.one'); await wait(2500); await big('ask', d, 0); await d.click('.acts .main'); await pdf('receipt.pdf');

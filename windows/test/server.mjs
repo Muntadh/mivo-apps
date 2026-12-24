@@ -62,6 +62,8 @@ const answer = async (q, a) => {
     // a new account: any details do, the code on "WhatsApp" is 123456, and it opens the same made-up shop
     if (k === 'POST /api/signup') return json(200, { ok: true, verify: true, pendingId: 'try', to: '0770 *** 4567' });
     if (k === 'POST /api/signup/verify') { const s = await body; if (!/123456/.test(s)) return json(401, { error: 'الرمز غير صحيح.' }); signed = true; return json(200, { ok: true, recoveryCode: 'MVTR-Y7K2-9QFA-4HXD' }); }
+    // a sale: the same bill comes back with the next number, as the real one does
+    if (k === 'POST /api/invoices') { const b = JSON.parse(await body), D = shop['GET /api/bootstrap'].data, last = D.invoices.find(x => x.no === 172), lines = b.lines.map(l => { const p = D.products.find(x => x.id === l.pid) || {}; return { ...last.lines[0], pid: l.pid, name: p.name, unit: p.unit, qty: l.qty, price: l.price, total: l.qty * l.price }; }), total = lines.reduce((t, l) => t + l.total, 0); const inv = { ...last, id: 'try-173', no: 173, method: b.method, lines, subtotal: total, total, paid: total, createdByName: shop['GET /api/bootstrap'].me.name }; return json(200, { ok: true, invoice: lang === 'en' ? english(inv) : inv }); }
     if (k === 'POST /api/logout') { signed = false; return json(200, { ok: true }); }
     if (!u.pathname.startsWith('/api/public/') && !signed) return json(401, { error: 'سجّل الدخول.' });
     return shop[k] !== undefined ? json(200, lang === 'en' ? english(shop[k]) : shop[k]) : json(q.method === 'GET' ? 404 : 200, q.method === 'GET' ? { error: '-' } : { ok: true });
