@@ -3,7 +3,9 @@ import UIKit
 @main
 final class AppDelegate: UIResponder, UIApplicationDelegate {
     func application(_ application: UIApplication,
-                     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool { true }
+                     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool { Push.shared.start(); return true }
+    func application(_ a: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken t: Data) { Push.shared.got(t) }
+    func application(_ a: UIApplication, didFailToRegisterForRemoteNotificationsWithError e: Error) { Push.shared.failed() }
 }
 
 final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
@@ -33,5 +35,5 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     func sceneWillResignActive(_ scene: UIScene) { lock?.shield() }
     func sceneDidEnterBackground(_ scene: UIScene) { lock?.left() }
     func sceneWillEnterForeground(_ scene: UIScene) { lock?.coverIfNeeded(launching: false) }
-    func sceneDidBecomeActive(_ scene: UIScene) { lock?.back() }
+    func sceneDidBecomeActive(_ scene: UIScene) { lock?.back(); web?.cameBack() }
 }

@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- Used for signed builds only: passkeys saved for mivoo.cloud (attendance by Face ID). The site answers with
+<!-- Used for signed builds only. Alerts from Apple's own server (Push.swift); passkeys saved for mivoo.cloud (attendance by Face ID). The site answers with
      /.well-known/apple-app-site-association once APPLE_TEAM_ID is set there. -->
 <plist version="1.0"><dict>
+	<key>aps-environment</key><string>production</string>
 	<key>com.apple.developer.associated-domains</key>
 	<array><string>webcredentials:mivoo.cloud</string></array>
 </dict></plist>

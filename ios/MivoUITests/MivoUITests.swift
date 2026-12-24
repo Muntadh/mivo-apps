@@ -286,4 +286,33 @@ final class MivoUITests: XCTestCase {
         ctl("out")
         XCUIDevice.shared.orientation = .portrait
     }
+
+    private func said() -> String {
+        var t = ""
+        let done = expectation(description: "said")
+        URLSession.shared.dataTask(with: URL(string: "https://mivoo.cloud/__ctl/said")!) { d, _, _ in t = d.flatMap { String(data: $0, encoding: .utf8) } ?? ""; done.fulfill() }.resume()
+        wait(for: [done], timeout: 20)
+        return t
+    }
+
+    /// alerts: asked for only when the page asks, shown while the app is open, and a tap tells the page where to go
+    func testA_Alerts() {
+        ctl("up"); ctl("in"); ctl("ar"); ctl("light"); ctl("push")
+        open("dash")
+        let home = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let allow = home.alerts.buttons.element(boundBy: 1)
+        XCTAssertTrue(allow.waitForExistence(timeout: 60), "the phone asks, once the page turned alerts on")
+        shot("alert-1-ask")
+        allow.tap()
+        Thread.sleep(forTimeInterval: 4)
+        XCTAssertTrue(said().contains("push"), "the page hears the answer: " + said())
+        ctl("due")
+        let banner = home.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "طلبية جديدة")).firstMatch
+        XCTAssertTrue(banner.waitForExistence(timeout: 40), "shown while the app is open")
+        shot("alert-2-banner")
+        banner.tap()
+        Thread.sleep(forTimeInterval: 4)
+        XCTAssertTrue(said().contains("order"), "a tap opens its place: " + said())
+        ctl("nopush")
+    }
 }

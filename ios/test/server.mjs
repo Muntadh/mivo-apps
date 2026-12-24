@@ -17,11 +17,14 @@ const names = JSON.parse(readFileSync(new URL('./names.en.json', import.meta.url
 const english = o => Array.isArray(o) ? o.map(english) : o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, english(v)])) : names[o] || o;
 const uid = shop['GET /api/bootstrap'].me.id;
 const kept = new Map();
-let down = false, signed = false, fresh = false, lang = 'ar', theme = 'light';
+let down = false, signed = false, fresh = false, push = false, due = false, said = [], lang = 'ar', theme = 'light';
 
 if (!shop.imgs) shop.imgs = {};
 const first = ['p9', 'p10', 'p20', 'p11', 'p3', 'p6', 'p14', 'p15', 'p4', 'p24', 'p21', 'p13', 'p12', 'p16', 'p8', 'p1', 'p5', 'p22', 'p7', 'p19', 'p18', 'p23', 'p2', 'p17'];
 const st = shop['GET /api/public/store/mivo-shop']; if (st) st.items.sort((a, b) => first.indexOf(a.id) - first.indexOf(b.id));
+
+// alerts: the page turns them on by itself, and what the app says to the page is written down here
+const ASK = ";addEventListener('load',()=>setTimeout(()=>{const o=window.__mvApp;if(!o)return;const f=o.on;o.on=m=>{if(m.t==='push'||m.from==='push')fetch('/__ctl/said?'+encodeURIComponent(JSON.stringify(m)));return f(m)};webkit.messageHandlers.mivo.postMessage({t:'push',do:'ask'})},4000))";
 
 const TYPE = { js: 'text/javascript', css: 'text/css', html: 'text/html; charset=utf-8', svg: 'image/svg+xml', woff2: 'font/woff2', webp: 'image/webp', png: 'image/png', webmanifest: 'application/json' };
 const live = path => new Promise((ok, no) => {
@@ -42,7 +45,9 @@ const answer = async (q, a) => {
   const json = (s, o) => { a.writeHead(s, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); a.end(JSON.stringify(o)); };
   if (u.pathname.startsWith('/__ctl/')) {
     const w = u.pathname.slice(7);
-    if (w === 'down') down = true; else if (w === 'up') down = false; else if (w === 'out') signed = false; else if (w === 'in') signed = true; else if (w === 'fresh') fresh = true;
+    if (w === 'down') down = true; else if (w === 'up') down = false; else if (w === 'out') signed = false; else if (w === 'in') signed = true; else if (w === 'fresh') fresh = true; else if (w === 'push') { push = true; said = []; } else if (w === 'nopush') push = false; else if (w === 'due') due = true;
+    else if (w === 'send') { const d = due; due = false; a.writeHead(200); return a.end(d ? '1' : ''); } // the workflow asks every few seconds, and sends the simulator an alert
+    else if (w === 'said') { if (u.search) said.push(decodeURIComponent(u.search.slice(1))); return json(200, said); }
     else if (w === 'ar' || w === 'en') lang = w; else if (w === 'light' || w === 'dark') theme = w;
     return json(200, { down, signed });
   }
@@ -51,7 +56,7 @@ const answer = async (q, a) => {
     // the first-time questions (layout) are answered already, and the pictures choose their language and theme
     const keep = { 'mv-lay': 'orig', ['mv-lay-' + uid]: 'orig', ['mv-lay-asked-' + uid]: '1', 'mv-lang': lang, 'mv-theme': theme };
     a.writeHead(200, { 'content-type': 'text/javascript', 'cache-control': 'no-store' });
-    return a.end('window.MIVO_CLOUD=null;window.MIVO_SENTRY=null;try{const k=' + JSON.stringify(keep) + ';for(const x in k)localStorage.setItem(x,k[x])' + (fresh ? ';localStorage.removeItem("mv-app-side")' : '') + '}catch(_){}', () => { fresh = false; });
+    return a.end('window.MIVO_CLOUD=null;window.MIVO_SENTRY=null;try{const k=' + JSON.stringify(keep) + ';for(const x in k)localStorage.setItem(x,k[x])' + (fresh ? ';localStorage.removeItem("mv-app-side")' : '') + '}catch(_){}' + (push ? ASK : ''), () => { fresh = false; });
   }
   if (u.pathname.startsWith('/api/')) {
     const body = new Promise(ok => { let s = ''; q.on('data', d => { s += d; }); q.on('end', () => ok(s)); });

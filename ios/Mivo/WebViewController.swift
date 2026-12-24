@@ -19,6 +19,7 @@ final class WebViewController: UIViewController {
     private var barStyle = UIStatusBarStyle.default
     private var ready = false
     private var waitingGo: String?
+    private var waitingAlert: String?
     private var popups: [WKWebView: UIViewController] = [:]
     private var files: [ObjectIdentifier: URL] = [:]
     private weak var scanner: ScannerViewController?
@@ -103,7 +104,15 @@ final class WebViewController: UIViewController {
             }
         }
         network.start(queue: .global(qos: .utility))
+        Push.shared.tell = { [weak self] m in self?.tell(m) }
+        Push.shared.open = { [weak self] k in self?.alert(k) }
     }
+
+    /// back from the phone's settings, where alerts may have been allowed or refused
+    func cameBack() { if ready { Push.shared.report() } }
+
+    /// a tapped alert opens its place; one that opened the app waits for the page
+    private func alert(_ k: String) { if ready { tell(["t": "go", "k": k, "from": "push"]) } else { waitingAlert = k } }
 
     /// the page says when its first screen is drawn; if it never does, the person still sees whatever is there
     private func began() { DispatchQueue.main.asyncAfter(deadline: .now() + 12) { [weak self] in self?.hideSplash() } }
@@ -212,12 +221,20 @@ extension WebViewController: WKScriptMessageHandler {
         }
         guard m.webView === web, m.frameInfo.isMainFrame else { return }
         switch t {
-        case "hello": tellLock()
+        case "hello": tellLock(); Push.shared.report()
         case "ready":
             ready = true
             hideSplash()
             if let g = waitingGo { waitingGo = nil; go(g) }
+            if let k = waitingAlert { waitingAlert = nil; alert(k) }
         case "bars": setBars(b)
+        case "push":
+            switch b["do"] as? String {
+            case "ask": Push.shared.ask()
+            case "off": Push.shared.turnOff()
+            case "settings": Push.shared.settings()
+            default: break
+            }
         case "scan": scan(many: b["many"] as? Bool ?? false)
         case "got": scanner?.got(ok: b["ok"] as? Bool ?? false, text: String((b["text"] as? String ?? "").prefix(120)))
         case "lock":

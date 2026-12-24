@@ -60,9 +60,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: iphone-69, device: "iPhone 17 Pro Max" }
-          - { name: ipad-13, device: "iPad Pro 13-inch (M5)" }
-          - { name: duo, device: "iPhone Duo", on: xcode-27, only: "test7_TurnedMidSale test9_OnItsSide test6_ShopFront test8_FirstOpen test3_PicturesArabic" } # slow there
+          - { name: iphone-69, device: "iPhone 17 Pro Max", only: "test1_FirstOpenWithoutInternet test2_ScanAndPrint test5_FaceLock test6_ShopFront test7_TurnedMidSale test8_FirstOpen test9_OnItsSide testA_Alerts" }
+          - { name: ipad-13, device: "iPad Pro 13-inch (M5)", only: "test1_FirstOpenWithoutInternet test2_ScanAndPrint test5_FaceLock test6_ShopFront test7_TurnedMidSale test8_FirstOpen testA_Alerts" }
+          - { name: duo, device: "iPhone Duo", on: xcode-27, only: "test7_TurnedMidSale test9_OnItsSide test6_ShopFront test8_FirstOpen" } # slow there
     steps:
       - uses: actions/checkout@v4
       - name: Stand-in for mivoo.cloud on this Mac
@@ -91,6 +91,9 @@ jobs:
           # a face or finger is enrolled, and shown to it again and again while the tests run
           xcrun simctl spawn "$UDID" notifyutil -s com.apple.BiometricKit.enrollmentChanged 1 -p com.apple.BiometricKit.enrollmentChanged
           (while sleep 4; do for k in pearl fingerTouch; do xcrun simctl spawn "$UDID" notifyutil -p com.apple.BiometricKit_Sim.$k.match; done; done) >/dev/null 2>&1 &
+          # an alert, whenever a test asks for one
+          printf '{"aps":{"alert":{"title":"طلبية جديدة","body":"حسين كاظم، 3 مواد"},"sound":"default","thread-id":"order"},"k":"order"}' > "$RUNNER_TEMP/alert.json"
+          (while sleep 3; do [ -n "$(curl -s --cacert "$RUNNER_TEMP/ca.pem" https://mivoo.cloud/__ctl/send)" ] && xcrun simctl push "$UDID" com.mivoo.app "$RUNNER_TEMP/alert.json"; done) >/dev/null 2>&1 &
           xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState discharging --batteryLevel 100 --wifiBars 3 --cellularBars 4 --operatorName ""
       - name: Try the app
         timeout-minutes: 32 # leaves time to keep the pictures
