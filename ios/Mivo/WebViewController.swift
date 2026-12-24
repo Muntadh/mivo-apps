@@ -43,17 +43,17 @@ final class WebViewController: UIViewController {
         web.scrollView.bounces = false
         web.isOpaque = false
         web.backgroundColor = .clear
-        if UIDevice.current.userInterfaceIdiom == .pad {
-            // the clock and the battery stand on a strip of the page's colour, never half on the dark side menu
-            web.translatesAutoresizingMaskIntoConstraints = false
-            root.addSubview(web)
-            NSLayoutConstraint.activate([
-                web.topAnchor.constraint(equalTo: root.safeAreaLayoutGuide.topAnchor), web.bottomAnchor.constraint(equalTo: root.bottomAnchor),
-                web.leadingAnchor.constraint(equalTo: root.leadingAnchor), web.trailingAnchor.constraint(equalTo: root.trailingAnchor),
-            ])
-        } else {
-            fill(root, web)
-        }
+        // At the sides the page keeps clear of the camera and of iPhone Duo's upright status bar; the strip beside it takes the
+        // page's own colour. On an iPad and a Mac the clock or the window's title bar stands on such a strip too; on an iPhone
+        // the page draws that part itself.
+        let ownTop = UIDevice.current.userInterfaceIdiom == .phone
+        web.translatesAutoresizingMaskIntoConstraints = false
+        root.addSubview(web)
+        let safe = root.safeAreaLayoutGuide
+        NSLayoutConstraint.activate([
+            web.topAnchor.constraint(equalTo: ownTop ? root.topAnchor : safe.topAnchor), web.bottomAnchor.constraint(equalTo: root.bottomAnchor),
+            web.leftAnchor.constraint(equalTo: safe.leftAnchor), web.rightAnchor.constraint(equalTo: safe.rightAnchor),
+        ])
 
         splash.backgroundColor = UIColor(named: "LaunchBackground")
         let logo = UIImageView(image: UIImage(named: "Logo"))

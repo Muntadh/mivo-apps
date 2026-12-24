@@ -35,7 +35,8 @@ final class AppLock {
         screen.unlock = { [weak self] in self?.tryOpen() }
     }
 
-    func shield() { if Self.on && !asking { screen.show(locked: locked); window.isHidden = false } }
+    /// on a Mac the window stays in sight beside the others, so only a closed or left one is covered there
+    func shield() { if Self.on && !asking && !ProcessInfo.processInfo.isiOSAppOnMac { screen.show(locked: locked); window.isHidden = false } }
     func left() { leftAt = Date() }
 
     func coverIfNeeded(launching: Bool) {

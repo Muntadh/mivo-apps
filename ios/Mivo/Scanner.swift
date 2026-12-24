@@ -10,6 +10,8 @@ final class ScannerViewController: UIViewController, AVCaptureMetadataOutputObje
     private let found: (String) -> Void
     private var preview: AVCaptureVideoPreviewLayer?
     private let output = AVCaptureMetadataOutput()
+    private var turning: AnyObject? // AVCaptureDevice.RotationCoordinator, iOS 17 and later
+    private var turned: NSKeyValueObservation?
     private let dim = CAShapeLayer()
     private let frameLayer = CAShapeLayer()
     private let hint = PaddedLabel()
@@ -91,12 +93,20 @@ final class ScannerViewController: UIViewController, AVCaptureMetadataOutputObje
     }
 
     private func begin() {
-        guard let camera = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back) ?? AVCaptureDevice.default(for: .video) else {
+        guard let camera = Self.camera() else {
             return stop("scan.none", settings: false)
         }
         AVCaptureDevice.requestAccess(for: .video) { ok in
             DispatchQueue.main.async { ok ? self.run(camera) : self.stop("scan.denied", settings: true) }
         }
+    }
+
+    /// the back camera; on a Mac, which has none, the one it has or a camera plugged into it
+    private static func camera() -> AVCaptureDevice? {
+        var kinds: [AVCaptureDevice.DeviceType] = [.builtInWideAngleCamera]
+        if #available(iOS 17.0, *) { kinds += [.external, .continuityCamera] }
+        let all = AVCaptureDevice.DiscoverySession(deviceTypes: kinds, mediaType: .video, position: .unspecified).devices
+        return all.first { $0.position == .back } ?? all.first ?? AVCaptureDevice.default(for: .video)
     }
 
     private func stop(_ key: String, settings s: Bool) {
@@ -123,6 +133,12 @@ final class ScannerViewController: UIViewController, AVCaptureMetadataOutputObje
         p.videoGravity = .resizeAspectFill
         view.layer.insertSublayer(p, at: 0)
         preview = p
+        if #available(iOS 17.0, *) {
+            // which way is up comes from the camera and the display it is shown on, also when iPhone Duo opens or closes
+            let r = AVCaptureDevice.RotationCoordinator(device: camera, previewLayer: p)
+            turning = r
+            turned = r.observe(\.videoRotationAngleForHorizonLevelPreview) { [weak self] _, _ in DispatchQueue.main.async { self?.view.setNeedsLayout() } }
+        }
         view.setNeedsLayout()
         queue.async { self.session.startRunning(); DispatchQueue.main.async { self.view.setNeedsLayout() } }
     }
@@ -137,10 +153,12 @@ final class ScannerViewController: UIViewController, AVCaptureMetadataOutputObje
         dim.path = hole.cgPath
         frameLayer.path = corners(r, radius: 24, arm: 30)
         preview?.frame = b
-        if let c = preview?.connection, let o = view.window?.windowScene?.interfaceOrientation {
-            let angle: CGFloat = o == .landscapeRight ? 0 : o == .landscapeLeft ? 180 : o == .portraitUpsideDown ? 270 : 90
-            if #available(iOS 17.0, *) { if c.isVideoRotationAngleSupported(angle) { c.videoRotationAngle = angle } }
-            else if c.isVideoOrientationSupported { c.videoOrientation = AVCaptureVideoOrientation(rawValue: o.rawValue) ?? .portrait }
+        if let c = preview?.connection {
+            if #available(iOS 17.0, *) {
+                if let angle = (turning as? AVCaptureDevice.RotationCoordinator)?.videoRotationAngleForHorizonLevelPreview, c.isVideoRotationAngleSupported(angle) { c.videoRotationAngle = angle }
+            } else if let o = view.window?.windowScene?.interfaceOrientation, c.isVideoOrientationSupported {
+                c.videoOrientation = AVCaptureVideoOrientation(rawValue: o.rawValue) ?? .portrait
+            }
         }
         if let p = preview, session.isRunning { output.rectOfInterest = p.metadataOutputRectConverted(fromLayerRect: r.insetBy(dx: -12, dy: -12)) }
         CATransaction.commit()

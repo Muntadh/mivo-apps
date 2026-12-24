@@ -124,7 +124,12 @@ final class PrintJob: NSObject, WKNavigationDelegate, UIPrintInteractionControll
 extension UIViewController {
     var topMost: UIViewController { presentedViewController.map { $0.isBeingDismissed ? self : $0.topMost } ?? self }
 
+    /// hands a file on: the share sheet, or on a Mac, whose share sheet cannot save, the window that asks where to keep it
     func share(_ url: URL, done: @escaping () -> Void = {}) {
+        if ProcessInfo.processInfo.isiOSAppOnMac {
+            topMost.present(UIDocumentPickerViewController(forExporting: [url], asCopy: true), animated: true)
+            return done()
+        }
         let s = UIActivityViewController(activityItems: [url], applicationActivities: nil)
         s.completionWithItemsHandler = { _, _, _, _ in try? FileManager.default.removeItem(at: url); done() }
         let top = topMost

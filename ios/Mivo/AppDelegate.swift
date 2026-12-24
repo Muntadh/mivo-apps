@@ -13,6 +13,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options: UIScene.ConnectionOptions) {
         guard let scene = scene as? UIWindowScene else { return }
+        scene.sizeRestrictions?.minimumSize = CGSize(width: 420, height: 560) // a Mac or iPad window never smaller than a phone
         let w = UIWindow(windowScene: scene)
         w.tintColor = UIColor(named: "Brand")
         w.rootViewController = WebViewController()
