@@ -130,8 +130,9 @@ final class WebViewController: UIViewController {
 
     /// a shortcut from the app's icon: the cashier, the items, a new invoice
     func go(_ place: String) {
-        if ready, place.hasPrefix("w_") { web.evaluateJavaScript("window.__mvGo&&__mvGo(\(String(reflecting: place)))", completionHandler: nil) } // the tests only
-        else if ready { tell(["t": "go", "k": place]) } else { waitingGo = place }
+        if ready, place.hasPrefix("w_") { // the tests only: any window by its name, once the first screen has settled
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2) { self.web.evaluateJavaScript("window.__mvGo&&__mvGo(\(String(reflecting: place)))", completionHandler: nil) }
+        } else if ready { tell(["t": "go", "k": place]) } else { waitingGo = place }
     }
 
     private func tellLock() {

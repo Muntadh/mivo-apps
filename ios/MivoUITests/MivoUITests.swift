@@ -73,7 +73,7 @@ final class MivoUITests: XCTestCase {
         for (screen, name) in [("dash", "1-home"), ("cash", "2-cashier"), ("items", "3-items"), ("w_parties", "6-debts"), ("w_reports", "7-profit")] {
             open(screen)
             XCTAssertTrue(shop.waitForExistence(timeout: 40))
-            Thread.sleep(forTimeInterval: 2.5)
+            Thread.sleep(forTimeInterval: 4)
             shot(lang + "/" + name)
         }
         open("sale")
@@ -103,30 +103,33 @@ final class MivoUITests: XCTestCase {
         shot("t-scanner")
         close.tap()
 
+        // one invoice as an A4 file, another as an 80 mm receipt: the workflow keeps both files
+        for (no, paper, name) in [("#171", "طباعة A4", "t-pdf-a4"), ("#172", "80 ملم", "t-pdf-80mm")] {
+            let ask = askToPrint(no, paper)
+            shot("t-print-ask")
+            ask.tap()
+            Thread.sleep(forTimeInterval: 6)
+            shot(name)
+        }
+        let ask = askToPrint("#172", "طباعة A4")
+        app.buttons["طباعة"].firstMatch.tap()
+        XCTAssertTrue(ask.waitForNonExistence(timeout: 20))
+        Thread.sleep(forTimeInterval: 12)
+        shot("t-print-a4")
+        try? app.debugDescription.write(toFile: shots + "/print-tree.txt", atomically: true, encoding: .utf8)
+    }
+
+    private func askToPrint(_ no: String, _ paper: String) -> XCUIElement {
         open("sale")
-        let row = text("#172")
+        let row = text(no)
         XCTAssertTrue(row.waitForExistence(timeout: 40))
         row.tap()
-        let a4 = text("طباعة A4")
-        XCTAssertTrue(a4.waitForExistence(timeout: 10))
-        a4.tap()
+        let b = text(paper)
+        XCTAssertTrue(b.waitForExistence(timeout: 10))
+        b.tap()
         let ask = app.buttons["إرسال أو حفظ PDF"].firstMatch
         XCTAssertTrue(ask.waitForExistence(timeout: 20), "the app takes over printing")
-        shot("t-print-ask")
-        app.buttons["طباعة"].firstMatch.tap()
-        Thread.sleep(forTimeInterval: 6)
-        shot("t-print-a4")
-
-        open("sale")
-        XCTAssertTrue(row.waitForExistence(timeout: 40))
-        row.tap()
-        let small = text("80 ملم")
-        XCTAssertTrue(small.waitForExistence(timeout: 10))
-        small.tap()
-        XCTAssertTrue(ask.waitForExistence(timeout: 20))
-        ask.tap()
-        Thread.sleep(forTimeInterval: 5)
-        shot("t-pdf-80mm")
+        return ask
     }
 
     func test3_PicturesArabic() { ctl("up"); ctl("in"); pictures("ar") }
