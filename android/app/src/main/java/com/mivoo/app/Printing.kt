@@ -2,8 +2,13 @@ package com.mivoo.app
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.os.Bundle
+import android.os.CancellationSignal
+import android.os.ParcelFileDescriptor
+import android.print.PageRange
 import android.print.PdfFile
 import android.print.PrintAttributes
+import android.print.PrintDocumentAdapter
 import android.print.PrintManager
 import android.view.View
 import android.view.ViewGroup
@@ -88,7 +93,7 @@ class PrintJob private constructor(private val a: MainActivity, html: String, ti
     private fun system() {
         val pm = a.getSystemService(Context.PRINT_SERVICE) as? PrintManager
         if (pm == null) { send(); return }
-        val job = pm.print(name, web.createPrintDocumentAdapter(name), how(true))
+        val job = pm.print(name, Edges(web.createPrintDocumentAdapter(name), mils(paper.margin)), how(true))
         // the web view stays until Android has read it
         fun wait(left: Int) { web.postDelayed({ if (left == 0 || job.isCompleted || job.isCancelled || job.isFailed) finish() else wait(left - 1) }, 3000) }
         wait(100)
@@ -142,6 +147,23 @@ class PrintJob private constructor(private val a: MainActivity, html: String, ti
     private fun finish() {
         if (current === this) current = null
         web.post { (web.parent as? ViewGroup)?.removeView(web); web.destroy() }
+    }
+
+    /** Android's print screen asks only for the margins that the chosen printer can't do without, and for a PDF that is none: the paper keeps its own */
+    private class Edges(private val of: PrintDocumentAdapter, private val m: Int) : PrintDocumentAdapter() {
+        private fun kept(a: PrintAttributes): PrintAttributes {
+            val n = a.minMargins ?: PrintAttributes.Margins.NO_MARGINS
+            return PrintAttributes.Builder().apply {
+                a.mediaSize?.let(::setMediaSize); a.resolution?.let(::setResolution)
+                if (a.colorMode != 0) setColorMode(a.colorMode)
+                if (a.duplexMode != 0) setDuplexMode(a.duplexMode)
+                setMinMargins(PrintAttributes.Margins(maxOf(n.leftMils, m), maxOf(n.topMils, m), maxOf(n.rightMils, m), maxOf(n.bottomMils, m)))
+            }.build()
+        }
+        override fun onStart() = of.onStart()
+        override fun onLayout(old: PrintAttributes?, new: PrintAttributes, stop: CancellationSignal?, back: LayoutResultCallback, extras: Bundle?) = of.onLayout(old?.let(::kept), kept(new), stop, back, extras)
+        override fun onWrite(pages: Array<out PageRange>, to: ParcelFileDescriptor, stop: CancellationSignal?, back: WriteResultCallback) = of.onWrite(pages, to, stop, back)
+        override fun onFinish() = of.onFinish()
     }
 
     companion object {

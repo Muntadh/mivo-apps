@@ -15,7 +15,6 @@ import javax.net.ssl.HostnameVerifier
 import javax.net.ssl.HttpsURLConnection
 import javax.net.ssl.SSLContext
 import javax.net.ssl.X509TrustManager
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.FixMethodOrder
@@ -132,16 +131,16 @@ class MivoTest {
         ask("#171", "80 ملم")
         need(words("راح الوصل"), "a receipt prints at once", 30000)
         shot("t-direct")
-        // A4: as a PDF, and to Android's own printing
-        ask("#171", "طباعة A4")
-        need(id("print_pdf"), "A4").click()
-        shot("t-share", 5000)
-        d.pressBack()
+        // A4: to Android's own printing, and as a PDF
         ask("#172", "طباعة A4")
         need(id("print_other"), "A4").click()
-        shot("t-print-system", 9000)
-        assertNotNull("Android's print screen", d.findObject(By.pkg("com.android.printspooler")))
+        assertTrue("Android's print screen", d.wait(Until.hasObject(By.pkg("com.android.printspooler")), 20000))
+        shot("t-print-system", 8000)
         d.pressBack()
+        ask("#171", "طباعة A4")
+        need(id("print_pdf"), "A4").click()
+        assertTrue("the PDF is offered to other apps", d.wait(Until.hasObject(By.pkg(Pattern.compile("com.android.intentresolver|android"))), 40000))
+        shot("t-share", 4000)
     }
 
     /** the phone has the code 1234 (the workflow sets it) */

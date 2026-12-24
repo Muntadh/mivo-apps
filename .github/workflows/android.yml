@@ -142,7 +142,7 @@ jobs:
           sudo apt-get install -y -qq dnsmasq-base > /dev/null
           sudo dnsmasq --no-daemon --no-resolv --no-hosts --listen-address=127.0.0.1 --bind-interfaces --server=1.1.1.1 --server=8.8.8.8 --address=/mivoo.cloud/10.0.2.2 > dns.log 2>&1 &
           sleep 5; cat server.log printer.log dns.log
-          curl -s --cacert try/ca.pem --resolve mivoo.cloud:443:127.0.0.1 https://mivoo.cloud/__ctl/up
+          curl -s --retry 20 --retry-delay 2 --retry-all-errors --cacert try/ca.pem --resolve mivoo.cloud:443:127.0.0.1 https://mivoo.cloud/__ctl/up || { cat server.log; exit 1; }
       - name: The emulator may use this computer's processor directly
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
