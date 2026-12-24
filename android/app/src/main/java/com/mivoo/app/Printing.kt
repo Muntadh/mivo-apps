@@ -87,7 +87,7 @@ class PrintJob private constructor(private val a: MainActivity, html: String, ti
                 mils(if (whole && !paper.receipt) paper.height ?: (tall + 2 * m + spare) else tall + 2 * m + spare))
         }
         return PrintAttributes.Builder().setMediaSize(size).setMinMargins(mils(m).let { PrintAttributes.Margins(it, it, it, it) })
-            .setResolution(PrintAttributes.Resolution("mivo", "Mivo", 600, 600)).setColorMode(PrintAttributes.COLOR_MODE_COLOR).build()
+            .setResolution(if (m > 0) POINTS else PrintAttributes.Resolution("mivo", "Mivo", 600, 600)).setColorMode(PrintAttributes.COLOR_MODE_COLOR).build()
     }
 
     private fun system() {
@@ -99,7 +99,10 @@ class PrintJob private constructor(private val a: MainActivity, html: String, ti
         wait(100)
     }
 
-    private fun pdf(whole: Boolean, done: (File?) -> Unit) {
+    private fun pdf(whole: Boolean, then: (File?) -> Unit) {
+        var over = false
+        val done = { f: File? -> if (!over) { over = true; then(f) } }
+        web.postDelayed({ done(null) }, 25000) // a web view that never answers must not leave the person waiting
         val to = File(File(a.cacheDir, "files").apply { mkdirs() }, name + (if (whole) "" else " (80)") + ".pdf")
         fun make(spare: Float, again: Boolean) {
             try {
@@ -154,7 +157,7 @@ class PrintJob private constructor(private val a: MainActivity, html: String, ti
         private fun kept(a: PrintAttributes): PrintAttributes {
             val n = a.minMargins ?: PrintAttributes.Margins.NO_MARGINS
             return PrintAttributes.Builder().apply {
-                a.mediaSize?.let(::setMediaSize); a.resolution?.let(::setResolution)
+                a.mediaSize?.let(::setMediaSize); setResolution(POINTS)
                 if (a.colorMode != 0) setColorMode(a.colorMode)
                 if (a.duplexMode != 0) setDuplexMode(a.duplexMode)
                 setMinMargins(PrintAttributes.Margins(maxOf(n.leftMils, m), maxOf(n.topMils, m), maxOf(n.rightMils, m), maxOf(n.bottomMils, m)))
@@ -167,6 +170,9 @@ class PrintJob private constructor(private val a: MainActivity, html: String, ti
     }
 
     companion object {
+        /** the web view counts margins in dots and then reads them as points (1/72 inch), so they come right only where the two are one.
+            Letters are drawn as shapes either way: the paper is as sharp as the printer */
+        private val POINTS = PrintAttributes.Resolution("mivo72", "Mivo", 72, 72)
         private var current: PrintJob? = null
         fun start(a: MainActivity, html: String, title: String, page: String) {
             if (html.isEmpty()) return
