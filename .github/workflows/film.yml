@@ -23,8 +23,17 @@ jobs:
       - name: Stand-in for mivoo.cloud on this Mac
         run: |
           git checkout -q ${{ matrix.sha }}
-          sed -i '' "s/'mv-theme': theme };/'mv-theme': theme, ...(old ? { 'mv-side': 'biz' } : {}) };/; s/^let down = false,/let old = false, down = false,/; s/if (w === 'down') down = true;/if (w === 'old') old = true; else if (w === 'new') old = false; else if (w === 'down') down = true;/" ios/test/server.mjs
-          grep -c "old ? \|w === 'old'\|let old" ios/test/server.mjs
+          cat > "$RUNNER_TEMP/patch.mjs" <<'P'
+          import { readFileSync, writeFileSync } from 'node:fs';
+          const f = process.argv[2]; let s = readFileSync(f, 'utf8');
+          const r = (a, b) => { if (!s.includes(a)) throw new Error('not found: ' + a); s = s.replace(a, () => b); };
+          r("'mv-theme': theme };", "'mv-theme': theme, ...(old ? { 'mv-side': 'biz' } : {}), ...(signed ? { 'mivo.t': 't' } : {}) };");
+          r("localStorage.setItem(x,k[x])'", "localStorage.setItem(x,k[x])' + (signed ? '' : ';localStorage.removeItem(\"mivo.t\");localStorage.removeItem(\"mv-boot\")')");
+          r("let down = false,", "let old = false, down = false,");
+          r("if (w === 'down') down = true;", "if (w === 'old') old = true; else if (w === 'new') old = false; else if (w === 'down') down = true;");
+          writeFileSync(f, s);
+          P
+          node "$RUNNER_TEMP/patch.mjs" ios/test/server.mjs && node --check ios/test/server.mjs
           cd "$RUNNER_TEMP"
           openssl req -x509 -newkey rsa:2048 -nodes -days 30 -keyout ca.key -out ca.pem -subj "/CN=Mivo test" 2>/dev/null
           openssl req -newkey rsa:2048 -nodes -keyout site.key -out site.csr -subj "/CN=mivoo.cloud" 2>/dev/null
