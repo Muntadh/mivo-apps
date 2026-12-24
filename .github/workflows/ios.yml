@@ -86,33 +86,6 @@ jobs:
             ${{ runner.temp }}/server.log
           retention-days: 14
   upload:
-        description: "Sign and upload to App Store Connect (TestFlight)"
-        type: boolean
-        default: false
-permissions:
-  contents: read
-jobs:
-  build:
-    runs-on: macos-15
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-      - name: Make the Xcode project
-        run: |
-          brew install xcodegen
-          cd ios && xcodegen generate
-      - name: Build for the simulator (no signing)
-        run: |
-          cd ios
-          xcodebuild -project Mivo.xcodeproj -scheme Mivo -configuration Release \
-            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
-            CODE_SIGNING_ALLOWED=NO build | tail -40
-          test "${PIPESTATUS[0]}" = 0
-      - name: Package the Xcode project
-        run: cd ios && zip -qr ../mivo-ios-project.zip . -x "build/*"
-      - uses: actions/upload-artifact@v4
-        with: { name: "mivo-ios-${{ github.run_number }}", path: mivo-ios-project.zip, retention-days: 30 }
-  upload:
     if: ${{ inputs.upload }}
     needs: [build, try]
     runs-on: macos-26
