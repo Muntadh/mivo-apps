@@ -1,9 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- shown for the moment before the site appears -->
-    <style name="Theme.Mivo" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:windowBackground">@color/mivo_bg</item>
-        <item name="android:statusBarColor">@color/mivo_bg</item>
-        <item name="android:navigationBarColor">@color/mivo_bg</item>
+    <style name="Theme.Mivo" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/brand</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorPrimaryContainer">@color/brand_soft</item>
+        <item name="colorOnPrimaryContainer">@color/ink</item>
+        <item name="colorSecondaryContainer">@color/brand_soft</item>
+        <item name="colorOnSecondaryContainer">@color/ink</item>
+        <item name="colorSurface">@color/sheet</item>
+        <item name="colorSurfaceContainerLow">@color/sheet</item>
+        <item name="colorSurfaceContainer">@color/sheet</item>
+        <item name="colorSurfaceContainerHigh">@color/sheet</item>
+        <item name="colorSurfaceContainerHighest">@color/brand_soft</item>
+        <item name="colorOnSurface">@color/ink</item>
+        <item name="colorOnSurfaceVariant">@color/ink_soft</item>
+        <item name="colorOutline">@color/ink_soft</item>
+        <item name="colorOutlineVariant">@color/rule</item>
+        <item name="colorError">@color/bad</item>
+        <item name="android:windowBackground">@color/ground</item>
+    </style>
+    <!-- from the tap on the icon until Mivo's first screen is drawn -->
+    <style name="Theme.Mivo.Start" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/ground</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/logo</item>
+        <item name="postSplashScreenTheme">@style/Theme.Mivo</item>
     </style>
 </resources>

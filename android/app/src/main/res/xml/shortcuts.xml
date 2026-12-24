@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="cash" android:icon="@drawable/go_cash" android:shortcutShortLabel="@string/go_cash">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.mivoo.app" android:targetClass="com.mivoo.app.MainActivity"><extra android:name="go" android:value="cash" /></intent>
+    </shortcut>
+    <shortcut android:shortcutId="items" android:icon="@drawable/go_items" android:shortcutShortLabel="@string/go_items">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.mivoo.app" android:targetClass="com.mivoo.app.MainActivity"><extra android:name="go" android:value="items" /></intent>
+    </shortcut>
+    <shortcut android:shortcutId="sale" android:icon="@drawable/go_sale" android:shortcutShortLabel="@string/go_sale">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.mivoo.app" android:targetClass="com.mivoo.app.MainActivity"><extra android:name="go" android:value="sale" /></intent>
+    </shortcut>
+</shortcuts>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What Android itself shows, in the phone's language. Everything inside the app follows the language chosen in Mivo (Words.kt). -->
+<resources>
+    <string name="app_name" translatable="false">Mivo</string>
+    <string name="go_cash">الكاشير</string>
+    <string name="go_items">المواد</string>
+    <string name="go_sale">الفواتير</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="go_cash">Cashier</string>
+    <string name="go_items">Items</string>
+    <string name="go_sale">Invoices</string>
+</resources>

@@ -1,25 +1,21 @@
-# Builds the Mivo Android app (android/). Every build gives:
-#   mivo-test.apk   install it on a phone to try the app (signed with a throwaway test key)
-#   mivo-release.aab  the file for Google Play, signed with the upload key when its secrets are set
-# The upload key is made once with the "make the upload key" option (Actions → Android app → Run workflow).
+# Builds the Mivo Android app (android/) and tries it on an emulator with a made-up shop (android/test/server.mjs). Every build gives:
+#   mivo-try.apk       install it on a phone to try the app before the store has it
+#   mivo-release.aab   the file for Google Play, signed with the upload key when its secrets are set
+#   mapping.txt        lets Google Play show readable crash reports
 # Repository secrets it reads (Settings → Secrets and variables → Actions):
 #   MIVO_UPLOAD_KEY_B64   the upload key file, as base64 text
 #   MIVO_UPLOAD_KEY_PASS  its password
+# This repository is public, so a key must never be an artifact, a file or a line of the log here.
 name: Android app
 on:
   push:
     paths: ["android/**", ".github/workflows/android.yml"]
   workflow_dispatch:
-    inputs:
-      make_key:
-        description: "Make the upload key (only once, before the first Play upload)"
-        type: boolean
-        default: false
 permissions:
   contents: read
+concurrency: { group: "android-${{ github.ref }}", cancel-in-progress: true }
 jobs:
   build:
-    if: ${{ !inputs.make_key }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -28,47 +24,94 @@ jobs:
         with: { distribution: temurin, java-version: "17" }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: "8.14.3" }
+      - name: A certificate for the stand-in site, for this run only
+        run: |
+          mkdir site && cd site
+          openssl req -x509 -newkey rsa:2048 -nodes -days 3 -keyout ca.key -out ca.pem -subj "/CN=Mivo test" 2>/dev/null
+          openssl req -newkey rsa:2048 -nodes -keyout site.key -out site.csr -subj "/CN=mivoo.cloud" 2>/dev/null
+          printf 'subjectAltName=DNS:mivoo.cloud,DNS:www.mivoo.cloud\nextendedKeyUsage=serverAuth\nbasicConstraints=CA:FALSE\n' > ext
+          openssl x509 -req -in site.csr -CA ca.pem -CAkey ca.key -CAcreateserial -days 3 -sha256 -extfile ext -out site.pem 2>/dev/null
+          mkdir -p ../android/app/src/debug/res/raw && cp ca.pem ../android/app/src/debug/res/raw/test_ca.pem
       - name: Upload key (when the secrets are set)
+        if: ${{ github.event_name != 'pull_request' }}
         env: { KEY: "${{ secrets.MIVO_UPLOAD_KEY_B64 }}" }
         run: |
-          if [ -n "$KEY" ]; then echo "$KEY" | base64 -d > "$RUNNER_TEMP/upload.jks"; echo "MIVO_KEYSTORE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"; echo "signed=yes"; else echo "::notice::No upload key secrets yet: the release bundle is unsigned. The test APK still installs."; fi
+          if [ -n "$KEY" ]; then echo "$KEY" | base64 -d > "$RUNNER_TEMP/upload.jks"; echo "MIVO_KEYSTORE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+          else echo "::notice::No upload key secrets yet: the release bundle is unsigned."; fi
       - name: Build
         env:
           MIVO_KEYSTORE_PASSWORD: ${{ secrets.MIVO_UPLOAD_KEY_PASS }}
           MIVO_VERSION_CODE: ${{ github.run_number }}
           MIVO_VERSION_NAME: "1.0.${{ github.run_number }}"
-        run: gradle -p android --no-daemon assembleDebug bundleRelease
+        run: gradle -p android --no-daemon testDebugUnitTest lintTrial assembleTrial assembleDebug assembleDebugAndroidTest bundleRelease 2>&1 | tee build.log
+      - name: What went wrong, in short
+        if: failure()
+        run: |
+          grep -E "^e: |^w: |error:|FAILED|What went wrong|Caused by|Could not" build.log | head -60 | while read -r l; do echo "::error::$l"; done
+          find android -name "lint-results*.txt" -exec grep -E "Error:" {} \; | head -20 | while read -r l; do echo "::error::$l"; done
       - name: Collect
         run: |
-          mkdir out
-          cp android/app/build/outputs/apk/debug/app-debug.apk out/mivo-test.apk
+          mkdir out try
+          cp android/app/build/outputs/apk/trial/app-trial.apk out/mivo-try.apk
           cp android/app/build/outputs/bundle/release/app-release.aab out/mivo-release.aab
+          cp android/app/build/outputs/mapping/release/mapping.txt out/
+          cp android/app/build/outputs/apk/debug/app-debug.apk try/app.apk
+          cp android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk try/test.apk
+          cp out/mivo-try.apk try/; cp site/site.pem site/site.key site/ca.pem try/
           ls -la out
+          # Google Play: every native library must fit 16 KB pages
+          Z=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1); "$Z/zipalign" -c -P 16 -v 4 out/mivo-try.apk | grep -E "lib/|Verification" | tail -12
+          "$Z/aapt2" dump badging out/mivo-try.apk | grep -E "package|sdkVersion|targetSdk|permission|native"
+          jarsigner -verify out/mivo-release.aab | head -3
       - uses: actions/upload-artifact@v4
         with: { name: "mivo-android-${{ github.run_number }}", path: out/, retention-days: 30 }
-  make-key:
-    if: ${{ inputs.make_key }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: "17" }
-      - name: Make the upload key
-        run: |
-          mkdir key && cd key
-          PASS=$(openssl rand -base64 24 | tr -d '/+=' | cut -c1-24)
-          keytool -genkeypair -keystore upload.jks -storetype PKCS12 -alias mivo -keyalg RSA -keysize 2048 -validity 10950 \
-            -storepass "$PASS" -keypass "$PASS" -dname "CN=Mivo, O=Mivo, C=IQ"
-          base64 -w0 upload.jks > MIVO_UPLOAD_KEY_B64.txt
-          printf '%s' "$PASS" > MIVO_UPLOAD_KEY_PASS.txt
-          keytool -list -v -keystore upload.jks -storepass "$PASS" | grep -E "SHA256:" > fingerprint.txt
-          cat > README.txt <<'T'
-          Mivo upload key. Keep upload.jks and the password together, offline (e.g. the USB stick), and delete this download from your computer afterwards.
-          1) GitHub > Settings > Secrets and variables > Actions > New repository secret:
-             MIVO_UPLOAD_KEY_B64  = the text inside MIVO_UPLOAD_KEY_B64.txt
-             MIVO_UPLOAD_KEY_PASS = the text inside MIVO_UPLOAD_KEY_PASS.txt
-          2) Run the "Android app" workflow again: mivo-release.aab is then signed and ready for Google Play.
-          T
-          ls -la
       - uses: actions/upload-artifact@v4
-        with: { name: mivo-upload-key-DELETE-AFTER-SAVING, path: key/, retention-days: 1 }
+        with: { name: try, path: try/, retention-days: 1 }
+
+  try:
+    needs: build
+    permissions: { contents: write } # only for the pictures' own branches
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: steps, api: 36, target: google_apis }
+          - { name: pictures, api: 36, target: google_apis }
+          - { name: old-phone, api: 28, target: google_apis }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: try, path: try }
+      - name: Stand-in for mivoo.cloud, its address, and a receipt printer
+        if: matrix.name != 'old-phone'
+        run: |
+          sudo "$(which node)" android/test/server.mjs try/site.pem try/site.key > server.log 2>&1 &
+          python3 android/test/printer.py /tmp/shots/printer > printer.log 2>&1 &
+          sudo apt-get install -y -qq dnsmasq-base > /dev/null
+          sudo dnsmasq --no-daemon --no-resolv --no-hosts --listen-address=127.0.0.1 --bind-interfaces --server=1.1.1.1 --server=8.8.8.8 --address=/mivoo.cloud/10.0.2.2 > dns.log 2>&1 &
+          sleep 5; cat server.log printer.log dns.log
+          curl -s --cacert try/ca.pem --resolve mivoo.cloud:443:127.0.0.1 https://mivoo.cloud/__ctl/up
+      - name: The emulator may use this computer's processor directly
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Try the app
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: ${{ matrix.target }}
+          arch: x86_64
+          profile: pixel_7
+          ram-size: 4096M
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -camera-back virtualscene -camera-front none ${{ matrix.name != 'old-phone' && '-dns-server 127.0.0.1' || '' }}
+          script: bash android/test/try.sh ${{ matrix.name }}
+      - name: Keep the pictures in a branch of their own (android-pictures-…)
+        if: ${{ always() && github.ref != 'refs/heads/main' }}
+        run: |
+          cp server.log printer.log /tmp/shots/ 2>/dev/null || true
+          mkdir -p /tmp/shots && cd /tmp/shots && git init -q -b pics && git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Pictures of run ${{ github.run_number }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "pics:android-pictures-${{ matrix.name }}"

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="scanner_close" type="id" />
+    <item name="side_done" type="id" />
+    <item name="retry" type="id" />
+    <item name="print_receipt" type="id" />
+    <item name="print_pdf" type="id" />
+    <item name="print_other" type="id" />
+    <item name="printer_ip" type="id" />
+    <item name="printer_save" type="id" />
+    <item name="printer_test" type="id" />
+</resources>

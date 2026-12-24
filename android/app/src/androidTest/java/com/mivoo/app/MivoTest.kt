@@ -1,0 +1,174 @@
+package com.mivoo.app
+
+import android.content.Intent
+import android.graphics.BitmapFactory
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.BySelector
+import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.UiObject2
+import androidx.test.uiautomator.Until
+import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
+import java.util.regex.Pattern
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.FixMethodOrder
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.junit.runners.MethodSorters
+
+/** Tries the app the way a person does, against a made-up shop (test/server.mjs), and photographs each step. */
+@RunWith(AndroidJUnit4::class)
+@FixMethodOrder(MethodSorters.NAME_ASCENDING)
+class MivoTest {
+    private val ins = InstrumentationRegistry.getInstrumentation()
+    private val app = ins.targetContext
+    private val d = UiDevice.getInstance(ins)
+    private val shots = File(app.getExternalFilesDir(null), "shots").apply { mkdirs() }
+
+    @Before fun start() { d.wakeUp(); d.setOrientationNatural() }
+
+    private fun ctl(what: String) {
+        val c = URL("https://mivoo.cloud/__ctl/$what").openConnection() as HttpURLConnection
+        assertEquals(200, c.responseCode); c.disconnect()
+    }
+    private fun open(go: String? = null) {
+        d.executeShellCommand("am start -S -W -n com.mivoo.app/.MainActivity" + (go?.let { " --es go $it" } ?: ""))
+    }
+    private fun shot(name: String, wait: Long = 1200) { Thread.sleep(wait); File(shots, "$name.png").let { it.parentFile!!.mkdirs(); d.takeScreenshot(it) } }
+    private fun has(s: BySelector, ms: Long = 30000): UiObject2? = d.wait(Until.findObject(s), ms)
+    private fun need(s: BySelector, why: String, ms: Long = 30000): UiObject2 = has(s, ms) ?: run { shot("FAILED"); runCatching { d.dumpWindowHierarchy(File(shots, "FAILED.xml")) }; throw AssertionError(why) }
+    private fun words(w: String): BySelector = By.text(Pattern.compile(".*(" + w + ").*", Pattern.DOTALL))
+    private fun said(w: String): BySelector = By.desc(Pattern.compile(".*(" + w + ").*", Pattern.DOTALL))
+    private fun id(i: String) = By.res("com.mivoo.app", i)
+    private fun shop() = need(words("النخبة|Nukhba"), "the shop opens", 45000)
+
+    @Test fun t1_FirstOpenWithoutInternet() {
+        ctl("up"); ctl("out"); ctl("down")
+        open()
+        val again = need(id("retry"), "a screen of the app's own, not an error page", 60000)
+        shot("t-offline")
+        ctl("up"); again.click()
+        need(By.clazz("android.widget.EditText"), "the sign-in screen is the first screen", 60000)
+        shot("t-signin", 2500)
+        assertTrue("no prices, no sign-up", d.findObjects(words("72,000|جرّب مجان|باقة")).isEmpty())
+        need(words("سياسة الخصوصية"), "the policy is offered").click()
+        need(words("البيانات التي نحفظها"), "the policy opens over the app")
+        shot("t-privacy")
+        d.pressBack()
+        need(By.clazz("android.widget.EditText"), "back closes it")
+    }
+
+    @Test fun t2_SignInAndBack() {
+        ctl("up"); ctl("out"); ctl("ar"); ctl("light")
+        open()
+        need(By.clazz("android.widget.EditText"), "sign-in", 60000)
+        Thread.sleep(1500)
+        val box = d.findObjects(By.clazz("android.widget.EditText"))
+        box[0].text = "mivo.demo"; box[1].text = "made-up-1"
+        d.pressEnter()
+        shop(); shot("t-first-screen", 2500)
+        open("w_reports")
+        shop(); need(words("Excel"), "the reports").click()
+        val send = need(By.text("إرسال"), "the file is offered")
+        shot("t-file")
+        d.pressBack(); assertTrue(send.let { d.wait(Until.gone(By.text("إرسال")), 5000) })
+        d.pressBack() // from the reports to the first screen
+        need(words("بعت اليوم"), "back goes to the first screen", 10000)
+        d.pressBack()
+        assertTrue("back leaves the app from its first screen", d.wait(Until.gone(By.pkg("com.mivoo.app").depth(0)), 8000))
+    }
+
+    @Test fun t3_Scan() {
+        ctl("up"); ctl("in"); ctl("ar"); ctl("light")
+        open("cash"); shop()
+        need(said("امسح الباركود"), "the camera button").click()
+        need(id("scanner_close"), "the camera opens", 15000)
+        shot("t-scanner", 5000)
+        shot("t-scanner-2", 4000)
+        need(id("scanner_close"), "still open").click()
+        assertTrue(d.wait(Until.gone(id("scanner_close")), 8000))
+        shot("t-cart")
+        // the reader itself, on a picture
+        val b = BitmapFactory.decodeStream(ins.context.assets.open("ean13.png"))
+        assertEquals("6281010001234", Codes.first(Codes.reader().read(b)))
+    }
+
+    private fun ask(no: String, paper: String) {
+        open("sale"); shop()
+        need(words(no), "the invoice", 45000).click()
+        need(words(paper), "its paper").click()
+    }
+
+    @Test fun t4_Print() {
+        ctl("up"); ctl("in"); ctl("ar"); ctl("light")
+        d.executeShellCommand("am force-stop com.mivoo.app.none")
+        ask("#172", "80 ملم")
+        need(id("print_receipt"), "the app takes over printing", 20000)
+        shot("t-print-ask")
+        d.findObject(id("print_receipt")).click()
+        val ip = need(id("printer_ip"), "the printer is asked for once")
+        ip.text = "10.0.2.2"
+        d.pressBack() // the keyboard
+        shot("t-printer")
+        need(id("printer_test"), "a test page").click()
+        need(words("راح الوصل"), "the test page went")
+        shot("t-printed")
+        need(id("printer_save"), "save").click()
+        need(words("راح الوصل"), "the receipt went", 30000)
+        Thread.sleep(4000)
+        // the second one goes by itself
+        ask("#171", "80 ملم")
+        need(words("راح الوصل"), "a receipt prints at once", 30000)
+        shot("t-direct")
+        // A4: as a PDF, and to Android's own printing
+        ask("#171", "طباعة A4")
+        need(id("print_pdf"), "A4").click()
+        shot("t-share", 5000)
+        assertTrue("a real PDF", File(app.cacheDir, "files").walk().any { it.extension == "pdf" && it.length() > 5000 && it.readBytes().take(4) == "%PDF".map { c -> c.code.toByte() } })
+        d.pressBack()
+        ask("#172", "طباعة A4")
+        need(id("print_other"), "A4").click()
+        shot("t-print-system", 9000)
+        assertNotNull("Android's print screen", d.findObject(By.pkg("com.android.printspooler")))
+        d.pressBack()
+    }
+
+    /** the phone has the code 1234 (the workflow sets it) */
+    @Test fun t5_Lock() {
+        ctl("up"); ctl("in"); ctl("ar"); ctl("light")
+        open("dash"); shop(); Thread.sleep(2500)
+        d.findObjects(By.clazz("android.widget.Button")).first { it.text == "أ" || (it.text ?: "").contains("أبو علي") || (it.contentDescription ?: "").contains("أبو علي") }.click()
+        need(words("قفل التطبيق"), "the lock is offered").click()
+        pin(); shot("t-lock-on")
+        open("cash")
+        need(By.clazz("android.widget.EditText").pkg("com.android.systemui"), "the phone asks who it is", 20000)
+        shot("t-locked")
+        pin()
+        need(said("امسح الباركود"), "the code opens it", 40000)
+        shot("t-unlocked")
+    }
+    private fun pin() {
+        need(By.pkg("com.android.systemui").clazz("android.widget.EditText"), "the phone's own screen", 15000)
+        d.executeShellCommand("input text 1234"); d.executeShellCommand("input keyevent 66"); Thread.sleep(2500)
+    }
+
+    // the pictures of the store: run by name, after the workflow has given the emulator the size of a phone or a tablet
+    private fun pictures(lang: String) {
+        val dir = InstrumentationRegistry.getArguments().getString("dir") ?: "phone"
+        ctl("up"); ctl("in"); ctl(lang); ctl("light")
+        for ((screen, name) in listOf("dash" to "1-home", "cash" to "2-cashier", "items" to "3-items", "w_parties" to "5-debts", "w_reports" to "6-profit")) {
+            open(screen); shop(); shot("$dir/$lang/$name", 5000)
+        }
+        open("sale"); shop(); need(words("#172"), "the invoice", 45000).click(); shot("$dir/$lang/4-invoice", 1500)
+        ctl("dark"); open("dash"); shop(); shot("$dir/$lang/7-night", 5000)
+        ctl("light"); ctl("ar")
+    }
+    @Test fun p1_Arabic() = pictures("ar")
+    @Test fun p2_English() = pictures("en")
+}

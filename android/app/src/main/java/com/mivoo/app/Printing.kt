@@ -1,0 +1,157 @@
+package com.mivoo.app
+
+import android.annotation.SuppressLint
+import android.content.Context
+import android.print.PdfFile
+import android.print.PrintAttributes
+import android.print.PrintManager
+import android.view.View
+import android.view.ViewGroup
+import android.webkit.WebResourceRequest
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.widget.FrameLayout
+import com.google.android.material.bottomsheet.BottomSheetDialog
+import java.io.File
+import kotlin.math.ceil
+
+/**
+ * Prints what the page asked to print. A receipt goes straight to the shop's 80 or 58 mm printer; anything goes to a printer
+ * Android knows (HP, Epson, Canon… through their own print services), or out as a PDF.
+ */
+@SuppressLint("SetJavaScriptEnabled")
+class PrintJob private constructor(private val a: MainActivity, html: String, title: String, page: String) {
+    private val paper = Paper(html, page)
+    private val name = title.ifBlank { "Mivo" }.replace(Regex("""[/\\:?%*|"<>\n\r\t]"""), "-").take(80)
+    private val web = WebView(a)
+    private var sheet: BottomSheetDialog? = null
+    private var tall = 0f // millimetres of text, for paper that is as long as its text
+
+    init {
+        web.settings.apply { javaScriptEnabled = true; textZoom = 100; allowFileAccess = false; allowContentAccess = false } // the paper itself may run nothing (Bridge.snap); this is for measuring it
+        web.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+        web.isFocusable = false
+        web.webViewClient = object : WebViewClient() {
+            private var ended = false
+            override fun shouldOverrideUrlLoading(w: WebView, r: WebResourceRequest) = true
+            override fun onPageFinished(w: WebView, url: String?) { if (!ended) { ended = true; settle(12) } }
+        }
+        val css = (paper.width - 2 * paper.margin) * 96 / 25.4f
+        a.behind.addView(web, FrameLayout.LayoutParams(ceil(css * a.resources.displayMetrics.density).toInt(), 1200))
+        web.loadDataWithBaseURL(MainActivity.HOME, Paper.without(html), "text/html", "utf-8", null)
+    }
+
+    /** the fonts and the company's logo arrive a moment after the text */
+    private fun settle(more: Int) {
+        web.evaluateJavascript("(function(){var d=document;return (d.fonts.status==='loaded'&&[].every.call(d.images,function(x){return x.complete}))?Math.ceil(Math.max(d.body.scrollHeight,d.body.getBoundingClientRect().bottom)):-1})()") { r ->
+            val h = r?.toFloatOrNull() ?: -1f
+            if (h < 0 && more > 0) web.postDelayed({ settle(more - 1) }, 200)
+            else { tall = maxOf(h, 60f) * 25.4f / 96; choose() }
+        }
+    }
+
+    private fun choose() {
+        val rp = ReceiptPrinter.kept(a)
+        if (paper.receipt && rp != null && rp.direct) { receipt(rp); return }
+        val c = Ui.themed(a, a.dark)
+        val col = Ui.column(c, 10)
+        col.addView(Ui.title(c, name).apply { setPadding(0, 0, 0, Ui.dp(c, 8)) })
+        var taken = false
+        fun go(what: () -> Unit) { taken = true; sheet?.dismiss(); what() }
+        if (paper.receipt) {
+            col.addView(Ui.button(c, if (rp != null) Words.t("rp.printer") + " · " + rp.name else Words.t("rp.set"), R.drawable.ic_receipt, main = true) {
+                go { if (rp != null) receipt(rp) else setUp(true) }
+            }.apply { id = R.id.print_receipt })
+        }
+        col.addView(Ui.button(c, Words.t(if (paper.receipt) "print.other" else "print"), R.drawable.ic_print, main = !paper.receipt) { go { system() } }.apply { id = R.id.print_other })
+        col.addView(Ui.button(c, Words.t("pdf"), R.drawable.ic_pdf) { go { send() } }.apply { id = R.id.print_pdf })
+        if (paper.receipt && rp != null) col.addView(Ui.button(c, Words.t("rp.change"), R.drawable.ic_settings) { go { setUp(false) } })
+        sheet = Ui.sheet(c, col).apply { setOnDismissListener { if (!taken) finish() }; show() }
+    }
+
+    private fun setUp(thenPrint: Boolean) = PrinterSetup(a) { saved -> if (saved != null && thenPrint) receipt(saved) else finish() }.show()
+
+    private fun mils(mm: Float) = (mm / 25.4f * 1000).toInt()
+
+    /** whole: the paper with its margins, for people. Not whole: only the text, for a receipt printer, which has margins of its own */
+    private fun how(whole: Boolean, spare: Float = 3f): PrintAttributes {
+        val m = if (whole) paper.margin else 0f
+        val size = when {
+            paper.height == 297f && paper.width == 210f -> PrintAttributes.MediaSize.ISO_A4.let { if (paper.landscape) it.asLandscape() else it }
+            else -> PrintAttributes.MediaSize("mivo", "Mivo", mils(paper.width - if (whole) 0f else 2 * paper.margin),
+                mils(if (whole && !paper.receipt) paper.height ?: (tall + 2 * m + spare) else tall + 2 * m + spare))
+        }
+        return PrintAttributes.Builder().setMediaSize(size).setMinMargins(mils(m).let { PrintAttributes.Margins(it, it, it, it) })
+            .setResolution(PrintAttributes.Resolution("mivo", "Mivo", 600, 600)).setColorMode(PrintAttributes.COLOR_MODE_COLOR).build()
+    }
+
+    private fun system() {
+        val pm = a.getSystemService(Context.PRINT_SERVICE) as? PrintManager
+        if (pm == null) { send(); return }
+        val job = pm.print(name, web.createPrintDocumentAdapter(name), how(true))
+        // the web view stays until Android has read it
+        fun wait(left: Int) { web.postDelayed({ if (left == 0 || job.isCompleted || job.isCancelled || job.isFailed) finish() else wait(left - 1) }, 3000) }
+        wait(100)
+    }
+
+    private fun pdf(whole: Boolean, done: (File?) -> Unit) {
+        val to = File(File(a.cacheDir, "files").apply { mkdirs() }, name + (if (whole) "" else " (80)") + ".pdf")
+        fun make(spare: Float, again: Boolean) {
+            try {
+                PdfFile.write(web.createPrintDocumentAdapter(name), how(whole, spare), to) { f ->
+                    if (f != null && again && paper.receipt && pages(f) > 1) make(spare + tall * .15f + 10f, false) else done(f)
+                }
+            } catch (_: Throwable) { done(null) }
+        }
+        make(3f, true)
+    }
+
+    private fun pages(f: File) = runCatching {
+        android.graphics.pdf.PdfRenderer(android.os.ParcelFileDescriptor.open(f, android.os.ParcelFileDescriptor.MODE_READ_ONLY)).use { it.pageCount }
+    }.getOrDefault(1)
+
+    private fun send() = pdf(true) { f ->
+        if (f == null) system() else { a.share(f, "application/pdf"); finish() }
+    }
+
+    private fun receipt(p: ReceiptPrinter) {
+        a.say(Words.t("rp.sending"))
+        pdf(false) { f ->
+            if (f == null) { a.say(Words.t("rp.fail")); finish(); return@pdf }
+            Thread {
+                val ok = runCatching { p.send(a, EscPos.from(f, paper.dots)) }.isSuccess
+                f.delete()
+                a.runOnUiThread { if (ok) { a.say(Words.t("rp.sent")); finish() } else failed(p) }
+            }.start()
+        }
+    }
+
+    private fun failed(p: ReceiptPrinter) {
+        val c = Ui.themed(a, a.dark)
+        val col = Ui.column(c, 10)
+        var taken = false
+        fun go(what: () -> Unit) { taken = true; sheet?.dismiss(); what() }
+        col.addView(Ui.title(c, p.name))
+        col.addView(Ui.body(c, Words.t("rp.fail")).apply { setPadding(0, 0, 0, Ui.dp(c, 8)) })
+        col.addView(Ui.button(c, Words.t("off.retry"), R.drawable.ic_receipt, main = true) { go { receipt(p) } })
+        col.addView(Ui.button(c, Words.t("rp.change"), R.drawable.ic_settings) { go { setUp(true) } })
+        col.addView(Ui.button(c, Words.t("pdf"), R.drawable.ic_pdf) { go { send() } })
+        sheet = Ui.sheet(c, col).apply { setOnDismissListener { if (!taken) finish() }; show() }
+    }
+
+    private fun finish() {
+        if (current === this) current = null
+        web.post { (web.parent as? ViewGroup)?.removeView(web); web.destroy() }
+    }
+
+    companion object {
+        private var current: PrintJob? = null
+        fun start(a: MainActivity, html: String, title: String, page: String) {
+            if (html.isEmpty()) return
+            current?.let { it.sheet?.setOnDismissListener(null); it.sheet?.dismiss(); it.finish() }
+            current = PrintJob(a, html, title, page)
+        }
+        /** the lock covers the app: nothing of a paper stays in front of it */
+        fun hide() { current?.sheet?.dismiss() }
+    }
+}

@@ -1,4 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="mivo_bg">#000000</color>
+    <color name="brand">#2F6BFF</color>
+    <color name="brand_soft">#E6EDFF</color>
+    <color name="ground">#EFEAE1</color>
+    <color name="sheet">#FFFFFF</color>
+    <color name="ink">#1E1E1C</color>
+    <color name="ink_soft">#5E574B</color>
+    <color name="rule">#DDD5C6</color>
+    <color name="bad">#C0392B</color>
+    <color name="icon_ground">#FFFFFF</color>
 </resources>
