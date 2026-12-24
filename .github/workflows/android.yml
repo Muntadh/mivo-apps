@@ -15,6 +15,7 @@ permissions:
   contents: read
 concurrency: { group: "android-${{ github.ref }}", cancel-in-progress: true }
 jobs:
+  # what the emulators try: a debug build that also trusts the stand-in site
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -32,6 +33,34 @@ jobs:
           printf 'subjectAltName=DNS:mivoo.cloud,DNS:www.mivoo.cloud\nextendedKeyUsage=serverAuth\nbasicConstraints=CA:FALSE\n' > ext
           openssl x509 -req -in site.csr -CA ca.pem -CAkey ca.key -CAcreateserial -days 3 -sha256 -extfile ext -out site.pem 2>/dev/null
           mkdir -p ../android/app/src/debug/res/raw && cp ca.pem ../android/app/src/debug/res/raw/test_ca.pem
+      - name: Build
+        run: gradle -p android --no-daemon testDebugUnitTest assembleDebug assembleDebugAndroidTest :tries:assembleDebug 2>&1 | tee build.log
+      - &short
+        name: What went wrong, in short
+        if: failure()
+        run: |
+          grep -E "^e: |^w: |error:|FAILED|What went wrong|Caused by|Could not" build.log | head -60 | while read -r l; do echo "::error::$l"; done
+          find android -name "lint-results*.txt" -exec grep -E "Error:" {} \; | head -20 | while read -r l; do echo "::error::$l"; done
+      - name: Collect
+        run: |
+          mkdir try
+          cp android/app/build/outputs/apk/debug/app-debug.apk try/app.apk
+          cp android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk try/test.apk
+          cp android/tries/build/outputs/apk/debug/tries-debug.apk try/tries.apk
+          cp site/site.pem site/site.key site/ca.pem try/
+      - uses: actions/upload-artifact@v4
+        with: { name: try, path: try/, retention-days: 1 }
+
+  # what people get
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.14.3" }
       - name: Upload key (when the secrets are set)
         if: ${{ github.event_name != 'pull_request' }}
         env: { KEY: "${{ secrets.MIVO_UPLOAD_KEY_B64 }}", PASS: "${{ secrets.MIVO_UPLOAD_KEY_PASS }}" }
@@ -47,31 +76,23 @@ jobs:
           MIVO_KEYSTORE_PASSWORD: ${{ secrets.MIVO_UPLOAD_KEY_PASS }}
           MIVO_VERSION_CODE: ${{ github.run_number }}
           MIVO_VERSION_NAME: "1.0.${{ github.run_number }}"
-        run: gradle -p android --no-daemon testDebugUnitTest lintTrial assembleTrial assembleDebug assembleDebugAndroidTest :tries:assembleDebug bundleRelease 2>&1 | tee build.log
-      - name: What went wrong, in short
-        if: failure()
-        run: |
-          grep -E "^e: |^w: |error:|FAILED|What went wrong|Caused by|Could not" build.log | head -60 | while read -r l; do echo "::error::$l"; done
-          find android -name "lint-results*.txt" -exec grep -E "Error:" {} \; | head -20 | while read -r l; do echo "::error::$l"; done
+        run: gradle -p android --no-daemon :app:lintTrial :app:assembleTrial :app:bundleRelease 2>&1 | tee build.log
+      - *short
       - name: Collect
         run: |
-          mkdir out try
+          mkdir out
           cp android/app/build/outputs/apk/trial/app-trial.apk out/mivo-try.apk
           cp android/app/build/outputs/bundle/release/app-release.aab out/mivo-release.aab
           cp android/app/build/outputs/mapping/release/mapping.txt out/
-          cp android/app/build/outputs/apk/debug/app-debug.apk try/app.apk
-          cp android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk try/test.apk
-          cp android/tries/build/outputs/apk/debug/tries-debug.apk try/tries.apk
-          cp out/mivo-try.apk try/; cp site/site.pem site/site.key site/ca.pem try/
-          ls -la out
+          Z=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)
           # Google Play: every native library must fit 16 KB pages
-          Z=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1); "$Z/zipalign" -c -P 16 -v 4 out/mivo-try.apk | grep -E "lib/|Verification" | tail -12
-          "$Z/aapt2" dump badging out/mivo-try.apk | grep -E "package|sdkVersion|targetSdk|permission|native"
-          jarsigner -verify out/mivo-release.aab | head -3
+          { "$Z/zipalign" -c -P 16 -v 4 out/mivo-try.apk | grep -E "lib/|Verification"
+            for f in $(unzip -Z1 out/mivo-try.apk 'lib/arm64-v8a/*'); do unzip -p out/mivo-try.apk "$f" > so; echo "$f $(readelf -lW so | awk '/LOAD/{print $NF}' | sort -u | tr '\n' ' ')"; done
+            "$Z/aapt2" dump badging out/mivo-try.apk | grep -E "^package|sdkVersion|targetSdk|uses-permission|native-code"
+            jarsigner -verify out/mivo-release.aab | head -3; ls -la out; } | tee facts.txt
+          sed 's/^/::notice::/' facts.txt | paste -sd' ' | cut -c1-3800
       - uses: actions/upload-artifact@v4
         with: { name: "mivo-android-${{ github.run_number }}", path: out/, retention-days: 30 }
-      - uses: actions/upload-artifact@v4
-        with: { name: try, path: try/, retention-days: 1 }
 
   # the little program that makes the upload key on the owner's Windows computer; the key it makes here is thrown away
   key-maker:
@@ -90,7 +111,7 @@ jobs:
           jarsigner -keystore "$D/mivo-upload.p12" -storepass:env PASS a.jar "$A" | tail -3; jarsigner -verify a.jar | grep -q "jar verified"
 
   try:
-    needs: build
+    needs: [build, release]
     permissions: { contents: write } # only for the pictures' own branches
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -101,12 +122,15 @@ jobs:
           - { name: steps, api: 36, target: google_apis }
           - { name: pictures, api: 36, target: google_apis }
           - { name: old-phone, api: 28, target: google_apis }
+          - { name: live, api: 36, target: google_apis }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: { name: try, path: try }
+      - uses: actions/download-artifact@v4
+        with: { name: "mivo-android-${{ github.run_number }}", path: try }
       - name: Stand-in for mivoo.cloud, its address, and a receipt printer
-        if: matrix.name != 'old-phone'
+        if: matrix.name == 'steps' || matrix.name == 'pictures'
         run: |
           sudo "$(which node)" android/test/server.mjs try/site.pem try/site.key > server.log 2>&1 &
           python3 android/test/printer.py /tmp/shots/printer > printer.log 2>&1 &
@@ -127,7 +151,7 @@ jobs:
           profile: pixel_7
           ram-size: 4096M
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -camera-back virtualscene -camera-front none ${{ matrix.name != 'old-phone' && '-dns-server 127.0.0.1' || '' }}
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -camera-back virtualscene -camera-front none ${{ (matrix.name == 'steps' || matrix.name == 'pictures') && '-dns-server 127.0.0.1' || '' }}
           script: bash android/test/try.sh ${{ matrix.name }}
       - name: Keep the pictures in a branch of their own (android-pictures-…)
         if: ${{ always() && github.ref != 'refs/heads/main' }}

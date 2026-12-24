@@ -1,11 +1,13 @@
 #!/bin/bash
-# Runs on the workflow's computer once the emulator is up: try.sh steps | pictures | old-phone
+# Runs on the workflow's computer once the emulator is up: try.sh steps | pictures | old-phone | live
 set -u
 WHAT=$1; S=/tmp/shots; mkdir -p $S
 adb wait-for-device; adb root >/dev/null; sleep 3; adb wait-for-device
 adb logcat -G 8M; adb logcat -c
 adb shell settings put secure show_ime_with_hard_keyboard 0
 adb shell settings put global sysui_demo_allowed 1
+adb shell settings put global private_dns_mode off
+adb shell ping -c1 -W3 mivoo.cloud 2>&1 | head -2 | tee -a $S/result.txt # where the emulator thinks the site is
 demo() { adb shell am broadcast -a com.android.systemui.demo -e command "$@" >/dev/null; }
 demo enter; demo clock -e hhmm 0941; demo battery -e level 100 -e plugged false; demo network -e wifi show -e level 4 -e mobile show -e datatype none -e level 4; demo notifications -e visible false
 run() { # class#method…, more arguments
@@ -38,10 +40,10 @@ pictures)
   adb shell settings put system user_rotation 0; adb shell wm size 2560x1440; adb shell wm density 272; sleep 3
   run $T#p1_Arabic -e dir tablet10 || R=1
   ;;
-old-phone)
+old-phone|live) # the app people get, made small and trusting only real certificates, on the live site: it opens and shows the sign-in
   adb install -r -g try/mivo-try.apk || exit 1
   adb shell am start -W -n com.mivoo.app/.MainActivity; sleep 25
-  adb exec-out screencap -p > $S/try-api28.png
+  adb exec-out screencap -p > $S/try-$WHAT.png
   adb shell pidof com.mivoo.app || { echo "the app closed itself" | tee -a $S/result.txt; R=1; }
   adb shell dumpsys package com.google.android.webview | grep -m1 versionName | tee -a $S/result.txt
   ;;

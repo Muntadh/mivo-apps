@@ -16,7 +16,7 @@ import org.junit.runner.RunWith
 class PartsTest {
     @Test fun readsABarcode() {
         val b = BitmapFactory.decodeStream(InstrumentationRegistry.getInstrumentation().context.assets.open("ean13.png"))
-        assertEquals("6281010001234", Codes.first(Codes.reader().read(b)))
+        assertEquals("6281010001230", Codes.first(Codes.reader().read(b)))
     }
 
     @Test fun paperEndsWhereTheInkEnds() {

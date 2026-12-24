@@ -8,7 +8,13 @@ import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
 import java.io.File
+import java.net.URL
+import java.security.cert.X509Certificate
 import java.util.regex.Pattern
+import javax.net.ssl.HostnameVerifier
+import javax.net.ssl.HttpsURLConnection
+import javax.net.ssl.SSLContext
+import javax.net.ssl.X509TrustManager
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -29,8 +35,16 @@ class MivoTest {
     @Before fun start() { d.wakeUp(); d.setOrientationNatural() }
 
     private fun ctl(what: String) {
-        val r = d.executeShellCommand("curl -sk --max-time 20 https://mivoo.cloud/__ctl/$what")
-        assertTrue("the stand-in site answers: $r", r.contains("signed"))
+        // the computer the emulator runs on; its certificate is made for this run only
+        val any = object : X509TrustManager {
+            override fun checkClientTrusted(c: Array<X509Certificate>, a: String) = Unit
+            override fun checkServerTrusted(c: Array<X509Certificate>, a: String) = Unit
+            override fun getAcceptedIssuers() = emptyArray<X509Certificate>()
+        }
+        val c = URL("https://10.0.2.2/__ctl/$what").openConnection() as HttpsURLConnection
+        c.sslSocketFactory = SSLContext.getInstance("TLS").apply { init(null, arrayOf(any), null) }.socketFactory
+        c.hostnameVerifier = HostnameVerifier { _, _ -> true }
+        assertTrue("the stand-in site answers", c.inputStream.reader().readText().contains("signed"))
     }
     private fun open(go: String? = null) {
         d.executeShellCommand("am start -S -W -n com.mivoo.app/.MainActivity" + (go?.let { " --es go $it" } ?: ""))
