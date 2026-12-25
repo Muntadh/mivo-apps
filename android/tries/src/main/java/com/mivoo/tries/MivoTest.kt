@@ -197,8 +197,8 @@ class MivoTest {
         Thread.sleep(4000)
         // the second one goes by itself
         ask("#171", "80 ملم")
-        need(words("راح الوصل"), "a receipt prints at once", 30000)
-        shot("t-direct")
+        has(words("راح الوصل"), 15000) // said for a moment only, like the first; the printer's own count of receipts is the proof (try.sh)
+        shot("t-direct"); Thread.sleep(3000)
         // A4: to Android's own printing, and as a PDF
         ask("#172", "طباعة A4")
         need(id("print_other"), "A4").click()
