@@ -95,7 +95,7 @@ class MivoTest {
         shot("t-file")
         d.pressBack(); assertTrue(send.let { d.wait(Until.gone(By.text("إرسال")), 5000) })
         d.pressBack() // from the reports to the first screen
-        need(words("بعت اليوم"), "back goes to the first screen", 10000)
+        need(words("بعت اليوم|بعت شي اليوم"), "back goes to the first screen", 10000)
         d.pressBack()
         assertTrue("back leaves the app from its first screen", d.wait(Until.gone(By.pkg("com.mivoo.app").depth(0)), 8000))
     }
@@ -105,12 +105,13 @@ class MivoTest {
         ctl("up"); ctl("out"); ctl("ar"); ctl("light"); ctl("shop")
         open()
         d.executeShellCommand("sleep 12"); d.executeShellCommand("screencap -p /sdcard/Android/data/com.mivoo.tries/files/shots/t-store-early.png")
-        need(words("ادخل القسم"), "the store opens", 60000)
+        need(words("أضف للسلة"), "the store opens", 60000)
         shot("t-store", 4000)
         assertTrue("the store is not a page over the system", d.findObject(id("side_done")) == null)
         d.setOrientationLeft(); shot("t-store-sideways", 3000)
         d.setOrientationNatural(); Thread.sleep(2000)
-        need(words("دخول المشتركين"), "the way to the system").click()
+        need(words("شركة لو زبون"), "the way to the system").click()
+        need(words("شركة أو محل"), "the question again", 60000).click()
         need(By.clazz("android.widget.EditText"), "the system's sign-in", 60000); shot("t-store-to-system", 2500)
         d.pressBack()
         assertTrue("back leaves the app", d.wait(Until.gone(By.pkg("com.mivoo.app").depth(0)), 8000))
@@ -128,9 +129,9 @@ class MivoTest {
         need(words("أنشئ حساب|إنشاء حساب|سجّل|سوّي حساب|حساب جديد"), "the way to open an account").click()
         shot("t-signup", 3000)
         assertTrue("no prices in the sign-up", d.findObjects(words("72,000|144,000|432,000|جرّب مجان|تجربة مجانية")).isEmpty())
-        open(); need(By.clazz("android.widget.EditText"), "the choice is asked once", 60000)
-        need(words("متجر ميفو"), "a customer can still go to the store").click()
-        need(words("ادخل القسم"), "the store opens", 60000); shot("t-choice-store", 3000)
+        open(); need(words("أنت شركة لو زبون"), "every opening asks while nobody is signed in", 60000)
+        need(words("أتسوق من محلات"), "a customer").click()
+        need(words("أضف للسلة"), "the store opens", 60000); shot("t-choice-store", 3000)
     }
 
     /** alerts: the phone is asked only when the person turns them on, and a tapped alert opens the app */
@@ -144,7 +145,7 @@ class MivoTest {
         d.executeShellCommand("am start -n com.mivoo.app/.MainActivity --es alert show"); Thread.sleep(1500)
         d.pressHome(); d.openNotification()
         val n = need(words("طلب جديد من متجرك"), "the alert is shown"); shot("t-alert"); n.click()
-        shop()
+        shop(); shot("t-alert-open", 3500)
     }
 
     /** the phone turned on its side: nothing under the camera hole or the rounded corners, and the work still fits */

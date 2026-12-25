@@ -27,6 +27,7 @@ steps-open)
   for t in t1_FirstOpenWithoutInternet t2_SignInAndBack; do run $T#$t || R=1; done
   adb shell pm revoke com.mivoo.app android.permission.POST_NOTIFICATIONS; adb shell pm clear-permission-flags com.mivoo.app android.permission.POST_NOTIFICATIONS user-set user-fixed
   run $T#t9_Alerts || R=1
+  sleep 5; adb logcat -d -s MivoAlerts:I | grep -v beginning | sort | uniq -c | cut -c1-300 | tee -a $S/result.txt
   timeout 60 adb shell locksettings set-pin 1234
   run $T#t5_Lock || R=1 ;;
 steps-store)

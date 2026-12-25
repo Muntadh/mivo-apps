@@ -50,6 +50,11 @@ const answer = async (q, a) => {
     a.writeHead(200, { 'content-type': 'text/javascript', 'cache-control': 'no-store' });
     return a.end('window.MIVO_CLOUD=null;window.MIVO_SENTRY=null;try{const k=' + JSON.stringify(keep) + ';for(const x in k)localStorage.setItem(x,k[x])}catch(_){}');
   }
+  if (u.pathname === '/side.js') { // a phone that is signed in keeps its sign-in, and the first question (a business or a customer?) looks for it
+    const v = await live(u.pathname);
+    a.writeHead(200, { 'content-type': 'text/javascript', 'cache-control': 'no-store' });
+    return a.end('try{localStorage.' + (signed ? "setItem('mivo.t','made-up')" : "removeItem('mivo.t')") + '}catch(_){}\n' + v.b);
+  }
   if (u.pathname === '/' && shopper) {
     shopper = false; a.writeHead(200, { 'content-type': 'text/html', 'cache-control': 'no-store' });
     return a.end("<!doctype html><script>localStorage.setItem('mv-app-side','shop');location.replace('/store?app=1')</script>");
