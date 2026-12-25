@@ -64,14 +64,6 @@ class LaunchMark(private val a: MainActivity) : FrameLayout(a) {
         (moving.drawable as? Animatable)?.start()
     }
 
-    /** calls back when the logo's first frame has reached the screen, or after 150 ms */
-    fun onGlass(then: () -> Unit) {
-        var done = false
-        val once = { if (!done) { done = true; then() } }
-        if (Build.VERSION.SDK_INT >= 29 && isAttachedToWindow) viewTreeObserver.registerFrameCommitCallback { post(once) }
-        postDelayed(once, 150); invalidate()
-    }
-
     /** the page is drawn: no logo of its own on it, or no motion wanted */
     fun leave(web: WebView?) {
         if (!there || leaving) return
@@ -112,6 +104,7 @@ class LaunchMark(private val a: MainActivity) : FrameLayout(a) {
             start()
         }
         val k = w / logo.width
+        a.step("flies to $x $y $w")
         logo.animate().translationX(x + w / 2 - (logo.left + logo.width / 2f)).translationY(y + h / 2 - (logo.top + logo.height / 2f)).scaleX(k).scaleY(k)
             .setDuration(420).setInterpolator(PathInterpolator(.45f, 0f, .2f, 1f)).withEndAction {
                 val rest = startedAt + Logo.TIME - SystemClock.elapsedRealtime()
@@ -130,7 +123,7 @@ class LaunchMark(private val a: MainActivity) : FrameLayout(a) {
         postDelayed(once, 700)
     }
 
-    fun gone() { (parent as? android.view.ViewGroup)?.removeView(this) }
+    fun gone() { if (there) a.step("gone"); (parent as? android.view.ViewGroup)?.removeView(this) }
 
     private fun rgb(c: JSONArray?) = c?.takeIf { it.length() == 3 }?.let { Color.rgb(it.optInt(0), it.optInt(1), it.optInt(2)) }
 

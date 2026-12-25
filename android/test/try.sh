@@ -22,7 +22,7 @@ run() { # class#method…, more arguments
 # a film of an opening, with the phone's motion on: film name speed (4 is four times slower, to see every step)
 film() {
   adb shell settings put global animator_duration_scale $2; adb shell am force-stop com.mivoo.app; sleep 3
-  adb shell "screenrecord --size ${SIZE:-540x1200} --bit-rate 8000000 --time-limit 20 /sdcard/$1.mp4" & sleep 2.5
+  adb shell "screenrecord --size ${SIZE:-540x1200} --bit-rate 8000000 --time-limit 18 /sdcard/$1.mp4" & sleep 2.5
   adb shell am start -W -n com.mivoo.app/.MainActivity | grep TotalTime | sed "s/^/$1 /" | tee -a $S/result.txt; wait $!
   adb pull /sdcard/$1.mp4 $S/$1.mp4 >/dev/null
 }
@@ -46,6 +46,7 @@ steps-store)
   for t in t6_Customer t8_FirstChoice; do run $T#$t || R=1; done ;;
 opening) # the logo that draws itself, then lands on the page's own (first opening) or gives way to the page (someone signed in)
   adb install -r -g try/app.apk || exit 1; ctl out; ctl light; adb shell cmd uimode night no
+  adb shell wm size 540x1200; adb shell wm density 210; sleep 3 # a small screen: without a graphics card a large one stands still for seconds
   film warm 1; film first-day 1; film first-day-slow 4
   ctl dark; adb shell cmd uimode night yes; adb shell pm clear com.mivoo.app >/dev/null; film first-night 1; film first-night-slow 4
   ctl in; ctl light; adb shell cmd uimode night no; adb shell pm clear com.mivoo.app >/dev/null; film signed-warm 1; film signed-in 1

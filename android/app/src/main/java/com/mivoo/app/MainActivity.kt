@@ -55,6 +55,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.core.view.doOnPreDraw
 import androidx.webkit.ScriptHandler
 import androidx.webkit.WebSettingsCompat
 import androidx.webkit.WebViewCompat
@@ -105,7 +106,7 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(state)
         enableEdgeToEdge()
         // the phone's own picture is the plain ground: it goes at the first frame, and the logo starts to draw itself
-        splash.setOnExitAnimationListener { it.remove(); bars(); start() }
+        splash.setOnExitAnimationListener { it.remove(); bars(); begin() }
         dark = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
 
         root = FrameLayout(this).apply { setBackgroundColor(getColor(R.color.ground)) }
@@ -144,22 +145,18 @@ class MainActivity : AppCompatActivity() {
             Offline(this).also { it.old(); stage.addView(it.view, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT)) }
             return
         }
+        makeWeb()
         lock.back(launching = true)
+        web.loadUrl(HOME)
+        step("page asked")
         // if the page never says that its first screen is drawn, the person still sees whatever is there
         root.postDelayed({ mark.leave(null) }, 12_000)
-        root.postDelayed(::start, 700) // a window that Android opens without its own picture
+        root.doOnPreDraw { root.postDelayed(::begin, 500) } // a window that Android opens without its own picture
     }
 
+    private fun begin() { step("logo"); mark.begin() }
     /** the tries only: when each step of the opening came */
-    private fun step(what: String) { if (BuildConfig.DEBUG) android.util.Log.i("mivoo", "opening: $what") }
-
-    /** the logo first, then the page's engine: starting it holds the app's thread for a moment, and by then the logo no longer needs that thread */
-    private fun start() {
-        if (::web.isInitialized || isDestroyed) return
-        step("logo"); mark.begin()
-        val open = { if (!::web.isInitialized && !isDestroyed) { step("engine"); makeWeb(); web.loadUrl(HOME); step("page asked") } }
-        mark.onGlass { root.post(open) }
-    }
+    fun step(what: String) { if (BuildConfig.DEBUG) android.util.Log.i("mivoo", "opening: $what") }
 
     private fun makeWeb() {
         web = WebView(this)
