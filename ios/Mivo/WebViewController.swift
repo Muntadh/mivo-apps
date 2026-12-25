@@ -134,39 +134,65 @@ final class WebViewController: UIViewController {
 
     private func hideSplash() {
         guard !splash.isHidden, !leaving else { return }
-        if UIAccessibility.isReduceMotionEnabled { splash.isHidden = true; return }
         leaving = true
-        UIView.animate(withDuration: 0.25, animations: { self.splash.alpha = 0 }) { _ in self.gone() }
+        shown { UIView.animate(withDuration: UIAccessibility.isReduceMotionEnabled ? 0 : 0.25, animations: { self.splash.alpha = 0 }) { _ in self.gone() } }
+    }
+
+    /// calls back once what the page has drawn is really on the glass: "ready" can come a moment before that, and letting go of
+    /// the logo then would show an empty screen. A page that cannot say it is not waited for.
+    private func shown(_ then: @escaping () -> Void) {
+        var done = false
+        let once = { if !done { done = true; then() } }
+        let c = WKSnapshotConfiguration()
+        c.rect = CGRect(x: 0, y: 0, width: 4, height: 4)
+        c.afterScreenUpdates = true
+        web.takeSnapshot(with: c) { _, _ in once() }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6, execute: once)
     }
 
     /// the page has the same logo in its first screen: ours goes to that place while the page comes in around it, so there is
     /// one logo on the way and no second of waiting. The page can be used from the first moment.
     private func land(_ m: [String: Any]) {
-        func n(_ k: String) -> CGFloat { CGFloat((m[k] as? NSNumber)?.doubleValue ?? 0) }
-        let to = web.convert(CGRect(x: n("x"), y: n("y"), width: n("w"), height: n("h")), to: splash), from = mark.frame
-        guard !splash.isHidden, !leaving else { web.evaluateJavaScript("window.__mvMarkHere&&__mvMarkHere()", completionHandler: nil); return }
-        guard !UIAccessibility.isReduceMotionEnabled, !mark.isHidden, from.width > 0, to.width > 20, to.height > 15, splash.bounds.contains(to) else {
-            web.evaluateJavaScript("window.__mvMarkHere&&__mvMarkHere()", completionHandler: nil)
-            hideSplash()
-            return
-        }
+        guard !splash.isHidden, !leaving else { here { _ in }; return }
+        guard !UIAccessibility.isReduceMotionEnabled, !mark.isHidden else { here { _ in }; hideSplash(); return }
         leaving = true
         splash.isUserInteractionEnabled = false
-        let time = 0.42, left = max(time, (drawn ?? 0) + LaunchMark.time - CACurrentMediaTime())
+        let said = ["x", "y", "w", "h"].map { CGFloat((m[$0] as? NSNumber)?.doubleValue ?? 0) }
+        shown {
+            self.web.evaluateJavaScript("window.__mvMarkAt?__mvMarkAt():null") { r, _ in
+                let q = (r as? [NSNumber])?.map { CGFloat($0.doubleValue) } ?? said
+                self.fly(to: self.web.convert(CGRect(x: q[0], y: q[1], width: q[2], height: q[3]), to: self.splash), m)
+            }
+        }
+    }
+
+    /// the page's own logo shows itself
+    private func here(_ then: @escaping (Bool) -> Void) { web.evaluateJavaScript("window.__mvMarkHere&&__mvMarkHere()") { _, e in then(e == nil) } }
+
+    private func fly(to: CGRect, _ m: [String: Any]) {
+        let from = mark.frame
+        guard from.width > 0, to.width > 20, to.height > 15, splash.bounds.contains(to) else {
+            here { _ in }
+            UIView.animate(withDuration: 0.25, animations: { self.splash.alpha = 0 }) { _ in self.gone() }
+            return
+        }
         func colour(_ k: String) -> UIColor? {
             guard let c = m[k] as? [NSNumber], c.count == 3 else { return nil }
             return UIColor(red: c[0].doubleValue / 255, green: c[1].doubleValue / 255, blue: c[2].doubleValue / 255, alpha: 1)
         }
+        let time = 0.42, k = to.width / from.width
         mark.recolour(ribbon: colour("p"), strands: colour("c"), in: time)
-        let k = to.width / from.width
-        UIViewPropertyAnimator(duration: time, controlPoint1: CGPoint(x: 0.45, y: 0), controlPoint2: CGPoint(x: 0.2, y: 1)) {
-            self.mark.transform = CGAffineTransform(translationX: to.midX - from.midX, y: to.midY - from.midY).scaledBy(x: k, y: k)
-        }.startAnimation()
         UIView.animate(withDuration: 0.28, delay: 0.1, options: [.curveEaseOut]) { self.splash.backgroundColor = UIColor(named: "LaunchBackground")?.withAlphaComponent(0) }
-        DispatchQueue.main.asyncAfter(deadline: .now() + left) {
-            // the page shows its own, then ours goes from on top of it
-            self.web.evaluateJavaScript("window.__mvMarkHere&&__mvMarkHere()") { _, _ in DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { self.gone() } }
+        let a = UIViewPropertyAnimator(duration: time, controlPoint1: CGPoint(x: 0.45, y: 0), controlPoint2: CGPoint(x: 0.2, y: 1)) {
+            self.mark.transform = CGAffineTransform(translationX: to.midX - from.midX, y: to.midY - from.midY).scaledBy(x: k, y: k)
         }
+        a.addCompletion { _ in
+            // a page that was there at once: the ribbon finishes drawing itself in its place, then the page shows its own and ours goes from on top of it
+            DispatchQueue.main.asyncAfter(deadline: .now() + max(0, (self.drawn ?? 0) + LaunchMark.time - CACurrentMediaTime())) {
+                self.here { _ in self.shown { self.gone() } }
+            }
+        }
+        a.startAnimation()
     }
 
     private func gone() {
