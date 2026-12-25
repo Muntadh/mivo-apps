@@ -134,7 +134,7 @@ jobs:
           - { name: pictures-tablet7, api: 36, target: google_apis, stand-in: true }
           - { name: pictures-tablet10, api: 36, target: google_apis, stand-in: true }
           - { name: old-phone, api: 28, target: google_apis, gpu: swiftshader_indirect }
-          - { name: live, api: 36, target: google_apis }
+          - { name: live, api: 36, target: google_apis, gpu: swiftshader_indirect }
           - { name: live-store, api: 36, target: google_apis }
     steps:
       - uses: actions/checkout@v4
