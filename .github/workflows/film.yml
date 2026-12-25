@@ -15,31 +15,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: newest, sha: d77af77 }
+          - { name: newest, sha: 3070a4e, old: d77af77 }
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
       - name: Stand-in for mivoo.cloud on this Mac
         run: |
           git checkout -q ${{ matrix.sha }}
-          cat > "$RUNNER_TEMP/patch.mjs" <<'P'
-          import { readFileSync, writeFileSync } from 'node:fs';
-          const f = process.argv[2]; let s = readFileSync(f, 'utf8');
-          const r = (a, b) => { if (!s.includes(a)) throw new Error('not found: ' + a); s = s.replace(a, () => b); };
-          r("'mv-theme': theme };", "'mv-theme': theme, ...(old ? { 'mv-side': 'biz' } : {}), ...(signed ? { 'mivo.t': 't' } : {}) };");
-          r("localStorage.setItem(x,k[x])'", "localStorage.setItem(x,k[x])' + (signed ? '' : ';localStorage.removeItem(\"mivo.t\");localStorage.removeItem(\"mv-boot\")')");
-          r("let down = false,", "let old = false, down = false,");
-          r("if (w === 'down') down = true;", "if (w === 'old') old = true; else if (w === 'new') old = false; else if (w === 'down') down = true;");
-          r("const live = path =>", "let clock = false, tag = '';\nconst live = path =>");
-          r("if (w === 'down') down = true;", "if (w === 'clock') clock = true; else if (w === 'noclock') clock = false; else if (w === 'clear') said = []; else if (w === 'down') down = true;");
-          r("' + (push ? ASK : '')", "' + WATCH + (push ? ASK : '')");
-          r("const TYPE =", "const WATCH = ';(()=>{const L={cfg:Date.now(),vis:document.visibilityState,raf:[]};const f=()=>{if(L.raf.length<4)L.raf.push(Date.now()-L.cfg);requestAnimationFrame(f)};requestAnimationFrame(f);const t=setInterval(()=>{if(!L.q&&document.getElementById(\\'mvside\\'))L.q=Date.now()-L.cfg;if(!L.a&&document.getElementById(\\'appx\\')&&!document.getElementById(\\'appx\\').hidden)L.a=Date.now()-L.cfg},20);setTimeout(()=>{L.nav=Math.round(performance.now()-(Date.now()-L.cfg));L.sw=!!navigator.serviceWorker.controller;L.ready=window.__rt;fetch(\\'/__ctl/said?\\'+encodeURIComponent(JSON.stringify(L)))},9000)})()';\nconst TYPE =");
-          r("const v = await live(", "const t0 = Date.now(); const v0 = await live(");
-          r("'/store' : u.pathname);", "'/store' : u.pathname); const v = u.pathname === '/side.js' ? { ...v0, b: Buffer.from(change(String(v0.b))) } : v0; console.log(new Date().toISOString().slice(14, 23), Date.now() - t0, u.pathname, v0.b.length);");
-          r("const answer = async", "const change = s => { const a = s.indexOf(\"requestAnimationFrame(function () { setTimeout(\"); if (a < 0) return s; const b = s.indexOf('\\n', a); return s.slice(0, a) + (clock ? \"var once=false,rd=function(){if(!once){once=true;window.__rt=Date.now();say({t:'ready'})}};requestAnimationFrame(function(){setTimeout(rd,0)});setTimeout(rd,150);\" : \"requestAnimationFrame(function(){setTimeout(function(){window.__rt=Date.now();say({t:'ready'})},0)});\") + s.slice(b); };\nconst answer = async");
-          writeFileSync(f, s);
-          P
-          node "$RUNNER_TEMP/patch.mjs" ios/test/server.mjs && node --check ios/test/server.mjs
           cd "$RUNNER_TEMP"
           openssl req -x509 -newkey rsa:2048 -nodes -days 30 -keyout ca.key -out ca.pem -subj "/CN=Mivo test" 2>/dev/null
           openssl req -newkey rsa:2048 -nodes -keyout site.key -out site.csr -subj "/CN=mivoo.cloud" 2>/dev/null
@@ -55,28 +37,27 @@ jobs:
           xcrun simctl keychain "$UDID" add-root-cert "$RUNNER_TEMP/ca.pem"
       - name: Build it
         run: |
-          bash ios/project.sh && cd ios
-          xcodebuild build -project Mivo.xcodeproj -scheme Mivo -configuration Debug -destination "id=$UDID" -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO > /tmp/build.log 2>&1 || { grep error: /tmp/build.log | head; exit 1; }
-          xcrun simctl install "$UDID" "$(ls -d /tmp/dd/Build/Products/Debug-iphonesimulator/Mivo.app)"
+          for w in new old; do
+            [ $w = old ] && git checkout -q -f ${{ matrix.old }} -- ios/Mivo ios/project.yml && rm -f ios/Mivo/LaunchMark.swift
+            bash ios/project.sh && xcodebuild build -project ios/Mivo.xcodeproj -scheme Mivo -configuration Debug -destination "id=$UDID" -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO > /tmp/build-$w.log 2>&1 || { grep error: /tmp/build-$w.log | head; exit 1; }
+            rm -rf /tmp/$w.app; cp -R /tmp/dd/Build/Products/Debug-iphonesimulator/Mivo.app /tmp/$w.app
+          done
       - name: Film
         run: |
-          mkdir -p /tmp/film; ctl() { curl -s --cacert "$RUNNER_TEMP/ca.pem" "https://mivoo.cloud/__ctl/$1"; }
-          film() { xcrun simctl io "$UDID" recordVideo --codec h264 --force "/tmp/film/$1.mp4" & P=$!; sleep 3; eval "$2"; sleep "${3:-14}"; kill -INT $P; wait $P || true; xcrun simctl io "$UDID" screenshot "/tmp/film/$1.png"; }
+          mkdir -p /tmp/film; ctl() { curl -s --cacert "$RUNNER_TEMP/ca.pem" "https://mivoo.cloud/__ctl/$1" >/dev/null; }
           app="xcrun simctl launch --terminate-running-process $UDID com.mivoo.app"
-          ctl ar; ctl light; ctl out; ctl noclock
-          $app; sleep 25
-          for n in 1 2 3; do ctl clear; $app; sleep 13; ctl said > /tmp/film/old-$n.json; echo; cat /tmp/film/old-$n.json; done
-          film 1-old "$app" 15
-          ctl clock
-          for n in 1 2 3; do ctl clear; $app; sleep 13; ctl said > /tmp/film/new-$n.json; echo; cat /tmp/film/new-$n.json; done
-          film 2-new "$app" 15
-          film 3-new "$app" 15
-          ctl in; for n in 1 2; do ctl clear; $app; sleep 13; ctl said > /tmp/film/in-$n.json; done; film 4-in "$app" 15
+          film() { xcrun simctl terminate "$UDID" com.mivoo.app || true; sleep 2; xcrun simctl io "$UDID" recordVideo --codec h264 --force "/tmp/film/$1.mp4" & P=$!; sleep 4; $app; sleep ${2:-9}; kill -INT $P; wait $P || true; }
+          for w in new old new; do
+            xcrun simctl install "$UDID" /tmp/$w.app; ctl ar; ctl light; ctl out; xcrun simctl ui "$UDID" appearance light
+            $app; sleep 22; N=$(ls /tmp/film | grep -c "$w-" || true)
+            film $w-$N-light-1; film $w-$N-light-2
+            [ $w = new ] && [ $N = 0 ] && { xcrun simctl ui "$UDID" appearance dark; ctl dark; $app; sleep 12; film $w-$N-dark; ctl in; $app; sleep 12; film $w-$N-in; } || true
+          done
       - name: Keep the films
         if: always()
         run: |
           mkdir -p /tmp/film; cd /tmp/film; tail -300 "$RUNNER_TEMP/server.log" > server.txt || true; ls -la
-          for f in *.mp4; do avconvert --source "$f" --preset Preset960x540 --output "s-${f%.mp4}.m4v" --replace >/dev/null && rm "$f"; done
+          for f in *.mp4; do avconvert --source "$f" --preset Preset1280x720 --output "s-${f%.mp4}.m4v" --replace >/dev/null && rm "$f"; done
           for f in *.png; do sips -Z 1000 "$f" >/dev/null; done; ls -la
           git init -q -b pics && git config http.postBuffer 200000000 && git add -A
           git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Films of run ${{ github.run_number }}"
