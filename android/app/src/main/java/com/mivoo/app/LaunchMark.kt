@@ -64,6 +64,14 @@ class LaunchMark(private val a: MainActivity) : FrameLayout(a) {
         (moving.drawable as? Animatable)?.start()
     }
 
+    /** calls back when the logo's first frame has reached the screen, or after 150 ms */
+    fun onGlass(then: () -> Unit) {
+        var done = false
+        val once = { if (!done) { done = true; then() } }
+        if (Build.VERSION.SDK_INT >= 29 && isAttachedToWindow) viewTreeObserver.registerFrameCommitCallback { post(once) }
+        postDelayed(once, 150); invalidate()
+    }
+
     /** the page is drawn: no logo of its own on it, or no motion wanted */
     fun leave(web: WebView?) {
         if (!there || leaving) return

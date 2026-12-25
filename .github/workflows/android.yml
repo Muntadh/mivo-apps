@@ -126,7 +126,7 @@ jobs:
         include:
           - { name: steps-open, api: 36, target: google_apis, stand-in: true }
           - { name: steps-store, api: 36, target: google_apis, stand-in: true }
-          - { name: opening, api: 36, target: google_apis, stand-in: true }
+          - { name: opening, api: 36, target: google_apis, stand-in: true, gpu: swiftshader_indirect }
           - { name: steps-sideways, api: 36, target: google_apis, stand-in: true }
           - { name: steps-scan, api: 36, target: google_apis, stand-in: true }
           - { name: steps-print, api: 36, target: google_apis, stand-in: true }

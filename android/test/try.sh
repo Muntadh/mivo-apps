@@ -22,7 +22,7 @@ run() { # class#method…, more arguments
 # a film of an opening, with the phone's motion on: film name speed (4 is four times slower, to see every step)
 film() {
   adb shell settings put global animator_duration_scale $2; adb shell am force-stop com.mivoo.app; sleep 3
-  adb shell "screenrecord --size ${SIZE:-540x1200} --bit-rate 8000000 --time-limit 14 /sdcard/$1.mp4" & sleep 2.5
+  adb shell "screenrecord --size ${SIZE:-540x1200} --bit-rate 8000000 --time-limit 20 /sdcard/$1.mp4" & sleep 2.5
   adb shell am start -W -n com.mivoo.app/.MainActivity | grep TotalTime | sed "s/^/$1 /" | tee -a $S/result.txt; wait $!
   adb pull /sdcard/$1.mp4 $S/$1.mp4 >/dev/null
 }
@@ -50,7 +50,7 @@ opening) # the logo that draws itself, then lands on the page's own (first openi
   ctl dark; adb shell cmd uimode night yes; adb shell pm clear com.mivoo.app >/dev/null; film first-night 1; film first-night-slow 4
   ctl in; ctl light; adb shell cmd uimode night no; adb shell pm clear com.mivoo.app >/dev/null; film signed-warm 1; film signed-in 1
   ctl down; film no-answer 1; ctl up; ctl out
-  film still 0 ;;
+  film still 0; adb logcat -d | grep -E "mivoo +: opening|TotalTime" > $S/steps.txt ;;
 steps-sideways)
   # a phone with a camera hole and round corners, turned
   adb shell cmd overlay enable --user 0 com.android.internal.display.cutout.emulation.hole; sleep 5
@@ -83,7 +83,6 @@ old-phone|live|live-store) # the app people get, made small and trusting only re
     adb shell input tap $(($1 * 74 / 100)) $(($2 * 58 / 100)); for i in 1 2 3; do sleep 8; timeout 15 adb exec-out screencap -p > $S/live-store-$i.png; done
     timeout 15 adb shell top -b -n1 -m 8 > $S/live-top.txt; timeout 20 adb shell dumpsys meminfo com.mivoo.app > $S/live-mem.txt
   fi
-  [ $WHAT = old-phone ] && { SIZE=540x960; film old-phone 1; film old-phone-slow 4; adb shell settings put global animator_duration_scale 0; }
   # how long a cold opening takes until the first drawing, five times
   [ $WHAT = live-store ] || for i in 1 2 3 4 5; do adb shell am force-stop com.mivoo.app; sleep 2; adb shell am start -W -n com.mivoo.app/.MainActivity | grep TotalTime; sleep 8; done | tr -d '\r' | tee -a $S/result.txt
   if [ $WHAT = live ]; then # the real app with the real Firebase project: does Google give this phone its alerts number? (said as yes or no; the number stays on the emulator)

@@ -20,7 +20,6 @@ import android.os.Message
 import android.os.SystemClock
 import android.provider.MediaStore
 import android.util.Base64
-import android.view.Choreographer
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
@@ -151,12 +150,15 @@ class MainActivity : AppCompatActivity() {
         root.postDelayed(::start, 700) // a window that Android opens without its own picture
     }
 
+    /** the tries only: when each step of the opening came */
+    private fun step(what: String) { if (BuildConfig.DEBUG) android.util.Log.i("mivoo", "opening: $what") }
+
     /** the logo first, then the page's engine: starting it holds the app's thread for a moment, and by then the logo no longer needs that thread */
     private fun start() {
         if (::web.isInitialized || isDestroyed) return
-        mark.begin()
-        val open = { if (!::web.isInitialized && !isDestroyed) { makeWeb(); web.loadUrl(HOME) } }
-        Choreographer.getInstance().postFrameCallback { Choreographer.getInstance().postFrameCallback { root.post(open) } }
+        step("logo"); mark.begin()
+        val open = { if (!::web.isInitialized && !isDestroyed) { step("engine"); makeWeb(); web.loadUrl(HOME); step("page asked") } }
+        mark.onGlass { root.post(open) }
     }
 
     private fun makeWeb() {
@@ -296,7 +298,7 @@ class MainActivity : AppCompatActivity() {
         when (m.optString("t")) {
             "hello" -> { tellLock(); Alerts.state(this, ::tellAlerts) }
             "push" -> alert(m.optString("do"))
-            "ready" -> { ready = true; val at = m.optJSONObject("logo"); if (at != null) mark.land(web, at) else mark.leave(web); markWord?.remove(); markWord = null
+            "ready" -> { step("ready ${m.opt("logo")}"); ready = true; val at = m.optJSONObject("logo"); if (at != null) mark.land(web, at) else mark.leave(web); markWord?.remove(); markWord = null
                 waitingGo?.let { waitingGo = null; go(it) }; waitingTap?.let { waitingTap = null; tellTapped(it) } }
             "bars" -> {
                 val before = Words.lang; Words.lang = m.optString("lang")
