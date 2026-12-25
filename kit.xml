@@ -1,0 +1,1654 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml-stylesheet type='text/xsl' href='C:\ProgramData\Windows App Certification Kit\results.xsl'?>
+<REPORT xml:lang="en-US" OVERALL_RESULT="PASS" VERSION="10.0.26100.9457" LATEST_VERSION="" UPDATE_DOWNLOAD_URL="" TOOLSET_ARCHITECTURE="x64" SecureBoot="FALSE" APP_TYPE="Centennial" PUBLISHER_DISPLAY_NAME="CN=D0A1F4E6-D6BA-4989-A3ED-2B6885F1743C" APP_NAME="madarerp.MIVO" APP_VERSION="1.0.13.0" OSVERSION="10.0.26100.0" OS="Microsoft Windows Server 2025 Datacenter" PER_USER_APPLICATION="" PARTIAL_RUN="FALSE" LCID="1033" X64_ONLY="FALSE" VALIDATION_TYPE="CommandLine" ReportGenerationTime="12/25/2026 4:33:01 AM" ID="1b574ef09d2ef68d24d854a1676fe196">
+  <REQUIREMENTS>
+    <REQUIREMENT NUMBER="3" TITLE="Digitally signed file test" RATIONALE="An Authenticode digital signature allows users to be sure that the software is genuine. It also allows detection if a file has been tampered with e.g. infected by a virus.">
+      <TEST INDEX="2" NAME="Install signed driver and executable files" DESCRIPTION="Install signed driver and executable files." EXECUTIONTIME="00h:00m:01s.27ms" OPTIONAL="TRUE">
+        <MESSAGES />
+        <RESULT><![CDATA[PASS]]></RESULT>
+      </TEST>
+    </REQUIREMENT>
+    <REQUIREMENT NUMBER="6" TITLE="User account control (UAC) test" RATIONALE="Most applications do not require administrator privileges at run time, and should be just fine running as a standard-user. Windows applications must have a manifest (embedded or external) to define its execution level that tells OS the privileges needed to run the application.">
+      <TEST INDEX="11" NAME="User account control run level" DESCRIPTION="Windows® applications must have a manifest (embedded or external) to define its execution level that tells OS the privileges needed to run the application." EXECUTIONTIME="00h:00m:00s.80ms" OPTIONAL="TRUE">
+        <MESSAGES />
+        <RESULT><![CDATA[PASS]]></RESULT>
+      </TEST>
+    </REQUIREMENT>
+    <REQUIREMENT NUMBER="12" TITLE="Package compliance test" RATIONALE="The package does not satisfy Store compliance rules.">
+      <TEST INDEX="77" NAME="Application count" DESCRIPTION="One package should not define more than one app in the manifest." EXECUTIONTIME="00h:00m:00s.74ms" OPTIONAL="TRUE">
+        <MESSAGES />
+        <RESULT><![CDATA[PASS]]></RESULT>
+      </TEST>
+      <TEST INDEX="31" NAME="App manifest" DESCRIPTION="App manifest must include valid entries for all required fields." EXECUTIONTIME="00h:00m:00s.85ms" OPTIONAL="FALSE">
+        <MESSAGES />
+        <RESULT><![CDATA[PASS]]></RESULT>
+      </TEST>
+      <TEST INDEX="87" NAME="File association verbs" DESCRIPTION="Registry validation that no registered file association verbs are installed." EXECUTIONTIME="00h:00m:01s.70ms" OPTIONAL="TRUE">
+        <MESSAGES />
+        <RESULT><![CDATA[PASS]]></RESULT>
+      </TEST>
+      <TEST INDEX="86" NAME="Registry checks" DESCRIPTION="Registry validation that drivers are not installed and NT Services are not installed." EXECUTIONTIME="00h:00m:00s.72ms" OPTIONAL="TRUE">
+        <MESSAGES />
+        <RESULT><![CDATA[PASS]]></RESULT>
+      </TEST>
+      <TEST INDEX="91" NAME="Enterprise Features" DESCRIPTION="Check if any enterprise-only features are in the package." EXECUTIONTIME="00h:00m:00s.73ms" OPTIONAL="FALSE">
+        <MESSAGES />
+        <RESULT><![CDATA[PASS]]></RESULT>
+      </TEST>
+      <TEST INDEX="90" NAME="Resource Packages" DESCRIPTION="Check if any resource packages contain PE files." EXECUTIONTIME="00h:00m:00s.71ms" OPTIONAL="FALSE">
+        <MESSAGES />
+        <RESULT><![CDATA[PASS]]></RESULT>
+      </TEST>
+    </REQUIREMENT>
+    <REQUIREMENT NUMBER="14" TITLE="Windows security features test" RATIONALE="Applications must opt-into Windows security features.">
+      <TEST INDEX="70" NAME="Banned file analyzer" DESCRIPTION="Analysis of application to detect known insecure files" EXECUTIONTIME="00h:00m:00s.72ms" OPTIONAL="FALSE">
+        <MESSAGES />
+        <RESULT><![CDATA[PASS]]></RESULT>
+      </TEST>
+      <TEST INDEX="62" NAME="Private code signing" DESCRIPTION="App should not package private code signing key files." EXECUTIONTIME="00h:00m:00s.75ms" OPTIONAL="FALSE">
+        <MESSAGES />
+        <RESULT><![CDATA[PASS]]></RESULT>
+      </TEST>
+    </REQUIREMENT>
+    <REQUIREMENT NUMBER="19" TITLE="App manifest resources tests" RATIONALE="The App Package Manifest should have valid resources defined in the resources.pri file, as per the App Packaging Specification and App Manifest Schema.">
+      <TEST INDEX="45" NAME="App resources" DESCRIPTION="The package should have valid resources defined in the resources.pri file." EXECUTIONTIME="00h:00m:01s.69ms" OPTIONAL="TRUE">
+        <MESSAGES />
+        <RESULT><![CDATA[PASS]]></RESULT>
+      </TEST>
+      <TEST INDEX="61" NAME="Branding" DESCRIPTION="App should not use the default images packed by windows SDK samples or Visual Studio." EXECUTIONTIME="00h:00m:01s.42ms" OPTIONAL="FALSE">
+        <MESSAGES />
+        <RESULT><![CDATA[PASS]]></RESULT>
+      </TEST>
+    </REQUIREMENT>
+    <REQUIREMENT NUMBER="20" TITLE="Debug configuration test" RATIONALE="The App should not install any debug binaries.">
+      <TEST INDEX="46" NAME="Debug configuration" DESCRIPTION="The App should not install any debug binaries." EXECUTIONTIME="00h:00m:00s.94ms" OPTIONAL="TRUE">
+        <MESSAGES />
+        <RESULT><![CDATA[PASS]]></RESULT>
+        <FailedToLoad File="Microsoft.Web.WebView2.Core.dll"><![CDATA[Specified cast is not valid.]]></FailedToLoad>
+      </TEST>
+    </REQUIREMENT>
+    <REQUIREMENT NUMBER="23" TITLE="App Capabilities test" RATIONALE="Packages declaring special-use capabilities will have to provide justifications during the onboarding process.">
+      <TEST INDEX="52" NAME="Special use capabilities" DESCRIPTION="Packages declaring special-use capabilities will have to provide justifications during the onboarding process." EXECUTIONTIME="00h:00m:00s.74ms" OPTIONAL="FALSE">
+        <MESSAGES />
+        <RESULT><![CDATA[PASS]]></RESULT>
+      </TEST>
+    </REQUIREMENT>
+    <REQUIREMENT NUMBER="24" TITLE="Windows Runtime metadata validation" RATIONALE="Metadata needs to be conformant and consistent across all generation sources.">
+      <TEST INDEX="56" NAME="ExclusiveTo attribute" DESCRIPTION="A class must not implement an interface that is marked ExclusiveTo another class." EXECUTIONTIME="00h:00m:10s.34ms" OPTIONAL="FALSE">
+        <MESSAGES />
+        <RESULT><![CDATA[PASS]]></RESULT>
+      </TEST>
+      <TEST INDEX="57" NAME="Type location" DESCRIPTION="Types must be defined in the metadata file with the longest matching namespace." EXECUTIONTIME="00h:00m:02s.29ms" OPTIONAL="FALSE">
+        <MESSAGES />
+        <RESULT><![CDATA[PASS]]></RESULT>
+      </TEST>
+      <TEST INDEX="55" NAME="Type name case-sensitivity" DESCRIPTION="Namespace and type names must not vary only by casing." EXECUTIONTIME="00h:00m:00s.73ms" OPTIONAL="FALSE">
+        <MESSAGES />
+        <RESULT><![CDATA[PASS]]></RESULT>
+      </TEST>
+      <TEST INDEX="54" NAME="Type name correctness" DESCRIPTION="Only system types can be in the Windows namespace and no types can be in the global namespace." EXECUTIONTIME="00h:00m:00s.73ms" OPTIONAL="FALSE">
+        <MESSAGES />
+        <RESULT><![CDATA[PASS]]></RESULT>
+      </TEST>
+      <TEST INDEX="58" NAME="General metadata correctness" DESCRIPTION="Metadata files must meet various requirements in order to be valid and correct." EXECUTIONTIME="00h:00m:07s.94ms" OPTIONAL="TRUE">
+        <MESSAGES />
+        <RESULT><![CDATA[PASS]]></RESULT>
+      </TEST>
+      <TEST INDEX="53" NAME="Properties" DESCRIPTION="Write-only and indexer properties may not be used. Corresponding getter and setter methods must match in type." EXECUTIONTIME="00h:00m:00s.70ms" OPTIONAL="FALSE">
+        <MESSAGES />
+        <RESULT><![CDATA[PASS]]></RESULT>
+      </TEST>
+    </REQUIREMENT>
+    <REQUIREMENT NUMBER="25" TITLE="Package sanity test" RATIONALE="Validation of the app package contents to ensure correctness.">
+      <TEST INDEX="89" NAME="Archive files usage" DESCRIPTION="Packages should not contain PE files inside archive files." EXECUTIONTIME="00h:00m:00s.74ms" OPTIONAL="TRUE">
+        <MESSAGES />
+        <RESULT><![CDATA[PASS]]></RESULT>
+      </TEST>
+      <TEST INDEX="88" NAME="Blocked executables" DESCRIPTION="Detects if there are references to process launch APIs and blocked executables" EXECUTIONTIME="00h:00m:00s.86ms" OPTIONAL="TRUE">
+        <MESSAGES>
+          <MESSAGE TEXT="File Mivo.exe contains a reference to a &quot;Launch Process&quot; related API System.Diagnostics.Process.Start" />
+        </MESSAGES>
+        <RESULT><![CDATA[FAIL]]></RESULT>
+      </TEST>
+      <TEST INDEX="63" NAME="Platform appropriate files" DESCRIPTION="App should not install files that do not match the target processor architecture." EXECUTIONTIME="00h:00m:00s.76ms" OPTIONAL="TRUE">
+        <MESSAGES />
+        <RESULT><![CDATA[PASS]]></RESULT>
+      </TEST>
+    </REQUIREMENT>
+    <REQUIREMENT NUMBER="26" TITLE="High-DPI support" RATIONALE="The application needs to set DPI-aware to make the UI look consistently good across a wide variety of high-DPI display settings.">
+      <TEST INDEX="92" NAME="DPIAwarenessValidation" DESCRIPTION="Applications should set DPI-aware to make its UI look consistently good across a wide variety of high-DPI display settings." EXECUTIONTIME="00h:00m:00s.76ms" OPTIONAL="FALSE">
+        <MESSAGES />
+        <RESULT><![CDATA[PASS]]></RESULT>
+      </TEST>
+    </REQUIREMENT>
+  </REQUIREMENTS>
+  <APPLICATIONS>
+    <Installed_Programs>
+      <Program Name="madarerp.MIVO" Type="Application" Source="AppxPackage" Publisher="CN=D0A1F4E6-D6BA-4989-A3ED-2B6885F1743C" Version="1.0.13.0" Language="1033" InstallDate="" RootDirPath="C:\Windows\temp\appcert_0F80\madarerp.MIVO_1.0.13.0_x64__z4q6974z4ntf2" Id="0000cc48e2c9b26100a16bb0009066b5c1e300000904" HiddenArp="false">
+        <Indicators>
+          <WindowsStoreAppManifestIndicators>
+            <PackageManifest PackageFullName="madarerp.MIVO_1.0.13.0_x64__z4q6974z4ntf2">
+              <Package>
+                <Identity Name="madarerp.MIVO" Publisher="CN=D0A1F4E6-D6BA-4989-A3ED-2B6885F1743C" Version="1.0.13.0" ProcessorArchitecture="x64"></Identity>
+                <Properties>
+                  <DisplayName>Mivo Store</DisplayName>
+                  <PublisherDisplayName>madar_erp</PublisherDisplayName>
+                  <Logo>Assets\StoreLogo.png</Logo>
+                </Properties>
+                <Dependencies>
+                  <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.26100.0"></TargetDeviceFamily>
+                </Dependencies>
+                <Resources>
+                  <Resource Language="ar"></Resource>
+                  <Resource Language="en"></Resource>
+                </Resources>
+                <Applications>
+                  <Application Id="Mivo" Executable="Mivo.exe" EntryPoint="Windows.FullTrustApplication">
+                    <VisualElements DisplayName="Mivo" Description="Cashier, invoices, stock and books for companies and shops in Iraq" BackgroundColor="#FFFFFF" Square150x150Logo="Assets\Square150x150Logo.png" Square44x44Logo="Assets\Square44x44Logo.png" ForegroundText="light">
+                      <DefaultTile ShortName="Mivo" Wide310x150Logo="Assets\Wide310x150Logo.png" Square71x71Logo="Assets\Square71x71Logo.png" Square310x310Logo="Assets\Square310x310Logo.png"></DefaultTile>
+                    </VisualElements>
+                  </Application>
+                </Applications>
+                <Capabilities>
+                  <Capability Name="internetClient"></Capability>
+                  <Capability Name="runFullTrust"></Capability>
+                </Capabilities>
+              </Package>
+            </PackageManifest>
+            <BundleManifest PackageFamilyName="madarerp.MIVO_z4q6974z4ntf2">
+              <Bundle SchemaVersion="5.0">
+                <Identity Name="madarerp.MIVO" Publisher="CN=D0A1F4E6-D6BA-4989-A3ED-2B6885F1743C" Version="1.0.13.0"></Identity>
+                <Packages>
+                  <Package Type="application" Version="1.0.13.0" Architecture="x64" FileName="Mivo_1.0.13_x64.msix" Offset="50" Size="857612">
+                    <Resources>
+                      <Resource Language="ar"></Resource>
+                      <Resource Language="en"></Resource>
+                    </Resources>
+                    <Dependencies>
+                      <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.26100.0"></TargetDeviceFamily>
+                    </Dependencies>
+                  </Package>
+                  <Package Type="application" Version="1.0.13.0" Architecture="x86" FileName="Mivo_1.0.13_x86.msix" Offset="857736" Size="841201">
+                    <Resources>
+                      <Resource Language="ar"></Resource>
+                      <Resource Language="en"></Resource>
+                    </Resources>
+                    <Dependencies>
+                      <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.26100.0"></TargetDeviceFamily>
+                    </Dependencies>
+                  </Package>
+                </Packages>
+              </Bundle>
+            </BundleManifest>
+          </WindowsStoreAppManifestIndicators>
+        </Indicators>
+        <StaticProperties>
+          <Files Id="">
+            <File Id="000070fa2d1efe046328c7e6f05e50f04d3d8b36802b" Name="Microsoft.Web.WebView2.Core.dll" ProductName="webview2 .net interop wrapper" CompanyName="microsoft" ProductVersion="1.0.4443.33" VerLanguage="0" SwitchBackContext="0" FileVersion="1.0.4443.33" OriginalFileName="microsoft.web.webview2.core.dll" InternalName="microsoft.web.webview2.core.dll" Size="713072" SizeOfImage="729088" PeHeaderHash="01017d23f68d779a15294426e4bd72f9d1fc8d05da1b" PeChecksum="732932" CrcChecksum="4003687717" BinProductVersion="1.0.4443.33" BinFileVersion="1.0.4443.33" FileDescription="microsoft.web.webview2.core" LegalCopyright="copyright ©2020" LinkDate="12/21/2026 06:25:42" BinaryType="pe32_clr_il" LowerCaseLongPath="c:\windows\temp\appcert_0f80\madarerp.mivo_1.0.13.0_x64__z4q6974z4ntf2\microsoft.web.webview2.core.dll" SigPublisherName="microsoft corporation" PeSubsystem="3" PeCharacteristics="8226" Sha256="93698a7f03ad4eb61e011223bb705e3c1a2a8b8d0585208b0db3fb09c6367816" />
+            <File Id="0000f30951996f94c2f1e20d7c2d310ca27de18a4fdf" Name="Microsoft.Web.WebView2.WinForms.dll" ProductName="webview2 windows forms control" CompanyName="microsoft" ProductVersion="1.0.4443.33" VerLanguage="0" SwitchBackContext="0" FileVersion="1.0.4443.33" OriginalFileName="microsoft.web.webview2.winforms.dll" InternalName="microsoft.web.webview2.winforms.dll" Size="38768" SizeOfImage="57344" PeHeaderHash="0101d14c83a07f9c6a4eebbb017a6d9207b1455d8449" PeChecksum="53504" CrcChecksum="2296922311" BinProductVersion="1.0.4443.33" BinFileVersion="1.0.4443.33" FileDescription="microsoft.web.webview2.winforms" LegalCopyright="copyright ©2020" LinkDate="06/27/2098 02:20:26" BinaryType="pe32_clr_il" LowerCaseLongPath="c:\windows\temp\appcert_0f80\madarerp.mivo_1.0.13.0_x64__z4q6974z4ntf2\microsoft.web.webview2.winforms.dll" SigPublisherName="microsoft corporation" PeSubsystem="3" PeCharacteristics="8226" Sha256="ef557532dbb4c668cb3a0d56b8aae45266ec7a2e175da6c20180abf9a97787e0" />
+            <File Id="00002acdf1c7334209fa07bf1174c1bcb650acb08b55" Name="Mivo.exe" ProductName="mivo" CompanyName="mivo" ProductVersion="1.0.13+587a4c3dab60ebcf6478ae2f35c62d3c8b49510d" VerLanguage="0" SwitchBackContext="0" FileVersion="1.0.13.0" OriginalFileName="mivo.exe" InternalName="mivo.exe" Size="237568" SizeOfImage="253952" PeHeaderHash="01017f54a7deb4bc601e66a85d79a05c7292779ba485" PeChecksum="0" CrcChecksum="571142541" BinProductVersion="1.0.13+587a4c3dab60ebcf6478ae2f35c62d3c8b49510d" BinFileVersion="1.0.13.0" FileDescription="mivo" LegalCopyright="© 2026 mivo" LinkDate="10/13/2065 13:17:35" BinaryType="pe64_clr_64" LowerCaseLongPath="c:\windows\temp\appcert_0f80\madarerp.mivo_1.0.13.0_x64__z4q6974z4ntf2\mivo.exe" SigPublisherName="" PeSubsystem="2" PeCharacteristics="34" Sha256="e5117118de44001d7476ba1276de7bcae40adaa51e2444be5edc375dd624fe04" />
+            <File Id="00007cc16918fd8a9ac8f8d62d3fbcc21de300904c79" Name="resources.pri" ProductName="" CompanyName="" ProductVersion="" VerLanguage="0" SwitchBackContext="0" FileVersion="" OriginalFileName="" InternalName="" Size="11584" SizeOfImage="0" PeHeaderHash="" PeChecksum="0" CrcChecksum="535138974" BinProductVersion="" BinFileVersion="" FileDescription="" LegalCopyright="" LinkDate="" BinaryType="data_only" LowerCaseLongPath="c:\windows\temp\appcert_0f80\madarerp.mivo_1.0.13.0_x64__z4q6974z4ntf2\resources.pri" SigPublisherName="" PeSubsystem="0" PeCharacteristics="0" Sha256="614353717c232a3f965bbdae72ea4c8c599499df577f8b8bba5fecfe5fb60eb5" />
+            <File Id="00002e017a7c64fed31810edbdbd6c661db6fb247e85" Name="WebView2Loader.dll" ProductName="microsoft edge embedded browser webview loader" CompanyName="microsoft corporation" ProductVersion="1.0.4443.33" VerLanguage="1033" SwitchBackContext="0" FileVersion="1.0.4443.33" OriginalFileName="webview2loader.dll" InternalName="webview2loader.dll" Size="195440" SizeOfImage="212992" PeHeaderHash="010171c146954797839caf0e1bf9dc8d06b218315728" PeChecksum="206367" CrcChecksum="1440313559" BinProductVersion="1.0.4443.33" BinFileVersion="1.0.4443.33" FileDescription="microsoft edge embedded browser webview loader" LegalCopyright="copyright microsoft corporation. all rights reserved." LinkDate="12/20/2026 16:39:02" BinaryType="pe64_amd64" LowerCaseLongPath="c:\windows\temp\appcert_0f80\madarerp.mivo_1.0.13.0_x64__z4q6974z4ntf2\webview2loader.dll" SigPublisherName="microsoft corporation" PeSubsystem="3" PeCharacteristics="8226" Sha256="dd047a017443d2464760e48a135908e95a87d4b2a08e12e2b60ce54d94596044" />
+          </Files>
+        </StaticProperties>
+      </Program>
+    </Installed_Programs>
+  </APPLICATIONS>
+  <DEPENDENCY_INFORMATION>
+    <AitStaticAnalysis ProgramId="0000da39a3ee5e6b4b0d3255bfef95601890afd80709" AnalysisVersion="1.80" DictionaryVersion="4.0" Type="Max" Id="C:\Windows\temp\appcert_0F80\madarerp.MIVO_1.0.13.0_x64__z4q6974z4ntf2">
+      <AitFile FrameworkMoniker=".NETFramework,Version=v4.7.2" ErrorCode="0" Name="Mivo.exe" Id="00002acdf1c7334209fa07bf1174c1bcb650acb08b55">
+        <AitCategory Id="DotNetApi">
+          <AitFeature Name="user32.dll!SystemParametersInfoA" />
+          <AitFeature Name="dwmapi.dll!DwmFlush" />
+          <AitFeature Name="dwmapi.dll!DwmSetWindowAttribute" />
+          <AitFeature Name="winspool.drv!ClosePrinter" />
+          <AitFeature Name="winspool.drv!EndDocPrinter" />
+          <AitFeature Name="winspool.drv!EndPagePrinter" />
+          <AitFeature Name="winspool.drv!EnumJobsW" />
+          <AitFeature Name="winspool.drv!GetJobW" />
+          <AitFeature Name="winspool.drv!GetPrinterW" />
+          <AitFeature Name="winspool.drv!OpenPrinterW" />
+          <AitFeature Name="winspool.drv!SetJobW" />
+          <AitFeature Name="winspool.drv!StartDocPrinterW" />
+          <AitFeature Name="winspool.drv!StartPagePrinter" />
+          <AitFeature Name="winspool.drv!WritePrinter" />
+        </AitCategory>
+        <AitCategory Id="DotNetWinRt">
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2.AddScriptToExecuteOnDocumentCreatedAsync" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2.AddWebResourceRequestedFilter" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2.ExecuteScriptAsync" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2.Navigate" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2.PostWebMessageAsJson" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2.PrintAsync" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2.PrintToPdfAsync" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2.Reload" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2.RemoveScriptToExecuteOnDocumentCreated" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2.add_ContainsFullScreenElementChanged" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2.add_DocumentTitleChanged" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2.add_NavigationCompleted" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2.add_NavigationStarting" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2.add_NewWindowRequested" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2.add_PermissionRequested" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2.add_ProcessFailed" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2.add_WebMessageReceived" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2.add_WebResourceRequested" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2.add_WindowCloseRequested" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2.get_ContainsFullScreenElement" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2.get_DocumentTitle" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2.get_Environment" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2.get_Settings" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2.get_Source" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2.remove_NavigationCompleted" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2Controller" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2Controller.Close" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2Controller.get_CoreWebView2" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2Controller.set_Bounds" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2Controller.set_IsVisible" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2Controller.set_RasterizationScale" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2Controller.set_ShouldDetectMonitorScaleChanges" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2CustomSchemeRegistration" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2Deferral" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2Environment" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2Environment.CreateAsync" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2Environment.CreateCoreWebView2ControllerAsync" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2Environment.CreatePrintSettings" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2Environment.CreateWebResourceResponse" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2Environment.GetAvailableBrowserVersionString" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2EnvironmentOptions" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2EnvironmentOptions..ctor" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2EnvironmentOptions.set_AreBrowserExtensionsEnabled" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2EnvironmentOptions.set_ScrollBarStyle" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2NavigationCompletedEventArgs" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2NavigationCompletedEventArgs.get_HttpStatusCode" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2NavigationCompletedEventArgs.get_IsSuccess" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2NavigationCompletedEventArgs.get_WebErrorStatus" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2NavigationStartingEventArgs" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2NavigationStartingEventArgs.get_Uri" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2NavigationStartingEventArgs.set_Cancel" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2NewWindowRequestedEventArgs" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2NewWindowRequestedEventArgs.get_Uri" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2NewWindowRequestedEventArgs.set_Handled" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2PermissionKind" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2PermissionRequestedEventArgs" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2PermissionRequestedEventArgs.get_PermissionKind" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2PermissionRequestedEventArgs.get_Uri" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2PermissionRequestedEventArgs.set_State" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2PermissionState" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2PrintMediaSize" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2PrintOrientation" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2PrintSettings" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2PrintSettings.set_Copies" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2PrintSettings.set_FooterUri" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2PrintSettings.set_HeaderTitle" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2PrintSettings.set_MarginBottom" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2PrintSettings.set_MarginLeft" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2PrintSettings.set_MarginRight" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2PrintSettings.set_MarginTop" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2PrintSettings.set_MediaSize" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2PrintSettings.set_Orientation" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2PrintSettings.set_PageHeight" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2PrintSettings.set_PageWidth" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2PrintSettings.set_PrinterName" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2PrintSettings.set_ScaleFactor" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2PrintSettings.set_ShouldPrintBackgrounds" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2PrintSettings.set_ShouldPrintHeaderAndFooter" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2PrintStatus" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2ProcessFailedEventArgs" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2ProcessFailedEventArgs.get_ProcessFailedKind" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2ProcessFailedKind" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2ScrollbarStyle" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2Settings" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2Settings.get_UserAgent" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2Settings.set_AreBrowserAcceleratorKeysEnabled" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2Settings.set_AreDefaultContextMenusEnabled" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2Settings.set_AreDefaultScriptDialogsEnabled" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2Settings.set_AreDevToolsEnabled" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2Settings.set_IsBuiltInErrorPageEnabled" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2Settings.set_IsGeneralAutofillEnabled" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2Settings.set_IsPasswordAutosaveEnabled" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2Settings.set_IsScriptEnabled" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2Settings.set_IsStatusBarEnabled" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2Settings.set_IsSwipeNavigationEnabled" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2Settings.set_IsZoomControlEnabled" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2Settings.set_UserAgent" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2WebErrorStatus" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2WebMessageReceivedEventArgs" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2WebMessageReceivedEventArgs.get_Source" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2WebMessageReceivedEventArgs.get_WebMessageAsJson" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2WebResourceContext" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2WebResourceRequest" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2WebResourceRequest.get_Content" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2WebResourceRequest.get_Method" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2WebResourceRequest.get_Uri" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2WebResourceRequestedEventArgs" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2WebResourceRequestedEventArgs.GetDeferral" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2WebResourceRequestedEventArgs.get_Request" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2WebResourceRequestedEventArgs.set_Response" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2WebResourceResponse" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.WebView2RuntimeNotFoundException" />
+          <AitFeature Name="Microsoft.Web.WebView2.WinForms.WebView2" />
+          <AitFeature Name="Microsoft.Web.WebView2.WinForms.WebView2..ctor" />
+          <AitFeature Name="Microsoft.Web.WebView2.WinForms.WebView2.EnsureCoreWebView2Async" />
+          <AitFeature Name="Microsoft.Web.WebView2.WinForms.WebView2.get_CoreWebView2" />
+          <AitFeature Name="Microsoft.Web.WebView2.WinForms.WebView2.get_ZoomFactor" />
+          <AitFeature Name="Microsoft.Web.WebView2.WinForms.WebView2.set_DefaultBackgroundColor" />
+          <AitFeature Name="Microsoft.Web.WebView2.WinForms.WebView2.set_ZoomFactor" />
+        </AitCategory>
+        <AitCategory Id="DotNet">
+          <AitFeature Name="System.Action" />
+          <AitFeature Name="System.Action..ctor" />
+          <AitFeature Name="System.Action`1" />
+          <AitFeature Name="System.ArgumentException" />
+          <AitFeature Name="System.Array" />
+          <AitFeature Name="System.Array.IndexOf" />
+          <AitFeature Name="System.Attribute" />
+          <AitFeature Name="System.Attribute..ctor" />
+          <AitFeature Name="System.AttributeTargets" />
+          <AitFeature Name="System.AttributeUsageAttribute" />
+          <AitFeature Name="System.AttributeUsageAttribute..ctor" />
+          <AitFeature Name="System.Boolean" />
+          <AitFeature Name="System.Byte" />
+          <AitFeature Name="System.Byte.ToString" />
+          <AitFeature Name="System.Char" />
+          <AitFeature Name="System.Collections.Generic.Dictionary`2" />
+          <AitFeature Name="System.Collections.Generic.EqualityComparer`1" />
+          <AitFeature Name="System.Collections.Generic.IEnumerable`1" />
+          <AitFeature Name="System.Collections.Generic.List`1" />
+          <AitFeature Name="System.Collections.Generic.Queue`1" />
+          <AitFeature Name="System.Collections.IEnumerable" />
+          <AitFeature Name="System.ComponentModel.Win32Exception" />
+          <AitFeature Name="System.Convert" />
+          <AitFeature Name="System.Convert.ToInt32" />
+          <AitFeature Name="System.DateTime" />
+          <AitFeature Name="System.DateTime.get_Ticks" />
+          <AitFeature Name="System.DateTime.get_UtcNow" />
+          <AitFeature Name="System.Delegate" />
+          <AitFeature Name="System.Diagnostics.DebuggableAttribute" />
+          <AitFeature Name="System.Diagnostics.DebuggableAttribute..ctor" />
+          <AitFeature Name="System.Diagnostics.DebuggerBrowsableAttribute" />
+          <AitFeature Name="System.Diagnostics.DebuggerBrowsableAttribute..ctor" />
+          <AitFeature Name="System.Diagnostics.DebuggerBrowsableState" />
+          <AitFeature Name="System.Diagnostics.DebuggerHiddenAttribute" />
+          <AitFeature Name="System.Diagnostics.DebuggerHiddenAttribute..ctor" />
+          <AitFeature Name="System.Diagnostics.Process" />
+          <AitFeature Name="System.Diagnostics.Process.Start" />
+          <AitFeature Name="System.Diagnostics.ProcessStartInfo" />
+          <AitFeature Name="System.Diagnostics.ProcessStartInfo..ctor" />
+          <AitFeature Name="System.Diagnostics.ProcessStartInfo.set_UseShellExecute" />
+          <AitFeature Name="System.Diagnostics.Stopwatch" />
+          <AitFeature Name="System.Diagnostics.Stopwatch.Frequency" />
+          <AitFeature Name="System.Diagnostics.Stopwatch.GetTimestamp" />
+          <AitFeature Name="System.Double" />
+          <AitFeature Name="System.Double.Parse" />
+          <AitFeature Name="System.Double.TryParse" />
+          <AitFeature Name="System.Drawing.Bitmap" />
+          <AitFeature Name="System.Drawing.Bitmap..ctor" />
+          <AitFeature Name="System.Drawing.Brush" />
+          <AitFeature Name="System.Drawing.Color" />
+          <AitFeature Name="System.Drawing.Color.FromArgb" />
+          <AitFeature Name="System.Drawing.Color.get_B" />
+          <AitFeature Name="System.Drawing.Color.get_G" />
+          <AitFeature Name="System.Drawing.Color.get_R" />
+          <AitFeature Name="System.Drawing.Color.get_White" />
+          <AitFeature Name="System.Drawing.Color.op_Inequality" />
+          <AitFeature Name="System.Drawing.ColorTranslator" />
+          <AitFeature Name="System.Drawing.ColorTranslator.ToWin32" />
+          <AitFeature Name="System.Drawing.Drawing2D.CompositingMode" />
+          <AitFeature Name="System.Drawing.Drawing2D.InterpolationMode" />
+          <AitFeature Name="System.Drawing.Drawing2D.LineJoin" />
+          <AitFeature Name="System.Drawing.Drawing2D.PixelOffsetMode" />
+          <AitFeature Name="System.Drawing.Drawing2D.SmoothingMode" />
+          <AitFeature Name="System.Drawing.Graphics" />
+          <AitFeature Name="System.Drawing.Graphics.Clear" />
+          <AitFeature Name="System.Drawing.Graphics.DrawImage" />
+          <AitFeature Name="System.Drawing.Graphics.DrawLines" />
+          <AitFeature Name="System.Drawing.Graphics.ExcludeClip" />
+          <AitFeature Name="System.Drawing.Graphics.FillRectangle" />
+          <AitFeature Name="System.Drawing.Graphics.FromHwnd" />
+          <AitFeature Name="System.Drawing.Graphics.FromImage" />
+          <AitFeature Name="System.Drawing.Graphics.ScaleTransform" />
+          <AitFeature Name="System.Drawing.Graphics.TranslateTransform" />
+          <AitFeature Name="System.Drawing.Graphics.set_CompositingMode" />
+          <AitFeature Name="System.Drawing.Graphics.set_InterpolationMode" />
+          <AitFeature Name="System.Drawing.Graphics.set_PixelOffsetMode" />
+          <AitFeature Name="System.Drawing.Graphics.set_SmoothingMode" />
+          <AitFeature Name="System.Drawing.Icon" />
+          <AitFeature Name="System.Drawing.Icon..ctor" />
+          <AitFeature Name="System.Drawing.Image" />
+          <AitFeature Name="System.Drawing.Image.Dispose" />
+          <AitFeature Name="System.Drawing.Imaging.PixelFormat" />
+          <AitFeature Name="System.Drawing.Pen" />
+          <AitFeature Name="System.Drawing.Pen..ctor" />
+          <AitFeature Name="System.Drawing.Pen.set_LineJoin" />
+          <AitFeature Name="System.Drawing.Point" />
+          <AitFeature Name="System.Drawing.PointF" />
+          <AitFeature Name="System.Drawing.PointF..ctor" />
+          <AitFeature Name="System.Drawing.PointF.get_X" />
+          <AitFeature Name="System.Drawing.PointF.get_Y" />
+          <AitFeature Name="System.Drawing.Printing.InvalidPrinterException" />
+          <AitFeature Name="System.Drawing.Printing.PageSettings" />
+          <AitFeature Name="System.Drawing.Printing.PageSettings.get_PaperSize" />
+          <AitFeature Name="System.Drawing.Printing.PaperSize" />
+          <AitFeature Name="System.Drawing.Printing.PaperSize.get_Width" />
+          <AitFeature Name="System.Drawing.Printing.PrinterSettings" />
+          <AitFeature Name="System.Drawing.Printing.PrinterSettings..ctor" />
+          <AitFeature Name="System.Drawing.Printing.PrinterSettings.get_DefaultPageSettings" />
+          <AitFeature Name="System.Drawing.Printing.PrinterSettings.get_InstalledPrinters" />
+          <AitFeature Name="System.Drawing.Printing.PrinterSettings.get_IsValid" />
+          <AitFeature Name="System.Drawing.Printing.PrinterSettings.get_PrinterName" />
+          <AitFeature Name="System.Drawing.Printing.PrinterSettings.set_PrinterName" />
+          <AitFeature Name="System.Drawing.Rectangle" />
+          <AitFeature Name="System.Drawing.Rectangle..ctor" />
+          <AitFeature Name="System.Drawing.Rectangle.Inflate" />
+          <AitFeature Name="System.Drawing.Rectangle.Intersect" />
+          <AitFeature Name="System.Drawing.Rectangle.IntersectsWith" />
+          <AitFeature Name="System.Drawing.Rectangle.get_Height" />
+          <AitFeature Name="System.Drawing.Rectangle.get_Location" />
+          <AitFeature Name="System.Drawing.Rectangle.get_Size" />
+          <AitFeature Name="System.Drawing.Rectangle.get_Width" />
+          <AitFeature Name="System.Drawing.Rectangle.get_X" />
+          <AitFeature Name="System.Drawing.Rectangle.get_Y" />
+          <AitFeature Name="System.Drawing.Size" />
+          <AitFeature Name="System.Drawing.Size..ctor" />
+          <AitFeature Name="System.Drawing.Size.get_Height" />
+          <AitFeature Name="System.Drawing.Size.get_Width" />
+          <AitFeature Name="System.Drawing.SizeF" />
+          <AitFeature Name="System.Drawing.SizeF..ctor" />
+          <AitFeature Name="System.Drawing.SolidBrush" />
+          <AitFeature Name="System.Drawing.SolidBrush..ctor" />
+          <AitFeature Name="System.Environment" />
+          <AitFeature Name="System.Environment.GetFolderPath" />
+          <AitFeature Name="System.EventArgs" />
+          <AitFeature Name="System.EventHandler" />
+          <AitFeature Name="System.EventHandler..ctor" />
+          <AitFeature Name="System.EventHandler`1" />
+          <AitFeature Name="System.Exception" />
+          <AitFeature Name="System.Func`1" />
+          <AitFeature Name="System.Func`2" />
+          <AitFeature Name="System.GC" />
+          <AitFeature Name="System.GC.KeepAlive" />
+          <AitFeature Name="System.Globalization.CultureInfo" />
+          <AitFeature Name="System.Globalization.CultureInfo.get_InvariantCulture" />
+          <AitFeature Name="System.Globalization.NumberStyles" />
+          <AitFeature Name="System.IAsyncResult" />
+          <AitFeature Name="System.IDisposable" />
+          <AitFeature Name="System.IDisposable.Dispose" />
+          <AitFeature Name="System.IFormatProvider" />
+          <AitFeature Name="System.IO.Directory" />
+          <AitFeature Name="System.IO.Directory.CreateDirectory" />
+          <AitFeature Name="System.IO.DirectoryInfo" />
+          <AitFeature Name="System.IO.File" />
+          <AitFeature Name="System.IO.File.Exists" />
+          <AitFeature Name="System.IO.File.Move" />
+          <AitFeature Name="System.IO.File.ReadAllText" />
+          <AitFeature Name="System.IO.File.Replace" />
+          <AitFeature Name="System.IO.File.WriteAllText" />
+          <AitFeature Name="System.IO.IOException" />
+          <AitFeature Name="System.IO.MemoryStream" />
+          <AitFeature Name="System.IO.MemoryStream..ctor" />
+          <AitFeature Name="System.IO.Path" />
+          <AitFeature Name="System.IO.Path.Combine" />
+          <AitFeature Name="System.IO.Path.GetFileName" />
+          <AitFeature Name="System.IO.Stream" />
+          <AitFeature Name="System.IO.StreamReader" />
+          <AitFeature Name="System.IO.StreamReader..ctor" />
+          <AitFeature Name="System.IO.TextReader" />
+          <AitFeature Name="System.IO.TextReader.ReadToEnd" />
+          <AitFeature Name="System.Int32" />
+          <AitFeature Name="System.Int64" />
+          <AitFeature Name="System.Int64.ToString" />
+          <AitFeature Name="System.IntPtr" />
+          <AitFeature Name="System.IntPtr.Zero" />
+          <AitFeature Name="System.IntPtr.get_Size" />
+          <AitFeature Name="System.IntPtr.op_Equality" />
+          <AitFeature Name="System.InvalidOperationException" />
+          <AitFeature Name="System.Linq.Enumerable" />
+          <AitFeature Name="System.Linq.Enumerable.Any" />
+          <AitFeature Name="System.Linq.Enumerable.Cast" />
+          <AitFeature Name="System.Linq.Enumerable.Contains" />
+          <AitFeature Name="System.Linq.Enumerable.DefaultIfEmpty" />
+          <AitFeature Name="System.Linq.Enumerable.First" />
+          <AitFeature Name="System.Linq.Enumerable.FirstOrDefault" />
+          <AitFeature Name="System.Linq.Enumerable.Last" />
+          <AitFeature Name="System.Linq.Enumerable.Select" />
+          <AitFeature Name="System.Linq.Enumerable.Take" />
+          <AitFeature Name="System.Linq.Enumerable.ToArray" />
+          <AitFeature Name="System.Linq.Enumerable.ToDictionary" />
+          <AitFeature Name="System.Linq.Enumerable.Where" />
+          <AitFeature Name="System.Math" />
+          <AitFeature Name="System.Math.Abs" />
+          <AitFeature Name="System.Math.Ceiling" />
+          <AitFeature Name="System.Math.Max" />
+          <AitFeature Name="System.Math.Min" />
+          <AitFeature Name="System.Math.Pow" />
+          <AitFeature Name="System.Math.Round" />
+          <AitFeature Name="System.Math.Sqrt" />
+          <AitFeature Name="System.Net.NetworkInformation.NetworkAvailabilityChangedEventHandler" />
+          <AitFeature Name="System.Net.NetworkInformation.NetworkAvailabilityChangedEventHandler..ctor" />
+          <AitFeature Name="System.Net.NetworkInformation.NetworkAvailabilityEventArgs" />
+          <AitFeature Name="System.Net.NetworkInformation.NetworkAvailabilityEventArgs.get_IsAvailable" />
+          <AitFeature Name="System.Net.NetworkInformation.NetworkChange" />
+          <AitFeature Name="System.Net.NetworkInformation.NetworkChange.add_NetworkAvailabilityChanged" />
+          <AitFeature Name="System.Net.NetworkInformation.NetworkInterface" />
+          <AitFeature Name="System.Net.NetworkInformation.NetworkInterface.GetIsNetworkAvailable" />
+          <AitFeature Name="System.Nullable`1" />
+          <AitFeature Name="System.Object" />
+          <AitFeature Name="System.Object..ctor" />
+          <AitFeature Name="System.Object.ToString" />
+          <AitFeature Name="System.Reflection.Assembly" />
+          <AitFeature Name="System.Reflection.Assembly.GetExecutingAssembly" />
+          <AitFeature Name="System.Reflection.Assembly.GetManifestResourceStream" />
+          <AitFeature Name="System.Reflection.Assembly.GetName" />
+          <AitFeature Name="System.Reflection.AssemblyCompanyAttribute" />
+          <AitFeature Name="System.Reflection.AssemblyCompanyAttribute..ctor" />
+          <AitFeature Name="System.Reflection.AssemblyConfigurationAttribute" />
+          <AitFeature Name="System.Reflection.AssemblyConfigurationAttribute..ctor" />
+          <AitFeature Name="System.Reflection.AssemblyCopyrightAttribute" />
+          <AitFeature Name="System.Reflection.AssemblyCopyrightAttribute..ctor" />
+          <AitFeature Name="System.Reflection.AssemblyFileVersionAttribute" />
+          <AitFeature Name="System.Reflection.AssemblyFileVersionAttribute..ctor" />
+          <AitFeature Name="System.Reflection.AssemblyInformationalVersionAttribute" />
+          <AitFeature Name="System.Reflection.AssemblyInformationalVersionAttribute..ctor" />
+          <AitFeature Name="System.Reflection.AssemblyName" />
+          <AitFeature Name="System.Reflection.AssemblyName.get_Version" />
+          <AitFeature Name="System.Reflection.AssemblyProductAttribute" />
+          <AitFeature Name="System.Reflection.AssemblyProductAttribute..ctor" />
+          <AitFeature Name="System.Reflection.AssemblyTitleAttribute" />
+          <AitFeature Name="System.Reflection.AssemblyTitleAttribute..ctor" />
+          <AitFeature Name="System.Runtime.CompilerServices.AsyncStateMachineAttribute" />
+          <AitFeature Name="System.Runtime.CompilerServices.AsyncStateMachineAttribute..ctor" />
+          <AitFeature Name="System.Runtime.CompilerServices.AsyncTaskMethodBuilder" />
+          <AitFeature Name="System.Runtime.CompilerServices.AsyncTaskMethodBuilder.AwaitUnsafeOnCompleted" />
+          <AitFeature Name="System.Runtime.CompilerServices.AsyncTaskMethodBuilder.Create" />
+          <AitFeature Name="System.Runtime.CompilerServices.AsyncTaskMethodBuilder.SetException" />
+          <AitFeature Name="System.Runtime.CompilerServices.AsyncTaskMethodBuilder.SetResult" />
+          <AitFeature Name="System.Runtime.CompilerServices.AsyncTaskMethodBuilder.SetStateMachine" />
+          <AitFeature Name="System.Runtime.CompilerServices.AsyncTaskMethodBuilder.Start" />
+          <AitFeature Name="System.Runtime.CompilerServices.AsyncTaskMethodBuilder.get_Task" />
+          <AitFeature Name="System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1" />
+          <AitFeature Name="System.Runtime.CompilerServices.AsyncVoidMethodBuilder" />
+          <AitFeature Name="System.Runtime.CompilerServices.AsyncVoidMethodBuilder.AwaitUnsafeOnCompleted" />
+          <AitFeature Name="System.Runtime.CompilerServices.AsyncVoidMethodBuilder.Create" />
+          <AitFeature Name="System.Runtime.CompilerServices.AsyncVoidMethodBuilder.SetException" />
+          <AitFeature Name="System.Runtime.CompilerServices.AsyncVoidMethodBuilder.SetResult" />
+          <AitFeature Name="System.Runtime.CompilerServices.AsyncVoidMethodBuilder.SetStateMachine" />
+          <AitFeature Name="System.Runtime.CompilerServices.AsyncVoidMethodBuilder.Start" />
+          <AitFeature Name="System.Runtime.CompilerServices.CompilationRelaxationsAttribute" />
+          <AitFeature Name="System.Runtime.CompilerServices.CompilationRelaxationsAttribute..ctor" />
+          <AitFeature Name="System.Runtime.CompilerServices.CompilerGeneratedAttribute" />
+          <AitFeature Name="System.Runtime.CompilerServices.CompilerGeneratedAttribute..ctor" />
+          <AitFeature Name="System.Runtime.CompilerServices.ExtensionAttribute" />
+          <AitFeature Name="System.Runtime.CompilerServices.ExtensionAttribute..ctor" />
+          <AitFeature Name="System.Runtime.CompilerServices.IAsyncStateMachine" />
+          <AitFeature Name="System.Runtime.CompilerServices.IAsyncStateMachine.MoveNext" />
+          <AitFeature Name="System.Runtime.CompilerServices.IAsyncStateMachine.SetStateMachine" />
+          <AitFeature Name="System.Runtime.CompilerServices.IsVolatile" />
+          <AitFeature Name="System.Runtime.CompilerServices.RuntimeCompatibilityAttribute" />
+          <AitFeature Name="System.Runtime.CompilerServices.RuntimeCompatibilityAttribute..ctor" />
+          <AitFeature Name="System.Runtime.CompilerServices.RuntimeHelpers" />
+          <AitFeature Name="System.Runtime.CompilerServices.RuntimeHelpers.InitializeArray" />
+          <AitFeature Name="System.Runtime.CompilerServices.TaskAwaiter" />
+          <AitFeature Name="System.Runtime.CompilerServices.TaskAwaiter.GetResult" />
+          <AitFeature Name="System.Runtime.CompilerServices.TaskAwaiter.get_IsCompleted" />
+          <AitFeature Name="System.Runtime.CompilerServices.TaskAwaiter`1" />
+          <AitFeature Name="System.Runtime.InteropServices.COMException" />
+          <AitFeature Name="System.Runtime.InteropServices.Marshal" />
+          <AitFeature Name="System.Runtime.InteropServices.Marshal.AllocHGlobal" />
+          <AitFeature Name="System.Runtime.InteropServices.Marshal.FreeHGlobal" />
+          <AitFeature Name="System.Runtime.InteropServices.Marshal.ReadInt32" />
+          <AitFeature Name="System.Runtime.Versioning.TargetFrameworkAttribute" />
+          <AitFeature Name="System.Runtime.Versioning.TargetFrameworkAttribute..ctor" />
+          <AitFeature Name="System.RuntimeFieldHandle" />
+          <AitFeature Name="System.STAThreadAttribute" />
+          <AitFeature Name="System.STAThreadAttribute..ctor" />
+          <AitFeature Name="System.Single" />
+          <AitFeature Name="System.String" />
+          <AitFeature Name="System.String.Concat" />
+          <AitFeature Name="System.String.EndsWith" />
+          <AitFeature Name="System.String.Format" />
+          <AitFeature Name="System.String.IndexOf" />
+          <AitFeature Name="System.String.IsNullOrEmpty" />
+          <AitFeature Name="System.String.IsNullOrWhiteSpace" />
+          <AitFeature Name="System.String.Replace" />
+          <AitFeature Name="System.String.Split" />
+          <AitFeature Name="System.String.StartsWith" />
+          <AitFeature Name="System.String.Substring" />
+          <AitFeature Name="System.String.Trim" />
+          <AitFeature Name="System.String.get_Chars" />
+          <AitFeature Name="System.String.get_Length" />
+          <AitFeature Name="System.String.op_Equality" />
+          <AitFeature Name="System.String.op_Inequality" />
+          <AitFeature Name="System.StringComparison" />
+          <AitFeature Name="System.Text.Encoding" />
+          <AitFeature Name="System.Text.Encoding.GetBytes" />
+          <AitFeature Name="System.Text.Encoding.get_UTF8" />
+          <AitFeature Name="System.Text.RegularExpressions.Capture" />
+          <AitFeature Name="System.Text.RegularExpressions.Capture.get_Value" />
+          <AitFeature Name="System.Text.RegularExpressions.Group" />
+          <AitFeature Name="System.Text.RegularExpressions.Group.get_Success" />
+          <AitFeature Name="System.Text.RegularExpressions.GroupCollection" />
+          <AitFeature Name="System.Text.RegularExpressions.GroupCollection.get_Item" />
+          <AitFeature Name="System.Text.RegularExpressions.Match" />
+          <AitFeature Name="System.Text.RegularExpressions.Match.get_Groups" />
+          <AitFeature Name="System.Text.RegularExpressions.MatchCollection" />
+          <AitFeature Name="System.Text.RegularExpressions.Regex" />
+          <AitFeature Name="System.Text.RegularExpressions.Regex..ctor" />
+          <AitFeature Name="System.Text.RegularExpressions.Regex.IsMatch" />
+          <AitFeature Name="System.Text.RegularExpressions.Regex.Match" />
+          <AitFeature Name="System.Text.RegularExpressions.Regex.Matches" />
+          <AitFeature Name="System.Text.RegularExpressions.Regex.Replace" />
+          <AitFeature Name="System.Text.RegularExpressions.RegexOptions" />
+          <AitFeature Name="System.Threading.EventResetMode" />
+          <AitFeature Name="System.Threading.EventWaitHandle" />
+          <AitFeature Name="System.Threading.EventWaitHandle..ctor" />
+          <AitFeature Name="System.Threading.EventWaitHandle.Set" />
+          <AitFeature Name="System.Threading.Monitor" />
+          <AitFeature Name="System.Threading.Monitor.Enter" />
+          <AitFeature Name="System.Threading.Monitor.Exit" />
+          <AitFeature Name="System.Threading.Mutex" />
+          <AitFeature Name="System.Threading.Mutex..ctor" />
+          <AitFeature Name="System.Threading.RegisteredWaitHandle" />
+          <AitFeature Name="System.Threading.RegisteredWaitHandle.Unregister" />
+          <AitFeature Name="System.Threading.Tasks.Task" />
+          <AitFeature Name="System.Threading.Tasks.Task.Delay" />
+          <AitFeature Name="System.Threading.Tasks.Task.GetAwaiter" />
+          <AitFeature Name="System.Threading.Tasks.Task.Run" />
+          <AitFeature Name="System.Threading.Tasks.Task.WhenAll" />
+          <AitFeature Name="System.Threading.Tasks.Task.WhenAny" />
+          <AitFeature Name="System.Threading.Tasks.TaskCompletionSource`1" />
+          <AitFeature Name="System.Threading.Tasks.Task`1" />
+          <AitFeature Name="System.Threading.Thread" />
+          <AitFeature Name="System.Threading.Thread..ctor" />
+          <AitFeature Name="System.Threading.Thread.Sleep" />
+          <AitFeature Name="System.Threading.Thread.Start" />
+          <AitFeature Name="System.Threading.Thread.set_IsBackground" />
+          <AitFeature Name="System.Threading.Thread.set_Name" />
+          <AitFeature Name="System.Threading.ThreadPool" />
+          <AitFeature Name="System.Threading.ThreadPool.RegisterWaitForSingleObject" />
+          <AitFeature Name="System.Threading.ThreadStart" />
+          <AitFeature Name="System.Threading.ThreadStart..ctor" />
+          <AitFeature Name="System.Threading.WaitHandle" />
+          <AitFeature Name="System.Threading.WaitOrTimerCallback" />
+          <AitFeature Name="System.Threading.WaitOrTimerCallback..ctor" />
+          <AitFeature Name="System.Type" />
+          <AitFeature Name="System.UnauthorizedAccessException" />
+          <AitFeature Name="System.Uri" />
+          <AitFeature Name="System.Uri..ctor" />
+          <AitFeature Name="System.Uri.TryCreate" />
+          <AitFeature Name="System.Uri.get_AbsolutePath" />
+          <AitFeature Name="System.Uri.get_AbsoluteUri" />
+          <AitFeature Name="System.Uri.get_Host" />
+          <AitFeature Name="System.Uri.get_IsDefaultPort" />
+          <AitFeature Name="System.Uri.get_Query" />
+          <AitFeature Name="System.Uri.get_Scheme" />
+          <AitFeature Name="System.UriKind" />
+          <AitFeature Name="System.ValueType" />
+          <AitFeature Name="System.Version" />
+          <AitFeature Name="System.Version.ToString" />
+          <AitFeature Name="System.Web.Script.Serialization.JavaScriptSerializer" />
+          <AitFeature Name="System.Web.Script.Serialization.JavaScriptSerializer..ctor" />
+          <AitFeature Name="System.Web.Script.Serialization.JavaScriptSerializer.Deserialize" />
+          <AitFeature Name="System.Web.Script.Serialization.JavaScriptSerializer.DeserializeObject" />
+          <AitFeature Name="System.Web.Script.Serialization.JavaScriptSerializer.Serialize" />
+          <AitFeature Name="System.Web.Script.Serialization.JavaScriptSerializer.set_MaxJsonLength" />
+          <AitFeature Name="System.Web.Script.Serialization.JavaScriptSerializer.set_RecursionLimit" />
+          <AitFeature Name="System.Windows.Forms.Application" />
+          <AitFeature Name="System.Windows.Forms.Application.EnableVisualStyles" />
+          <AitFeature Name="System.Windows.Forms.Application.Restart" />
+          <AitFeature Name="System.Windows.Forms.Application.Run" />
+          <AitFeature Name="System.Windows.Forms.Application.SetCompatibleTextRenderingDefault" />
+          <AitFeature Name="System.Windows.Forms.AutoScaleMode" />
+          <AitFeature Name="System.Windows.Forms.CommonDialog" />
+          <AitFeature Name="System.Windows.Forms.CommonDialog.ShowDialog" />
+          <AitFeature Name="System.Windows.Forms.ContainerControl" />
+          <AitFeature Name="System.Windows.Forms.ContainerControl.set_AutoScaleDimensions" />
+          <AitFeature Name="System.Windows.Forms.ContainerControl.set_AutoScaleMode" />
+          <AitFeature Name="System.Windows.Forms.Control" />
+          <AitFeature Name="System.Windows.Forms.Control..ctor" />
+          <AitFeature Name="System.Windows.Forms.Control.BeginInvoke" />
+          <AitFeature Name="System.Windows.Forms.Control.BringToFront" />
+          <AitFeature Name="System.Windows.Forms.Control.Dispose" />
+          <AitFeature Name="System.Windows.Forms.Control.Focus" />
+          <AitFeature Name="System.Windows.Forms.Control.Invalidate" />
+          <AitFeature Name="System.Windows.Forms.Control.LogicalToDeviceUnits" />
+          <AitFeature Name="System.Windows.Forms.Control.OnDpiChangedAfterParent" />
+          <AitFeature Name="System.Windows.Forms.Control.OnHandleCreated" />
+          <AitFeature Name="System.Windows.Forms.Control.OnHandleDestroyed" />
+          <AitFeature Name="System.Windows.Forms.Control.OnSizeChanged" />
+          <AitFeature Name="System.Windows.Forms.Control.OnVisibleChanged" />
+          <AitFeature Name="System.Windows.Forms.Control.ResumeLayout" />
+          <AitFeature Name="System.Windows.Forms.Control.SetStyle" />
+          <AitFeature Name="System.Windows.Forms.Control.SuspendLayout" />
+          <AitFeature Name="System.Windows.Forms.Control.add_KeyDown" />
+          <AitFeature Name="System.Windows.Forms.Control.get_BackColor" />
+          <AitFeature Name="System.Windows.Forms.Control.get_Bounds" />
+          <AitFeature Name="System.Windows.Forms.Control.get_ClientRectangle" />
+          <AitFeature Name="System.Windows.Forms.Control.get_ClientSize" />
+          <AitFeature Name="System.Windows.Forms.Control.get_Controls" />
+          <AitFeature Name="System.Windows.Forms.Control.get_Handle" />
+          <AitFeature Name="System.Windows.Forms.Control.get_Height" />
+          <AitFeature Name="System.Windows.Forms.Control.get_IsDisposed" />
+          <AitFeature Name="System.Windows.Forms.Control.get_Visible" />
+          <AitFeature Name="System.Windows.Forms.Control.get_Width" />
+          <AitFeature Name="System.Windows.Forms.Control.set_BackColor" />
+          <AitFeature Name="System.Windows.Forms.Control.set_Bounds" />
+          <AitFeature Name="System.Windows.Forms.Control.set_Dock" />
+          <AitFeature Name="System.Windows.Forms.Control.set_MinimumSize" />
+          <AitFeature Name="System.Windows.Forms.Control.set_RightToLeft" />
+          <AitFeature Name="System.Windows.Forms.Control.set_TabStop" />
+          <AitFeature Name="System.Windows.Forms.Control.set_Text" />
+          <AitFeature Name="System.Windows.Forms.Control.set_Visible" />
+          <AitFeature Name="System.Windows.Forms.ControlStyles" />
+          <AitFeature Name="System.Windows.Forms.DialogResult" />
+          <AitFeature Name="System.Windows.Forms.DockStyle" />
+          <AitFeature Name="System.Windows.Forms.FileDialog" />
+          <AitFeature Name="System.Windows.Forms.FileDialog.get_FileName" />
+          <AitFeature Name="System.Windows.Forms.FileDialog.set_AddExtension" />
+          <AitFeature Name="System.Windows.Forms.FileDialog.set_DefaultExt" />
+          <AitFeature Name="System.Windows.Forms.FileDialog.set_FileName" />
+          <AitFeature Name="System.Windows.Forms.FileDialog.set_Filter" />
+          <AitFeature Name="System.Windows.Forms.Form" />
+          <AitFeature Name="System.Windows.Forms.Form..ctor" />
+          <AitFeature Name="System.Windows.Forms.Form.Activate" />
+          <AitFeature Name="System.Windows.Forms.Form.Close" />
+          <AitFeature Name="System.Windows.Forms.Form.OnFormClosed" />
+          <AitFeature Name="System.Windows.Forms.Form.OnFormClosing" />
+          <AitFeature Name="System.Windows.Forms.Form.OnHandleCreated" />
+          <AitFeature Name="System.Windows.Forms.Form.OnLoad" />
+          <AitFeature Name="System.Windows.Forms.Form.OnShown" />
+          <AitFeature Name="System.Windows.Forms.Form.ProcessCmdKey" />
+          <AitFeature Name="System.Windows.Forms.Form.Show" />
+          <AitFeature Name="System.Windows.Forms.Form.ShowDialog" />
+          <AitFeature Name="System.Windows.Forms.Form.get_RestoreBounds" />
+          <AitFeature Name="System.Windows.Forms.Form.get_WindowState" />
+          <AitFeature Name="System.Windows.Forms.Form.set_ClientSize" />
+          <AitFeature Name="System.Windows.Forms.Form.set_FormBorderStyle" />
+          <AitFeature Name="System.Windows.Forms.Form.set_Icon" />
+          <AitFeature Name="System.Windows.Forms.Form.set_KeyPreview" />
+          <AitFeature Name="System.Windows.Forms.Form.set_MaximizeBox" />
+          <AitFeature Name="System.Windows.Forms.Form.set_MinimizeBox" />
+          <AitFeature Name="System.Windows.Forms.Form.set_RightToLeftLayout" />
+          <AitFeature Name="System.Windows.Forms.Form.set_ShowInTaskbar" />
+          <AitFeature Name="System.Windows.Forms.Form.set_StartPosition" />
+          <AitFeature Name="System.Windows.Forms.Form.set_TopMost" />
+          <AitFeature Name="System.Windows.Forms.Form.set_WindowState" />
+          <AitFeature Name="System.Windows.Forms.FormBorderStyle" />
+          <AitFeature Name="System.Windows.Forms.FormClosedEventArgs" />
+          <AitFeature Name="System.Windows.Forms.FormClosingEventArgs" />
+          <AitFeature Name="System.Windows.Forms.FormStartPosition" />
+          <AitFeature Name="System.Windows.Forms.FormWindowState" />
+          <AitFeature Name="System.Windows.Forms.IWin32Window" />
+          <AitFeature Name="System.Windows.Forms.KeyEventArgs" />
+          <AitFeature Name="System.Windows.Forms.KeyEventArgs.get_KeyData" />
+          <AitFeature Name="System.Windows.Forms.KeyEventArgs.set_Handled" />
+          <AitFeature Name="System.Windows.Forms.KeyEventArgs.set_SuppressKeyPress" />
+          <AitFeature Name="System.Windows.Forms.KeyEventHandler" />
+          <AitFeature Name="System.Windows.Forms.KeyEventHandler..ctor" />
+          <AitFeature Name="System.Windows.Forms.Keys" />
+          <AitFeature Name="System.Windows.Forms.Message" />
+          <AitFeature Name="System.Windows.Forms.MessageBox" />
+          <AitFeature Name="System.Windows.Forms.MessageBox.Show" />
+          <AitFeature Name="System.Windows.Forms.MessageBoxButtons" />
+          <AitFeature Name="System.Windows.Forms.MessageBoxDefaultButton" />
+          <AitFeature Name="System.Windows.Forms.MessageBoxIcon" />
+          <AitFeature Name="System.Windows.Forms.MessageBoxOptions" />
+          <AitFeature Name="System.Windows.Forms.PaintEventArgs" />
+          <AitFeature Name="System.Windows.Forms.PaintEventArgs.get_Graphics" />
+          <AitFeature Name="System.Windows.Forms.RightToLeft" />
+          <AitFeature Name="System.Windows.Forms.SaveFileDialog" />
+          <AitFeature Name="System.Windows.Forms.SaveFileDialog..ctor" />
+          <AitFeature Name="System.Windows.Forms.SaveFileDialog.set_OverwritePrompt" />
+          <AitFeature Name="System.Windows.Forms.Screen" />
+          <AitFeature Name="System.Windows.Forms.Screen.FromControl" />
+          <AitFeature Name="System.Windows.Forms.Screen.get_AllScreens" />
+          <AitFeature Name="System.Windows.Forms.Screen.get_Bounds" />
+          <AitFeature Name="System.Windows.Forms.Screen.get_PrimaryScreen" />
+          <AitFeature Name="System.Windows.Forms.Screen.get_WorkingArea" />
+          <AitFeature Name="System.Windows.Forms.Timer" />
+          <AitFeature Name="System.Windows.Forms.Timer..ctor" />
+          <AitFeature Name="System.Windows.Forms.Timer.Start" />
+          <AitFeature Name="System.Windows.Forms.Timer.Stop" />
+          <AitFeature Name="System.Windows.Forms.Timer.add_Tick" />
+          <AitFeature Name="System.Windows.Forms.Timer.set_Interval" />
+        </AitCategory>
+      </AitFile>
+      <AitFile ErrorCode="0" Name="WebView2Loader.dll" Id="00002e017a7c64fed31810edbdbd6c661db6fb247e85">
+        <AitCategory Id="Com">
+          <AitFeature Name="{4f50731a-89cf-4782-b3e0-dce8c90476ba}" />
+        </AitCategory>
+        <AitCategory Id="ApiDelayLoad">
+          <AitFeature Name="ole32.dll!CoTaskMemAlloc" />
+          <AitFeature Name="ole32.dll!CoTaskMemFree" />
+          <AitFeature Name="advapi32.dll!EventRegister" />
+          <AitFeature Name="advapi32.dll!EventSetInformation" />
+          <AitFeature Name="advapi32.dll!EventUnregister" />
+          <AitFeature Name="advapi32.dll!EventWriteTransfer" />
+          <AitFeature Name="advapi32.dll!GetSidSubAuthority" />
+          <AitFeature Name="advapi32.dll!GetSidSubAuthorityCount" />
+          <AitFeature Name="advapi32.dll!GetTokenInformation" />
+          <AitFeature Name="advapi32.dll!OpenProcessToken" />
+          <AitFeature Name="advapi32.dll!RegCloseKey" />
+          <AitFeature Name="advapi32.dll!RegGetValueW" />
+          <AitFeature Name="advapi32.dll!RegOpenKeyExW" />
+          <AitFeature Name="advapi32.dll!RegQueryValueExW" />
+        </AitCategory>
+        <AitCategory Id="ApiStatic">
+          <AitFeature Name="kernel32.dll!AcquireSRWLockExclusive" />
+          <AitFeature Name="kernel32.dll!CloseHandle" />
+          <AitFeature Name="kernel32.dll!CreateFileW" />
+          <AitFeature Name="kernel32.dll!DeleteCriticalSection" />
+          <AitFeature Name="kernel32.dll!EncodePointer" />
+          <AitFeature Name="kernel32.dll!EnterCriticalSection" />
+          <AitFeature Name="kernel32.dll!ExitProcess" />
+          <AitFeature Name="kernel32.dll!FindClose" />
+          <AitFeature Name="kernel32.dll!FindFirstFileExW" />
+          <AitFeature Name="kernel32.dll!FindNextFileW" />
+          <AitFeature Name="kernel32.dll!FlsAlloc" />
+          <AitFeature Name="kernel32.dll!FlsFree" />
+          <AitFeature Name="kernel32.dll!FlsGetValue" />
+          <AitFeature Name="kernel32.dll!FlsSetValue" />
+          <AitFeature Name="kernel32.dll!FlushFileBuffers" />
+          <AitFeature Name="kernel32.dll!FreeEnvironmentStringsW" />
+          <AitFeature Name="kernel32.dll!FreeLibrary" />
+          <AitFeature Name="kernel32.dll!GetACP" />
+          <AitFeature Name="kernel32.dll!GetCPInfo" />
+          <AitFeature Name="kernel32.dll!GetCommandLineA" />
+          <AitFeature Name="kernel32.dll!GetCommandLineW" />
+          <AitFeature Name="kernel32.dll!GetConsoleMode" />
+          <AitFeature Name="kernel32.dll!GetConsoleOutputCP" />
+          <AitFeature Name="kernel32.dll!GetCurrentProcess" />
+          <AitFeature Name="kernel32.dll!GetCurrentProcessId" />
+          <AitFeature Name="kernel32.dll!GetCurrentThreadId" />
+          <AitFeature Name="kernel32.dll!GetEnvironmentStringsW" />
+          <AitFeature Name="kernel32.dll!GetEnvironmentVariableW" />
+          <AitFeature Name="kernel32.dll!GetFileAttributesW" />
+          <AitFeature Name="kernel32.dll!GetFileType" />
+          <AitFeature Name="kernel32.dll!GetLastError" />
+          <AitFeature Name="kernel32.dll!GetModuleFileNameW" />
+          <AitFeature Name="kernel32.dll!GetModuleHandleExW" />
+          <AitFeature Name="kernel32.dll!GetModuleHandleW" />
+          <AitFeature Name="kernel32.dll!GetOEMCP" />
+          <AitFeature Name="kernel32.dll!GetProcAddress" />
+          <AitFeature Name="kernel32.dll!GetProcessHeap" />
+          <AitFeature Name="kernel32.dll!GetStartupInfoW" />
+          <AitFeature Name="kernel32.dll!GetStdHandle" />
+          <AitFeature Name="kernel32.dll!GetStringTypeW" />
+          <AitFeature Name="kernel32.dll!GetSystemInfo" />
+          <AitFeature Name="kernel32.dll!GetSystemTimeAsFileTime" />
+          <AitFeature Name="kernel32.dll!HeapAlloc" />
+          <AitFeature Name="kernel32.dll!HeapFree" />
+          <AitFeature Name="kernel32.dll!HeapReAlloc" />
+          <AitFeature Name="kernel32.dll!HeapSize" />
+          <AitFeature Name="kernel32.dll!InitializeCriticalSectionEx" />
+          <AitFeature Name="kernel32.dll!InitializeSListHead" />
+          <AitFeature Name="kernel32.dll!InterlockedFlushSList" />
+          <AitFeature Name="kernel32.dll!IsDebuggerPresent" />
+          <AitFeature Name="kernel32.dll!IsProcessorFeaturePresent" />
+          <AitFeature Name="kernel32.dll!IsValidCodePage" />
+          <AitFeature Name="kernel32.dll!LCMapStringEx" />
+          <AitFeature Name="kernel32.dll!LCMapStringW" />
+          <AitFeature Name="kernel32.dll!LeaveCriticalSection" />
+          <AitFeature Name="kernel32.dll!LoadLibraryExA" />
+          <AitFeature Name="kernel32.dll!LoadLibraryExW" />
+          <AitFeature Name="kernel32.dll!LoadLibraryW" />
+          <AitFeature Name="kernel32.dll!LocalAlloc" />
+          <AitFeature Name="kernel32.dll!LocalFree" />
+          <AitFeature Name="kernel32.dll!MultiByteToWideChar" />
+          <AitFeature Name="kernel32.dll!OpenEventW" />
+          <AitFeature Name="kernel32.dll!OutputDebugStringA" />
+          <AitFeature Name="kernel32.dll!OutputDebugStringW" />
+          <AitFeature Name="kernel32.dll!QueryPerformanceCounter" />
+          <AitFeature Name="kernel32.dll!RaiseException" />
+          <AitFeature Name="kernel32.dll!ReleaseSRWLockExclusive" />
+          <AitFeature Name="kernel32.dll!RtlCaptureContext" />
+          <AitFeature Name="kernel32.dll!RtlLookupFunctionEntry" />
+          <AitFeature Name="kernel32.dll!RtlPcToFileHeader" />
+          <AitFeature Name="kernel32.dll!RtlUnwindEx" />
+          <AitFeature Name="kernel32.dll!RtlVirtualUnwind" />
+          <AitFeature Name="kernel32.dll!SetFilePointerEx" />
+          <AitFeature Name="kernel32.dll!SetLastError" />
+          <AitFeature Name="kernel32.dll!SetStdHandle" />
+          <AitFeature Name="kernel32.dll!SetUnhandledExceptionFilter" />
+          <AitFeature Name="kernel32.dll!SleepConditionVariableSRW" />
+          <AitFeature Name="kernel32.dll!TerminateProcess" />
+          <AitFeature Name="kernel32.dll!UnhandledExceptionFilter" />
+          <AitFeature Name="kernel32.dll!VirtualProtect" />
+          <AitFeature Name="kernel32.dll!VirtualQuery" />
+          <AitFeature Name="kernel32.dll!WakeAllConditionVariable" />
+          <AitFeature Name="kernel32.dll!WideCharToMultiByte" />
+          <AitFeature Name="kernel32.dll!WriteConsoleW" />
+          <AitFeature Name="kernel32.dll!WriteFile" />
+        </AitCategory>
+        <AitCategory Id="ApiDynamic">
+          <AitFeature Name="kernel32.dll!AppPolicyGetProcessTerminationMethod" />
+          <AitFeature Name="kernel32.dll!AreFileApisANSI" />
+          <AitFeature Name="kernel32.dll!FlsGetValue2" />
+          <AitFeature Name="kernel32.dll!GetCurrentApplicationUserModelId" />
+          <AitFeature Name="kernel32.dll!GetCurrentPackageInfo" />
+          <AitFeature Name="kernel32.dll!LocaleNameToLCID" />
+          <AitFeature Name="shell32.dll!GetCurrentProcessExplicitAppUserModelID" />
+          <AitFeature Name="mscoree.dll!CorExitProcess" />
+          <AitFeature Name="kernelbase.dll!AddPackageDependency" />
+          <AitFeature Name="kernelbase.dll!AppPolicyGetProcessTerminationMethod" />
+          <AitFeature Name="kernelbase.dll!AreFileApisANSI" />
+          <AitFeature Name="kernelbase.dll!FlsGetValue2" />
+          <AitFeature Name="kernelbase.dll!GetCurrentApplicationUserModelId" />
+          <AitFeature Name="kernelbase.dll!GetCurrentPackageInfo" />
+          <AitFeature Name="kernelbase.dll!GetFileVersionInfoSizeW" />
+          <AitFeature Name="kernelbase.dll!GetFileVersionInfoW" />
+          <AitFeature Name="kernelbase.dll!LocaleNameToLCID" />
+          <AitFeature Name="kernelbase.dll!TryCreatePackageDependency" />
+          <AitFeature Name="kernelbase.dll!VerQueryValueW" />
+          <AitFeature Name="version.dll!GetFileVersionInfoSizeW" />
+          <AitFeature Name="version.dll!GetFileVersionInfoW" />
+          <AitFeature Name="version.dll!VerQueryValueW" />
+        </AitCategory>
+      </AitFile>
+      <AitFile ErrorCode="0" Name="Microsoft.Web.WebView2.Core.dll" Id="000070fa2d1efe046328c7e6f05e50f04d3d8b36802b">
+        <AitCategory Id="DotNetCom">
+          <AitFeature Name="{00020400-0000-0000-c000-000000000046}" />
+        </AitCategory>
+        <AitCategory Id="DotNetApi">
+          <AitFeature Name="kernel32.dll!GetModuleFileNameA" />
+          <AitFeature Name="kernel32.dll!GetModuleHandleA" />
+          <AitFeature Name="kernel32.dll!GetSystemInfo" />
+          <AitFeature Name="kernel32.dll!LoadLibraryW" />
+          <AitFeature Name="oleaut32.dll!VariantClear" />
+          <AitFeature Name="webview2loader.dll!CompareBrowserVersions" />
+          <AitFeature Name="webview2loader.dll!CreateCoreWebView2EnvironmentWithOptions" />
+          <AitFeature Name="webview2loader.dll!GetAvailableCoreWebView2BrowserVersionString" />
+          <AitFeature Name="webview2loader.dll!GetAvailableCoreWebView2BrowserVersionStringWithOptions" />
+        </AitCategory>
+        <AitCategory Id="ApiStatic">
+          <AitFeature Name="mscoree.dll!_CorDllMain" />
+        </AitCategory>
+        <AitCategory Id="DotNetWinRt">
+          <AitFeature Name="Microsoft.Win32.SafeHandles.SafeFileHandle" />
+          <AitFeature Name="Microsoft.Win32.SafeHandles.SafeFileHandle..ctor" />
+        </AitCategory>
+        <AitCategory Id="DotNet">
+          <AitFeature Name="System.Action" />
+          <AitFeature Name="System.Action..ctor" />
+          <AitFeature Name="System.Action.Invoke" />
+          <AitFeature Name="System.AppDomain" />
+          <AitFeature Name="System.AppDomain.get_BaseDirectory" />
+          <AitFeature Name="System.AppDomain.get_CurrentDomain" />
+          <AitFeature Name="System.ArgumentException" />
+          <AitFeature Name="System.ArgumentException..ctor" />
+          <AitFeature Name="System.ArgumentNullException" />
+          <AitFeature Name="System.ArgumentNullException..ctor" />
+          <AitFeature Name="System.ArgumentOutOfRangeException" />
+          <AitFeature Name="System.ArgumentOutOfRangeException..ctor" />
+          <AitFeature Name="System.Array" />
+          <AitFeature Name="System.Array.CopyTo" />
+          <AitFeature Name="System.Array.Empty" />
+          <AitFeature Name="System.AsyncCallback" />
+          <AitFeature Name="System.Attribute" />
+          <AitFeature Name="System.Attribute..ctor" />
+          <AitFeature Name="System.AttributeTargets" />
+          <AitFeature Name="System.AttributeUsageAttribute" />
+          <AitFeature Name="System.AttributeUsageAttribute..ctor" />
+          <AitFeature Name="System.Boolean" />
+          <AitFeature Name="System.Char" />
+          <AitFeature Name="System.Collections.ArrayList" />
+          <AitFeature Name="System.Collections.ArrayList..ctor" />
+          <AitFeature Name="System.Collections.ArrayList.Add" />
+          <AitFeature Name="System.Collections.ArrayList.GetEnumerator" />
+          <AitFeature Name="System.Collections.Generic.Dictionary`2" />
+          <AitFeature Name="System.Collections.Generic.HashSet`1" />
+          <AitFeature Name="System.Collections.Generic.IEnumerable`1" />
+          <AitFeature Name="System.Collections.Generic.IEnumerator`1" />
+          <AitFeature Name="System.Collections.Generic.IList`1" />
+          <AitFeature Name="System.Collections.Generic.IReadOnlyList`1" />
+          <AitFeature Name="System.Collections.Generic.KeyValuePair`2" />
+          <AitFeature Name="System.Collections.Generic.List`1" />
+          <AitFeature Name="System.Collections.IEnumerable" />
+          <AitFeature Name="System.Collections.IEnumerable.GetEnumerator" />
+          <AitFeature Name="System.Collections.IEnumerator" />
+          <AitFeature Name="System.Collections.IEnumerator.MoveNext" />
+          <AitFeature Name="System.Collections.IEnumerator.get_Current" />
+          <AitFeature Name="System.Collections.IList" />
+          <AitFeature Name="System.Collections.IList.get_Item" />
+          <AitFeature Name="System.Collections.ObjectModel.Collection`1" />
+          <AitFeature Name="System.Collections.ObjectModel.ObservableCollection`1" />
+          <AitFeature Name="System.Collections.ObjectModel.ReadOnlyCollection`1" />
+          <AitFeature Name="System.Collections.Specialized.NotifyCollectionChangedAction" />
+          <AitFeature Name="System.Collections.Specialized.NotifyCollectionChangedEventArgs" />
+          <AitFeature Name="System.Collections.Specialized.NotifyCollectionChangedEventArgs.get_Action" />
+          <AitFeature Name="System.Collections.Specialized.NotifyCollectionChangedEventArgs.get_NewItems" />
+          <AitFeature Name="System.Collections.Specialized.NotifyCollectionChangedEventArgs.get_NewStartingIndex" />
+          <AitFeature Name="System.Collections.Specialized.NotifyCollectionChangedEventArgs.get_OldStartingIndex" />
+          <AitFeature Name="System.Collections.Specialized.NotifyCollectionChangedEventHandler" />
+          <AitFeature Name="System.Collections.Specialized.NotifyCollectionChangedEventHandler..ctor" />
+          <AitFeature Name="System.ComponentModel.Win32Exception" />
+          <AitFeature Name="System.ComponentModel.Win32Exception..ctor" />
+          <AitFeature Name="System.Convert" />
+          <AitFeature Name="System.Convert.FromBase64String" />
+          <AitFeature Name="System.Convert.ToDouble" />
+          <AitFeature Name="System.Convert.ToInt32" />
+          <AitFeature Name="System.DateTime" />
+          <AitFeature Name="System.DateTime..ctor" />
+          <AitFeature Name="System.DateTime.AddSeconds" />
+          <AitFeature Name="System.DateTime.MaxValue" />
+          <AitFeature Name="System.DateTime.MinValue" />
+          <AitFeature Name="System.DateTime.Parse" />
+          <AitFeature Name="System.DateTime.SpecifyKind" />
+          <AitFeature Name="System.DateTime.ToUniversalTime" />
+          <AitFeature Name="System.DateTime.get_Kind" />
+          <AitFeature Name="System.DateTime.get_Ticks" />
+          <AitFeature Name="System.DateTime.op_Subtraction" />
+          <AitFeature Name="System.DateTimeKind" />
+          <AitFeature Name="System.DateTimeOffset" />
+          <AitFeature Name="System.DateTimeOffset..ctor" />
+          <AitFeature Name="System.DateTimeOffset.FromUnixTimeMilliseconds" />
+          <AitFeature Name="System.DateTimeOffset.ToUnixTimeSeconds" />
+          <AitFeature Name="System.DateTimeOffset.get_DateTime" />
+          <AitFeature Name="System.Delegate" />
+          <AitFeature Name="System.Delegate.Combine" />
+          <AitFeature Name="System.Delegate.Remove" />
+          <AitFeature Name="System.Diagnostics.DebuggableAttribute" />
+          <AitFeature Name="System.Diagnostics.DebuggableAttribute..ctor" />
+          <AitFeature Name="System.Diagnostics.DebuggerHiddenAttribute" />
+          <AitFeature Name="System.Diagnostics.DebuggerHiddenAttribute..ctor" />
+          <AitFeature Name="System.DllNotFoundException" />
+          <AitFeature Name="System.DllNotFoundException..ctor" />
+          <AitFeature Name="System.Drawing.Color" />
+          <AitFeature Name="System.Drawing.Color.FromArgb" />
+          <AitFeature Name="System.Drawing.Color.get_A" />
+          <AitFeature Name="System.Drawing.Color.get_B" />
+          <AitFeature Name="System.Drawing.Color.get_G" />
+          <AitFeature Name="System.Drawing.Color.get_R" />
+          <AitFeature Name="System.Drawing.Point" />
+          <AitFeature Name="System.Drawing.Point..ctor" />
+          <AitFeature Name="System.Drawing.Point.get_X" />
+          <AitFeature Name="System.Drawing.Point.get_Y" />
+          <AitFeature Name="System.Drawing.Rectangle" />
+          <AitFeature Name="System.Drawing.Rectangle..ctor" />
+          <AitFeature Name="System.Drawing.Rectangle.get_Bottom" />
+          <AitFeature Name="System.Drawing.Rectangle.get_Left" />
+          <AitFeature Name="System.Drawing.Rectangle.get_Right" />
+          <AitFeature Name="System.Drawing.Rectangle.get_Top" />
+          <AitFeature Name="System.Enum" />
+          <AitFeature Name="System.EventArgs" />
+          <AitFeature Name="System.EventArgs..ctor" />
+          <AitFeature Name="System.EventArgs.Empty" />
+          <AitFeature Name="System.EventHandler`1" />
+          <AitFeature Name="System.Exception" />
+          <AitFeature Name="System.Exception..ctor" />
+          <AitFeature Name="System.Exception.get_HResult" />
+          <AitFeature Name="System.Exception.get_InnerException" />
+          <AitFeature Name="System.Exception.get_Message" />
+          <AitFeature Name="System.FlagsAttribute" />
+          <AitFeature Name="System.FlagsAttribute..ctor" />
+          <AitFeature Name="System.Func`2" />
+          <AitFeature Name="System.Func`3" />
+          <AitFeature Name="System.GC" />
+          <AitFeature Name="System.GC.AddMemoryPressure" />
+          <AitFeature Name="System.GC.RemoveMemoryPressure" />
+          <AitFeature Name="System.GC.SuppressFinalize" />
+          <AitFeature Name="System.Guid" />
+          <AitFeature Name="System.Guid.Empty" />
+          <AitFeature Name="System.IAsyncResult" />
+          <AitFeature Name="System.IDisposable" />
+          <AitFeature Name="System.IDisposable.Dispose" />
+          <AitFeature Name="System.IO.IOException" />
+          <AitFeature Name="System.IO.IOException..ctor" />
+          <AitFeature Name="System.IO.Path" />
+          <AitFeature Name="System.IO.Path.Combine" />
+          <AitFeature Name="System.IO.Path.GetDirectoryName" />
+          <AitFeature Name="System.IO.Path.IsPathRooted" />
+          <AitFeature Name="System.IO.SeekOrigin" />
+          <AitFeature Name="System.IO.Stream" />
+          <AitFeature Name="System.IO.Stream..ctor" />
+          <AitFeature Name="System.IO.Stream.Read" />
+          <AitFeature Name="System.IO.Stream.Seek" />
+          <AitFeature Name="System.IO.Stream.SetLength" />
+          <AitFeature Name="System.IO.Stream.Write" />
+          <AitFeature Name="System.IO.Stream.get_CanRead" />
+          <AitFeature Name="System.IO.Stream.get_CanWrite" />
+          <AitFeature Name="System.IO.Stream.get_Length" />
+          <AitFeature Name="System.IndexOutOfRangeException" />
+          <AitFeature Name="System.IndexOutOfRangeException..ctor" />
+          <AitFeature Name="System.Int32" />
+          <AitFeature Name="System.IntPtr" />
+          <AitFeature Name="System.IntPtr.Zero" />
+          <AitFeature Name="System.IntPtr.op_Addition" />
+          <AitFeature Name="System.IntPtr.op_Equality" />
+          <AitFeature Name="System.IntPtr.op_Inequality" />
+          <AitFeature Name="System.InvalidCastException" />
+          <AitFeature Name="System.InvalidOperationException" />
+          <AitFeature Name="System.InvalidOperationException..ctor" />
+          <AitFeature Name="System.Linq.Enumerable" />
+          <AitFeature Name="System.Linq.Enumerable.Count" />
+          <AitFeature Name="System.Linq.Enumerable.Select" />
+          <AitFeature Name="System.Linq.Enumerable.ToArray" />
+          <AitFeature Name="System.MulticastDelegate" />
+          <AitFeature Name="System.Net.Cookie" />
+          <AitFeature Name="System.Net.Cookie..ctor" />
+          <AitFeature Name="System.Net.Cookie.get_Domain" />
+          <AitFeature Name="System.Net.Cookie.get_Expires" />
+          <AitFeature Name="System.Net.Cookie.get_HttpOnly" />
+          <AitFeature Name="System.Net.Cookie.get_Name" />
+          <AitFeature Name="System.Net.Cookie.get_Path" />
+          <AitFeature Name="System.Net.Cookie.get_Secure" />
+          <AitFeature Name="System.Net.Cookie.get_Value" />
+          <AitFeature Name="System.Net.Cookie.set_Expires" />
+          <AitFeature Name="System.Net.Cookie.set_HttpOnly" />
+          <AitFeature Name="System.Net.Cookie.set_Secure" />
+          <AitFeature Name="System.NotImplementedException" />
+          <AitFeature Name="System.NotImplementedException..ctor" />
+          <AitFeature Name="System.NotSupportedException" />
+          <AitFeature Name="System.NotSupportedException..ctor" />
+          <AitFeature Name="System.Nullable`1" />
+          <AitFeature Name="System.Object" />
+          <AitFeature Name="System.Object..ctor" />
+          <AitFeature Name="System.Object.Finalize" />
+          <AitFeature Name="System.Object.GetType" />
+          <AitFeature Name="System.Object.ToString" />
+          <AitFeature Name="System.ParamArrayAttribute" />
+          <AitFeature Name="System.ParamArrayAttribute..ctor" />
+          <AitFeature Name="System.Reflection.Assembly" />
+          <AitFeature Name="System.Reflection.Assembly.get_CodeBase" />
+          <AitFeature Name="System.Reflection.Assembly.get_Location" />
+          <AitFeature Name="System.Reflection.AssemblyCompanyAttribute" />
+          <AitFeature Name="System.Reflection.AssemblyCompanyAttribute..ctor" />
+          <AitFeature Name="System.Reflection.AssemblyConfigurationAttribute" />
+          <AitFeature Name="System.Reflection.AssemblyConfigurationAttribute..ctor" />
+          <AitFeature Name="System.Reflection.AssemblyCopyrightAttribute" />
+          <AitFeature Name="System.Reflection.AssemblyCopyrightAttribute..ctor" />
+          <AitFeature Name="System.Reflection.AssemblyFileVersionAttribute" />
+          <AitFeature Name="System.Reflection.AssemblyFileVersionAttribute..ctor" />
+          <AitFeature Name="System.Reflection.AssemblyProductAttribute" />
+          <AitFeature Name="System.Reflection.AssemblyProductAttribute..ctor" />
+          <AitFeature Name="System.Reflection.AssemblyProductAttribute.get_Product" />
+          <AitFeature Name="System.Reflection.AssemblyTitleAttribute" />
+          <AitFeature Name="System.Reflection.AssemblyTitleAttribute..ctor" />
+          <AitFeature Name="System.Reflection.BindingFlags" />
+          <AitFeature Name="System.Reflection.CallingConventions" />
+          <AitFeature Name="System.Reflection.CustomAttributeExtensions" />
+          <AitFeature Name="System.Reflection.CustomAttributeExtensions.GetCustomAttribute" />
+          <AitFeature Name="System.Reflection.Emit.DynamicMethod" />
+          <AitFeature Name="System.Reflection.Emit.DynamicMethod..ctor" />
+          <AitFeature Name="System.Reflection.Emit.DynamicMethod.GetILGenerator" />
+          <AitFeature Name="System.Reflection.Emit.ILGenerator" />
+          <AitFeature Name="System.Reflection.Emit.ILGenerator.DeclareLocal" />
+          <AitFeature Name="System.Reflection.Emit.ILGenerator.Emit" />
+          <AitFeature Name="System.Reflection.Emit.LocalBuilder" />
+          <AitFeature Name="System.Reflection.Emit.OpCode" />
+          <AitFeature Name="System.Reflection.Emit.OpCodes" />
+          <AitFeature Name="System.Reflection.Emit.OpCodes.Box" />
+          <AitFeature Name="System.Reflection.Emit.OpCodes.Call" />
+          <AitFeature Name="System.Reflection.Emit.OpCodes.Ldarg_0" />
+          <AitFeature Name="System.Reflection.Emit.OpCodes.Ldarg_S" />
+          <AitFeature Name="System.Reflection.Emit.OpCodes.Ldc_I4" />
+          <AitFeature Name="System.Reflection.Emit.OpCodes.Ldloc_0" />
+          <AitFeature Name="System.Reflection.Emit.OpCodes.Newarr" />
+          <AitFeature Name="System.Reflection.Emit.OpCodes.Ret" />
+          <AitFeature Name="System.Reflection.Emit.OpCodes.Stelem_Ref" />
+          <AitFeature Name="System.Reflection.Emit.OpCodes.Stloc_0" />
+          <AitFeature Name="System.Reflection.EventInfo" />
+          <AitFeature Name="System.Reflection.EventInfo.AddEventHandler" />
+          <AitFeature Name="System.Reflection.EventInfo.RemoveEventHandler" />
+          <AitFeature Name="System.Reflection.EventInfo.get_EventHandlerType" />
+          <AitFeature Name="System.Reflection.EventInfo.op_Equality" />
+          <AitFeature Name="System.Reflection.MemberInfo" />
+          <AitFeature Name="System.Reflection.MemberInfo.get_MemberType" />
+          <AitFeature Name="System.Reflection.MemberInfo.get_Name" />
+          <AitFeature Name="System.Reflection.MemberTypes" />
+          <AitFeature Name="System.Reflection.MethodAttributes" />
+          <AitFeature Name="System.Reflection.MethodBase" />
+          <AitFeature Name="System.Reflection.MethodBase.GetParameters" />
+          <AitFeature Name="System.Reflection.MethodBase.Invoke" />
+          <AitFeature Name="System.Reflection.MethodInfo" />
+          <AitFeature Name="System.Reflection.MethodInfo.CreateDelegate" />
+          <AitFeature Name="System.Reflection.MethodInfo.get_ReturnType" />
+          <AitFeature Name="System.Reflection.MethodInfo.op_Equality" />
+          <AitFeature Name="System.Reflection.Module" />
+          <AitFeature Name="System.Reflection.ParameterInfo" />
+          <AitFeature Name="System.Reflection.ParameterInfo.get_ParameterType" />
+          <AitFeature Name="System.Reflection.PropertyInfo" />
+          <AitFeature Name="System.Reflection.PropertyInfo.GetValue" />
+          <AitFeature Name="System.Reflection.PropertyInfo.get_CanRead" />
+          <AitFeature Name="System.Reflection.PropertyInfo.get_PropertyType" />
+          <AitFeature Name="System.Reflection.PropertyInfo.op_Equality" />
+          <AitFeature Name="System.Runtime.CompilerServices.AsyncStateMachineAttribute" />
+          <AitFeature Name="System.Runtime.CompilerServices.AsyncStateMachineAttribute..ctor" />
+          <AitFeature Name="System.Runtime.CompilerServices.AsyncTaskMethodBuilder" />
+          <AitFeature Name="System.Runtime.CompilerServices.AsyncTaskMethodBuilder.AwaitOnCompleted" />
+          <AitFeature Name="System.Runtime.CompilerServices.AsyncTaskMethodBuilder.Create" />
+          <AitFeature Name="System.Runtime.CompilerServices.AsyncTaskMethodBuilder.SetException" />
+          <AitFeature Name="System.Runtime.CompilerServices.AsyncTaskMethodBuilder.SetResult" />
+          <AitFeature Name="System.Runtime.CompilerServices.AsyncTaskMethodBuilder.SetStateMachine" />
+          <AitFeature Name="System.Runtime.CompilerServices.AsyncTaskMethodBuilder.Start" />
+          <AitFeature Name="System.Runtime.CompilerServices.AsyncTaskMethodBuilder.get_Task" />
+          <AitFeature Name="System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1" />
+          <AitFeature Name="System.Runtime.CompilerServices.CompilationRelaxationsAttribute" />
+          <AitFeature Name="System.Runtime.CompilerServices.CompilationRelaxationsAttribute..ctor" />
+          <AitFeature Name="System.Runtime.CompilerServices.CompilerGeneratedAttribute" />
+          <AitFeature Name="System.Runtime.CompilerServices.CompilerGeneratedAttribute..ctor" />
+          <AitFeature Name="System.Runtime.CompilerServices.IAsyncStateMachine" />
+          <AitFeature Name="System.Runtime.CompilerServices.IAsyncStateMachine.MoveNext" />
+          <AitFeature Name="System.Runtime.CompilerServices.IAsyncStateMachine.SetStateMachine" />
+          <AitFeature Name="System.Runtime.CompilerServices.INotifyCompletion" />
+          <AitFeature Name="System.Runtime.CompilerServices.InternalsVisibleToAttribute" />
+          <AitFeature Name="System.Runtime.CompilerServices.InternalsVisibleToAttribute..ctor" />
+          <AitFeature Name="System.Runtime.CompilerServices.RuntimeCompatibilityAttribute" />
+          <AitFeature Name="System.Runtime.CompilerServices.RuntimeCompatibilityAttribute..ctor" />
+          <AitFeature Name="System.Runtime.InteropServices.COMException" />
+          <AitFeature Name="System.Runtime.InteropServices.COMException..ctor" />
+          <AitFeature Name="System.Runtime.InteropServices.ClassInterfaceAttribute" />
+          <AitFeature Name="System.Runtime.InteropServices.ClassInterfaceAttribute..ctor" />
+          <AitFeature Name="System.Runtime.InteropServices.ClassInterfaceType" />
+          <AitFeature Name="System.Runtime.InteropServices.ComInterfaceType" />
+          <AitFeature Name="System.Runtime.InteropServices.ComTypes.DISPPARAMS" />
+          <AitFeature Name="System.Runtime.InteropServices.ComTypes.DISPPARAMS.cArgs" />
+          <AitFeature Name="System.Runtime.InteropServices.ComTypes.DISPPARAMS.rgvarg" />
+          <AitFeature Name="System.Runtime.InteropServices.ComTypes.EXCEPINFO" />
+          <AitFeature Name="System.Runtime.InteropServices.ComTypes.IStream" />
+          <AitFeature Name="System.Runtime.InteropServices.ComTypes.IStream.Clone" />
+          <AitFeature Name="System.Runtime.InteropServices.ComTypes.IStream.Commit" />
+          <AitFeature Name="System.Runtime.InteropServices.ComTypes.IStream.CopyTo" />
+          <AitFeature Name="System.Runtime.InteropServices.ComTypes.IStream.LockRegion" />
+          <AitFeature Name="System.Runtime.InteropServices.ComTypes.IStream.Read" />
+          <AitFeature Name="System.Runtime.InteropServices.ComTypes.IStream.Revert" />
+          <AitFeature Name="System.Runtime.InteropServices.ComTypes.IStream.Seek" />
+          <AitFeature Name="System.Runtime.InteropServices.ComTypes.IStream.SetSize" />
+          <AitFeature Name="System.Runtime.InteropServices.ComTypes.IStream.Stat" />
+          <AitFeature Name="System.Runtime.InteropServices.ComTypes.IStream.UnlockRegion" />
+          <AitFeature Name="System.Runtime.InteropServices.ComTypes.IStream.Write" />
+          <AitFeature Name="System.Runtime.InteropServices.ComTypes.ITypeInfo" />
+          <AitFeature Name="System.Runtime.InteropServices.ComTypes.STATSTG" />
+          <AitFeature Name="System.Runtime.InteropServices.ComTypes.STATSTG.cbSize" />
+          <AitFeature Name="System.Runtime.InteropServices.ComTypes.STATSTG.grfMode" />
+          <AitFeature Name="System.Runtime.InteropServices.ComTypes.STATSTG.type" />
+          <AitFeature Name="System.Runtime.InteropServices.ComVisibleAttribute" />
+          <AitFeature Name="System.Runtime.InteropServices.ComVisibleAttribute..ctor" />
+          <AitFeature Name="System.Runtime.InteropServices.DispIdAttribute" />
+          <AitFeature Name="System.Runtime.InteropServices.DispIdAttribute..ctor" />
+          <AitFeature Name="System.Runtime.InteropServices.GuidAttribute" />
+          <AitFeature Name="System.Runtime.InteropServices.GuidAttribute..ctor" />
+          <AitFeature Name="System.Runtime.InteropServices.InterfaceTypeAttribute" />
+          <AitFeature Name="System.Runtime.InteropServices.InterfaceTypeAttribute..ctor" />
+          <AitFeature Name="System.Runtime.InteropServices.InvalidComObjectException" />
+          <AitFeature Name="System.Runtime.InteropServices.InvalidComObjectException..ctor" />
+          <AitFeature Name="System.Runtime.InteropServices.Marshal" />
+          <AitFeature Name="System.Runtime.InteropServices.Marshal.AllocCoTaskMem" />
+          <AitFeature Name="System.Runtime.InteropServices.Marshal.AllocHGlobal" />
+          <AitFeature Name="System.Runtime.InteropServices.Marshal.FreeCoTaskMem" />
+          <AitFeature Name="System.Runtime.InteropServices.Marshal.FreeHGlobal" />
+          <AitFeature Name="System.Runtime.InteropServices.Marshal.GetComInterfaceForObject" />
+          <AitFeature Name="System.Runtime.InteropServices.Marshal.GetExceptionForHR" />
+          <AitFeature Name="System.Runtime.InteropServices.Marshal.GetHRForException" />
+          <AitFeature Name="System.Runtime.InteropServices.Marshal.GetHRForLastWin32Error" />
+          <AitFeature Name="System.Runtime.InteropServices.Marshal.GetNativeVariantForObject" />
+          <AitFeature Name="System.Runtime.InteropServices.Marshal.GetObjectForIUnknown" />
+          <AitFeature Name="System.Runtime.InteropServices.Marshal.QueryInterface" />
+          <AitFeature Name="System.Runtime.InteropServices.Marshal.ReadInt32" />
+          <AitFeature Name="System.Runtime.InteropServices.Marshal.ReadInt64" />
+          <AitFeature Name="System.Runtime.InteropServices.Marshal.ReadIntPtr" />
+          <AitFeature Name="System.Runtime.InteropServices.Marshal.Release" />
+          <AitFeature Name="System.Runtime.InteropServices.Marshal.SizeOf" />
+          <AitFeature Name="System.Runtime.InteropServices.Marshal.StringToCoTaskMemAuto" />
+          <AitFeature Name="System.Runtime.InteropServices.Marshal.ThrowExceptionForHR" />
+          <AitFeature Name="System.Runtime.InteropServices.Marshal.WriteInt32" />
+          <AitFeature Name="System.Runtime.InteropServices.Marshal.WriteInt64" />
+          <AitFeature Name="System.Runtime.InteropServices.Marshal.WriteIntPtr" />
+          <AitFeature Name="System.Runtime.InteropServices.SafeHandle" />
+          <AitFeature Name="System.Runtime.InteropServices.SafeHandle..ctor" />
+          <AitFeature Name="System.Runtime.InteropServices.SafeHandle.Dispose" />
+          <AitFeature Name="System.Runtime.InteropServices.SafeHandle.SetHandle" />
+          <AitFeature Name="System.Runtime.InteropServices.SafeHandle.SetHandleAsInvalid" />
+          <AitFeature Name="System.Runtime.InteropServices.SafeHandle.get_IsClosed" />
+          <AitFeature Name="System.Runtime.InteropServices.TypeIdentifierAttribute" />
+          <AitFeature Name="System.Runtime.InteropServices.TypeIdentifierAttribute..ctor" />
+          <AitFeature Name="System.RuntimeTypeHandle" />
+          <AitFeature Name="System.Security.Cryptography.X509Certificates.X509Certificate2" />
+          <AitFeature Name="System.Security.Cryptography.X509Certificates.X509Certificate2..ctor" />
+          <AitFeature Name="System.Security.Cryptography.X509Certificates.X509Certificate2.set_FriendlyName" />
+          <AitFeature Name="System.Security.SecurityCriticalAttribute" />
+          <AitFeature Name="System.Security.SecurityCriticalAttribute..ctor" />
+          <AitFeature Name="System.String" />
+          <AitFeature Name="System.String.Concat" />
+          <AitFeature Name="System.String.Contains" />
+          <AitFeature Name="System.String.Empty" />
+          <AitFeature Name="System.String.Format" />
+          <AitFeature Name="System.String.IsNullOrEmpty" />
+          <AitFeature Name="System.String.Replace" />
+          <AitFeature Name="System.String.StartsWith" />
+          <AitFeature Name="System.String.Substring" />
+          <AitFeature Name="System.String.Trim" />
+          <AitFeature Name="System.String.TrimEnd" />
+          <AitFeature Name="System.String.get_Length" />
+          <AitFeature Name="System.String.op_Equality" />
+          <AitFeature Name="System.Text.StringBuilder" />
+          <AitFeature Name="System.Text.StringBuilder..ctor" />
+          <AitFeature Name="System.Text.StringBuilder.get_Capacity" />
+          <AitFeature Name="System.Threading.Tasks.Task" />
+          <AitFeature Name="System.Threading.Tasks.Task`1" />
+          <AitFeature Name="System.TimeSpan" />
+          <AitFeature Name="System.TimeSpan..ctor" />
+          <AitFeature Name="System.TimeSpan.get_Milliseconds" />
+          <AitFeature Name="System.TimeSpan.get_TotalSeconds" />
+          <AitFeature Name="System.Type" />
+          <AitFeature Name="System.Type.GetEvent" />
+          <AitFeature Name="System.Type.GetMember" />
+          <AitFeature Name="System.Type.GetMethod" />
+          <AitFeature Name="System.Type.GetProperty" />
+          <AitFeature Name="System.Type.GetTypeFromHandle" />
+          <AitFeature Name="System.Type.MakeArrayType" />
+          <AitFeature Name="System.Type.get_Assembly" />
+          <AitFeature Name="System.Type.get_FullName" />
+          <AitFeature Name="System.Type.get_GUID" />
+          <AitFeature Name="System.Type.get_IsCOMObject" />
+          <AitFeature Name="System.Type.get_IsClass" />
+          <AitFeature Name="System.Type.get_IsValueType" />
+          <AitFeature Name="System.Type.get_Module" />
+          <AitFeature Name="System.Type.op_Inequality" />
+          <AitFeature Name="System.ValueType" />
+          <AitFeature Name="System.Void" />
+        </AitCategory>
+      </AitFile>
+      <AitFile FrameworkMoniker=".NETFramework,Version=v4.6.2" ErrorCode="0" Name="Microsoft.Web.WebView2.WinForms.dll" Id="0000f30951996f94c2f1e20d7c2d310ca27de18a4fdf">
+        <AitCategory Id="DotNetApi">
+          <AitFeature Name="user32.dll!BeginPaint" />
+          <AitFeature Name="user32.dll!EndPaint" />
+        </AitCategory>
+        <AitCategory Id="ApiStatic">
+          <AitFeature Name="mscoree.dll!_CorDllMain" />
+        </AitCategory>
+        <AitCategory Id="DotNetWinRt">
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2.ExecuteScriptAsync" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2.GoBack" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2.GoForward" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2.Navigate" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2.NavigateToString" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2.Reload" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2.Stop" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2.add_ContentLoading" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2.add_NavigationCompleted" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2.add_NavigationStarting" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2.add_ProcessFailed" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2.add_SourceChanged" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2.add_WebMessageReceived" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2.get_CanGoBack" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2.get_CanGoForward" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2.get_Profile" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2.get_Source" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2.remove_ContentLoading" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2.remove_NavigationCompleted" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2.remove_NavigationStarting" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2.remove_ProcessFailed" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2.remove_SourceChanged" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2.remove_WebMessageReceived" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2AcceleratorKeyPressedEventArgs" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2AcceleratorKeyPressedEventArgs.get_KeyEventKind" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2AcceleratorKeyPressedEventArgs.get_VirtualKey" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2AcceleratorKeyPressedEventArgs.set_Handled" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2ContentLoadingEventArgs" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2Controller" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2Controller.Close" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2Controller.MoveFocus" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2Controller.NotifyParentWindowPositionChanged" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2Controller.add_AcceleratorKeyPressed" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2Controller.add_GotFocus" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2Controller.add_KeyPressed" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2Controller.add_LostFocus" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2Controller.add_MoveFocusRequested" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2Controller.add_ZoomFactorChanged" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2Controller.get_AllowExternalDrop" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2Controller.get_CoreWebView2" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2Controller.get_DefaultBackgroundColor" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2Controller.get_IsBrowserHitTransparent" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2Controller.get_ZoomFactor" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2Controller.remove_AcceleratorKeyPressed" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2Controller.remove_KeyPressed" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2Controller.remove_MoveFocusRequested" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2Controller.remove_ZoomFactorChanged" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2Controller.set_AllowExternalDrop" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2Controller.set_Bounds" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2Controller.set_DefaultBackgroundColor" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2Controller.set_IsVisible" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2Controller.set_ParentWindow" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2Controller.set_ZoomFactor" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2ControllerOptions" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2ControllerOptions.set_IsInPrivateModeEnabled" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2ControllerOptions.set_ProfileName" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2CustomSchemeRegistration" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2Environment" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2Environment.CreateAsync" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2Environment.CreateCoreWebView2ControllerAsync" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2Environment.CreateCoreWebView2ControllerOptions" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2EnvironmentOptions" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2EnvironmentOptions..ctor" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2InitializationCompletedEventArgs" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2InitializationCompletedEventArgs..ctor" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2KeyEventKind" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2MoveFocusReason" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2MoveFocusRequestedEventArgs" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2MoveFocusRequestedEventArgs.get_Reason" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2MoveFocusRequestedEventArgs.set_Handled" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2NavigationCompletedEventArgs" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2NavigationStartingEventArgs" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2PrivateKeyPressedEventArgs" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2PrivateKeyPressedEventArgs.get_KeyEventKind" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2PrivateKeyPressedEventArgs.get_VirtualKey" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2PrivateKeyPressedEventArgs.set_Handled" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2ProcessFailedEventArgs" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2ProcessFailedEventArgs.get_ProcessFailedKind" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2ProcessFailedKind" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2Profile" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2Profile.add_Deleted" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2Profile.remove_Deleted" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2SourceChangedEventArgs" />
+          <AitFeature Name="Microsoft.Web.WebView2.Core.CoreWebView2WebMessageReceivedEventArgs" />
+        </AitCategory>
+        <AitCategory Id="DotNet">
+          <AitFeature Name="System.ArgumentException" />
+          <AitFeature Name="System.ArgumentException..ctor" />
+          <AitFeature Name="System.ArgumentNullException" />
+          <AitFeature Name="System.ArgumentNullException..ctor" />
+          <AitFeature Name="System.Collections.Generic.List`1" />
+          <AitFeature Name="System.ComponentModel.BrowsableAttribute" />
+          <AitFeature Name="System.ComponentModel.BrowsableAttribute..ctor" />
+          <AitFeature Name="System.ComponentModel.Component" />
+          <AitFeature Name="System.ComponentModel.Component.get_Site" />
+          <AitFeature Name="System.ComponentModel.Container" />
+          <AitFeature Name="System.ComponentModel.Container..ctor" />
+          <AitFeature Name="System.ComponentModel.EditorBrowsableAttribute" />
+          <AitFeature Name="System.ComponentModel.EditorBrowsableAttribute..ctor" />
+          <AitFeature Name="System.ComponentModel.EditorBrowsableState" />
+          <AitFeature Name="System.ComponentModel.IContainer" />
+          <AitFeature Name="System.ComponentModel.ISite" />
+          <AitFeature Name="System.ComponentModel.ISite.get_DesignMode" />
+          <AitFeature Name="System.ComponentModel.ISupportInitialize" />
+          <AitFeature Name="System.ComponentModel.ISupportInitialize.BeginInit" />
+          <AitFeature Name="System.ComponentModel.ISupportInitialize.EndInit" />
+          <AitFeature Name="System.ComponentModel.ToolboxItemAttribute" />
+          <AitFeature Name="System.ComponentModel.ToolboxItemAttribute..ctor" />
+          <AitFeature Name="System.Delegate" />
+          <AitFeature Name="System.Delegate.Combine" />
+          <AitFeature Name="System.Delegate.Remove" />
+          <AitFeature Name="System.Diagnostics.DebuggableAttribute" />
+          <AitFeature Name="System.Diagnostics.DebuggableAttribute..ctor" />
+          <AitFeature Name="System.Diagnostics.DebuggerHiddenAttribute" />
+          <AitFeature Name="System.Diagnostics.DebuggerHiddenAttribute..ctor" />
+          <AitFeature Name="System.Drawing.Brush" />
+          <AitFeature Name="System.Drawing.Color" />
+          <AitFeature Name="System.Drawing.Color.FromArgb" />
+          <AitFeature Name="System.Drawing.Color.ToArgb" />
+          <AitFeature Name="System.Drawing.Color.get_Name" />
+          <AitFeature Name="System.Drawing.Color.get_White" />
+          <AitFeature Name="System.Drawing.Color.op_Inequality" />
+          <AitFeature Name="System.Drawing.Font" />
+          <AitFeature Name="System.Drawing.Graphics" />
+          <AitFeature Name="System.Drawing.Graphics.DrawImage" />
+          <AitFeature Name="System.Drawing.Graphics.DrawRectangle" />
+          <AitFeature Name="System.Drawing.Graphics.DrawString" />
+          <AitFeature Name="System.Drawing.Graphics.FillRectangle" />
+          <AitFeature Name="System.Drawing.Graphics.MeasureString" />
+          <AitFeature Name="System.Drawing.Image" />
+          <AitFeature Name="System.Drawing.Pen" />
+          <AitFeature Name="System.Drawing.Pen..ctor" />
+          <AitFeature Name="System.Drawing.Point" />
+          <AitFeature Name="System.Drawing.Point.Empty" />
+          <AitFeature Name="System.Drawing.Rectangle" />
+          <AitFeature Name="System.Drawing.Rectangle..ctor" />
+          <AitFeature Name="System.Drawing.Size" />
+          <AitFeature Name="System.Drawing.Size.get_Height" />
+          <AitFeature Name="System.Drawing.Size.get_Width" />
+          <AitFeature Name="System.Drawing.SizeF" />
+          <AitFeature Name="System.Drawing.SizeF.get_Height" />
+          <AitFeature Name="System.Drawing.SizeF.get_Width" />
+          <AitFeature Name="System.Drawing.SolidBrush" />
+          <AitFeature Name="System.Drawing.SolidBrush..ctor" />
+          <AitFeature Name="System.Enum" />
+          <AitFeature Name="System.Environment" />
+          <AitFeature Name="System.Environment.GetEnvironmentVariable" />
+          <AitFeature Name="System.Environment.SetEnvironmentVariable" />
+          <AitFeature Name="System.EventArgs" />
+          <AitFeature Name="System.EventArgs..ctor" />
+          <AitFeature Name="System.EventArgs.Empty" />
+          <AitFeature Name="System.EventHandler" />
+          <AitFeature Name="System.EventHandler..ctor" />
+          <AitFeature Name="System.EventHandler`1" />
+          <AitFeature Name="System.Exception" />
+          <AitFeature Name="System.Exception.get_HResult" />
+          <AitFeature Name="System.Exception.get_InnerException" />
+          <AitFeature Name="System.FlagsAttribute" />
+          <AitFeature Name="System.FlagsAttribute..ctor" />
+          <AitFeature Name="System.IDisposable" />
+          <AitFeature Name="System.IDisposable.Dispose" />
+          <AitFeature Name="System.IntPtr" />
+          <AitFeature Name="System.IntPtr.Zero" />
+          <AitFeature Name="System.InvalidOperationException" />
+          <AitFeature Name="System.InvalidOperationException..ctor" />
+          <AitFeature Name="System.NotImplementedException" />
+          <AitFeature Name="System.NotImplementedException..ctor" />
+          <AitFeature Name="System.Nullable`1" />
+          <AitFeature Name="System.Object" />
+          <AitFeature Name="System.Object..ctor" />
+          <AitFeature Name="System.Reflection.AssemblyCompanyAttribute" />
+          <AitFeature Name="System.Reflection.AssemblyCompanyAttribute..ctor" />
+          <AitFeature Name="System.Reflection.AssemblyConfigurationAttribute" />
+          <AitFeature Name="System.Reflection.AssemblyConfigurationAttribute..ctor" />
+          <AitFeature Name="System.Reflection.AssemblyCopyrightAttribute" />
+          <AitFeature Name="System.Reflection.AssemblyCopyrightAttribute..ctor" />
+          <AitFeature Name="System.Reflection.AssemblyFileVersionAttribute" />
+          <AitFeature Name="System.Reflection.AssemblyFileVersionAttribute..ctor" />
+          <AitFeature Name="System.Reflection.AssemblyInformationalVersionAttribute" />
+          <AitFeature Name="System.Reflection.AssemblyInformationalVersionAttribute..ctor" />
+          <AitFeature Name="System.Reflection.AssemblyProductAttribute" />
+          <AitFeature Name="System.Reflection.AssemblyProductAttribute..ctor" />
+          <AitFeature Name="System.Reflection.AssemblyTitleAttribute" />
+          <AitFeature Name="System.Reflection.AssemblyTitleAttribute..ctor" />
+          <AitFeature Name="System.Runtime.CompilerServices.AsyncStateMachineAttribute" />
+          <AitFeature Name="System.Runtime.CompilerServices.AsyncStateMachineAttribute..ctor" />
+          <AitFeature Name="System.Runtime.CompilerServices.AsyncTaskMethodBuilder" />
+          <AitFeature Name="System.Runtime.CompilerServices.AsyncTaskMethodBuilder.AwaitUnsafeOnCompleted" />
+          <AitFeature Name="System.Runtime.CompilerServices.AsyncTaskMethodBuilder.Create" />
+          <AitFeature Name="System.Runtime.CompilerServices.AsyncTaskMethodBuilder.SetException" />
+          <AitFeature Name="System.Runtime.CompilerServices.AsyncTaskMethodBuilder.SetResult" />
+          <AitFeature Name="System.Runtime.CompilerServices.AsyncTaskMethodBuilder.SetStateMachine" />
+          <AitFeature Name="System.Runtime.CompilerServices.AsyncTaskMethodBuilder.Start" />
+          <AitFeature Name="System.Runtime.CompilerServices.AsyncTaskMethodBuilder.get_Task" />
+          <AitFeature Name="System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1" />
+          <AitFeature Name="System.Runtime.CompilerServices.CompilationRelaxationsAttribute" />
+          <AitFeature Name="System.Runtime.CompilerServices.CompilationRelaxationsAttribute..ctor" />
+          <AitFeature Name="System.Runtime.CompilerServices.CompilerGeneratedAttribute" />
+          <AitFeature Name="System.Runtime.CompilerServices.CompilerGeneratedAttribute..ctor" />
+          <AitFeature Name="System.Runtime.CompilerServices.IAsyncStateMachine" />
+          <AitFeature Name="System.Runtime.CompilerServices.IAsyncStateMachine.MoveNext" />
+          <AitFeature Name="System.Runtime.CompilerServices.IAsyncStateMachine.SetStateMachine" />
+          <AitFeature Name="System.Runtime.CompilerServices.InternalsVisibleToAttribute" />
+          <AitFeature Name="System.Runtime.CompilerServices.InternalsVisibleToAttribute..ctor" />
+          <AitFeature Name="System.Runtime.CompilerServices.RuntimeCompatibilityAttribute" />
+          <AitFeature Name="System.Runtime.CompilerServices.RuntimeCompatibilityAttribute..ctor" />
+          <AitFeature Name="System.Runtime.CompilerServices.TaskAwaiter`1" />
+          <AitFeature Name="System.Runtime.Versioning.TargetFrameworkAttribute" />
+          <AitFeature Name="System.Runtime.Versioning.TargetFrameworkAttribute..ctor" />
+          <AitFeature Name="System.String" />
+          <AitFeature Name="System.String.Equals" />
+          <AitFeature Name="System.String.get_Length" />
+          <AitFeature Name="System.String.op_Equality" />
+          <AitFeature Name="System.Threading.Interlocked" />
+          <AitFeature Name="System.Threading.Interlocked.CompareExchange" />
+          <AitFeature Name="System.Threading.Tasks.Task" />
+          <AitFeature Name="System.Threading.Tasks.Task.FromResult" />
+          <AitFeature Name="System.Threading.Tasks.Task.get_IsFaulted" />
+          <AitFeature Name="System.Threading.Tasks.Task`1" />
+          <AitFeature Name="System.Type" />
+          <AitFeature Name="System.Uri" />
+          <AitFeature Name="System.Uri..ctor" />
+          <AitFeature Name="System.Uri.get_AbsoluteUri" />
+          <AitFeature Name="System.Uri.get_IsAbsoluteUri" />
+          <AitFeature Name="System.Uri.op_Equality" />
+          <AitFeature Name="System.Uri.op_Inequality" />
+          <AitFeature Name="System.ValueType" />
+          <AitFeature Name="System.Windows.Forms.ContextMenu" />
+          <AitFeature Name="System.Windows.Forms.ContextMenuStrip" />
+          <AitFeature Name="System.Windows.Forms.Control" />
+          <AitFeature Name="System.Windows.Forms.Control..ctor" />
+          <AitFeature Name="System.Windows.Forms.Control.Dispose" />
+          <AitFeature Name="System.Windows.Forms.Control.FindForm" />
+          <AitFeature Name="System.Windows.Forms.Control.GetNextControl" />
+          <AitFeature Name="System.Windows.Forms.Control.OnGotFocus" />
+          <AitFeature Name="System.Windows.Forms.Control.OnKeyDown" />
+          <AitFeature Name="System.Windows.Forms.Control.OnKeyUp" />
+          <AitFeature Name="System.Windows.Forms.Control.OnLostFocus" />
+          <AitFeature Name="System.Windows.Forms.Control.OnPaint" />
+          <AitFeature Name="System.Windows.Forms.Control.OnParentChanged" />
+          <AitFeature Name="System.Windows.Forms.Control.OnSizeChanged" />
+          <AitFeature Name="System.Windows.Forms.Control.OnVisibleChanged" />
+          <AitFeature Name="System.Windows.Forms.Control.ProcessDialogKey" />
+          <AitFeature Name="System.Windows.Forms.Control.Select" />
+          <AitFeature Name="System.Windows.Forms.Control.SelectNextControl" />
+          <AitFeature Name="System.Windows.Forms.Control.SetStyle" />
+          <AitFeature Name="System.Windows.Forms.Control.WndProc" />
+          <AitFeature Name="System.Windows.Forms.Control.add_HandleCreated" />
+          <AitFeature Name="System.Windows.Forms.Control.add_HandleDestroyed" />
+          <AitFeature Name="System.Windows.Forms.Control.add_LocationChanged" />
+          <AitFeature Name="System.Windows.Forms.Control.get_AllowDrop" />
+          <AitFeature Name="System.Windows.Forms.Control.get_BackColor" />
+          <AitFeature Name="System.Windows.Forms.Control.get_BackgroundImage" />
+          <AitFeature Name="System.Windows.Forms.Control.get_ClientRectangle" />
+          <AitFeature Name="System.Windows.Forms.Control.get_ClientSize" />
+          <AitFeature Name="System.Windows.Forms.Control.get_ContextMenu" />
+          <AitFeature Name="System.Windows.Forms.Control.get_ContextMenuStrip" />
+          <AitFeature Name="System.Windows.Forms.Control.get_CreateParams" />
+          <AitFeature Name="System.Windows.Forms.Control.get_Focused" />
+          <AitFeature Name="System.Windows.Forms.Control.get_Font" />
+          <AitFeature Name="System.Windows.Forms.Control.get_ForeColor" />
+          <AitFeature Name="System.Windows.Forms.Control.get_Handle" />
+          <AitFeature Name="System.Windows.Forms.Control.get_Height" />
+          <AitFeature Name="System.Windows.Forms.Control.get_InvokeRequired" />
+          <AitFeature Name="System.Windows.Forms.Control.get_IsDisposed" />
+          <AitFeature Name="System.Windows.Forms.Control.get_ModifierKeys" />
+          <AitFeature Name="System.Windows.Forms.Control.get_Parent" />
+          <AitFeature Name="System.Windows.Forms.Control.get_Text" />
+          <AitFeature Name="System.Windows.Forms.Control.get_Visible" />
+          <AitFeature Name="System.Windows.Forms.Control.get_Width" />
+          <AitFeature Name="System.Windows.Forms.Control.remove_HandleCreated" />
+          <AitFeature Name="System.Windows.Forms.Control.remove_HandleDestroyed" />
+          <AitFeature Name="System.Windows.Forms.Control.remove_LocationChanged" />
+          <AitFeature Name="System.Windows.Forms.ControlStyles" />
+          <AitFeature Name="System.Windows.Forms.CreateParams" />
+          <AitFeature Name="System.Windows.Forms.CreateParams.get_ExStyle" />
+          <AitFeature Name="System.Windows.Forms.CreateParams.set_ExStyle" />
+          <AitFeature Name="System.Windows.Forms.Form" />
+          <AitFeature Name="System.Windows.Forms.KeyEventArgs" />
+          <AitFeature Name="System.Windows.Forms.KeyEventArgs..ctor" />
+          <AitFeature Name="System.Windows.Forms.KeyEventArgs.get_Handled" />
+          <AitFeature Name="System.Windows.Forms.Keys" />
+          <AitFeature Name="System.Windows.Forms.Message" />
+          <AitFeature Name="System.Windows.Forms.Message.get_HWnd" />
+          <AitFeature Name="System.Windows.Forms.Message.get_Msg" />
+          <AitFeature Name="System.Windows.Forms.Message.set_Result" />
+          <AitFeature Name="System.Windows.Forms.PaintEventArgs" />
+          <AitFeature Name="System.Windows.Forms.PaintEventArgs.get_Graphics" />
+        </AitCategory>
+      </AitFile>
+    </AitStaticAnalysis>
+  </DEPENDENCY_INFORMATION>
+</REPORT>
