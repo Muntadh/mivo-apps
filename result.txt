@@ -1,0 +1,8 @@
+PING mivoo.cloud (216.198.79.1) 56(84) bytes of data.
+
+TotalTime: 1229
+TotalTime: 797
+TotalTime: 932
+TotalTime: 816
+TotalTime: 1005
+    versionName=69.0.3497.100
