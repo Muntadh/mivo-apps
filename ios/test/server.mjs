@@ -54,9 +54,9 @@ const answer = async (q, a) => {
   if (down) return q.socket.destroy();
   if (u.pathname === '/config.js') {
     // the first-time questions (layout) are answered already, and the pictures choose their language and theme
-    const keep = { 'mv-lay': 'orig', ['mv-lay-' + uid]: 'orig', ['mv-lay-asked-' + uid]: '1', 'mv-lang': lang, 'mv-theme': theme };
+    const keep = { 'mv-lay': 'orig', ['mv-lay-' + uid]: 'orig', ['mv-lay-asked-' + uid]: '1', 'mv-lang': lang, 'mv-theme': theme, ...(signed ? { 'mivo.t': 't' } : {}) };
     a.writeHead(200, { 'content-type': 'text/javascript', 'cache-control': 'no-store' });
-    return a.end('window.MIVO_CLOUD=null;window.MIVO_SENTRY=null;try{const k=' + JSON.stringify(keep) + ';for(const x in k)localStorage.setItem(x,k[x])' + (fresh ? ';localStorage.removeItem("mv-app-side")' : '') + '}catch(_){}' + (push ? ASK : ''), () => { fresh = false; });
+    return a.end('window.MIVO_CLOUD=null;window.MIVO_SENTRY=null;try{const k=' + JSON.stringify(keep) + ';for(const x in k)localStorage.setItem(x,k[x])' + (signed ? '' : ';localStorage.removeItem("mivo.t");localStorage.removeItem("mv-boot")') + (fresh ? ';localStorage.removeItem("mv-app-side")' : '') + '}catch(_){}' + (push ? ASK : ''), () => { fresh = false; });
   }
   if (u.pathname.startsWith('/api/')) {
     const body = new Promise(ok => { let s = ''; q.on('data', d => { s += d; }); q.on('end', () => ok(s)); });

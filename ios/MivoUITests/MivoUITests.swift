@@ -230,14 +230,16 @@ final class MivoUITests: XCTestCase {
         XCTAssertTrue(shopper.waitForExistence(timeout: 60), "a business or a customer?")
         shot("first-1-ask")
         shopper.tap()
-        XCTAssertTrue(text("محلات العراق، بشارع واحد").waitForExistence(timeout: 40), "the store")
+        // only the store carries this as a link: on the sign-in screen it is a button
+        let back = app.webViews.links.matching(NSPredicate(format: "label CONTAINS %@", "شركة لو زبون؟")).firstMatch
+        XCTAssertTrue(back.waitForExistence(timeout: 40), "the store")
         XCTAssertFalse(app.buttons["sheet.done"].exists, "the store is the app itself, not a sheet")
         shot("first-2-store")
         Thread.sleep(forTimeInterval: 3) // the shops and their pictures are in: from here one tap has to do
-        go(app.webViews.links.matching(NSPredicate(format: "label CONTAINS %@", "شركة لو زبون؟")).firstMatch, to: shopper, "first-2b")
+        go(back, to: shopper, "first-2b")
         XCTAssertTrue(shopper.waitForExistence(timeout: 20), "the store's own button brings the question back")
         shopper.tap()
-        XCTAssertTrue(text("محلات العراق، بشارع واحد").waitForExistence(timeout: 40))
+        XCTAssertTrue(back.waitForExistence(timeout: 40))
         open()
         XCTAssertTrue(shopper.waitForExistence(timeout: 60), "every opening asks while nobody is signed in")
         business()
