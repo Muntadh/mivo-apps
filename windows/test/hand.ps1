@@ -5,6 +5,7 @@ Add-Type @'
 using System; using System.Text; using System.Runtime.InteropServices;
 public class D {
   [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
+  [DllImport("user32.dll")] public static extern bool SystemParametersInfo(int what, int n, IntPtr v, int how);
   [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
   [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
   [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
@@ -32,6 +33,7 @@ while ($null -ne ($l = [Console]::In.ReadLine())) {
         $k = New-Object Collections.ArrayList; Start-Process explorer.exe "shell:AppsFolder\$App"; $c = [Diagnostics.Stopwatch]::StartNew()
         while ($c.ElapsedMilliseconds -lt [int]$ms) { $i = New-Object Drawing.Bitmap $w, $t, ([Drawing.Imaging.PixelFormat]::Format24bppRgb); $g = [Drawing.Graphics]::FromImage($i); $at = $c.ElapsedMilliseconds; $g.CopyFromScreen($x, $y, 0, 0, $i.Size); $g.Dispose(); $m = New-Object IO.MemoryStream; $i.Save($m, 'Png'); $i.Dispose(); [void]$k.Add(@($at, $m)) }
         $last = ''; $n = 0; foreach ($f in $k) { $z = [Convert]::ToBase64String([Security.Cryptography.MD5]::Create().ComputeHash($f[1].ToArray())); if ($z -ne $last) { [IO.File]::WriteAllBytes("$dir\$('{0:d5}' -f [int]$f[0]).png", $f[1].ToArray()); $n++ }; $last = $z }; $r = "ok $($k.Count) $n" }
+      'moves' { [void][D]::SystemParametersInfo(0x1043, 0, [IntPtr][int]$a, 3) } # Windows' «animation effects»: a server has them off
       'count' { $r = "ok $(@(Get-Process Mivo -ErrorAction SilentlyContinue).Count)" }
       'jobs' { $r = "ok $(@(Get-PrintJob -PrinterName $a -ErrorAction SilentlyContinue).Count)" }
       'clear' { Get-PrintJob -PrinterName $a | Remove-PrintJob }
