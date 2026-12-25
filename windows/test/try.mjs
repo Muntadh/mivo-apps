@@ -46,7 +46,7 @@ const steps = {
     await page.reload(); await page.waitForSelector('#mvside .mvs-mk'); await wait(1200); s = await seen(); ok('a page loaded again later shows its logo at once', s.shown === 'visible' && !s.flag); await stop();
     await film('again'); s = await seen(); ok('the second opening too', s.shown === 'visible' && s.left === 0); await ctl('dark'); await page.reload(); await page.waitForSelector('#mvside .mvs-mk'); await wait(1200); await stop();
     await film('night'); s = await seen(); ok('and by night', s.shown === 'visible' && s.left === 0); await stop();
-    await ctl('light'); await start(); await signIn(); await wait(1500); await stop(); await film('signed-in'); await signedIn(); ok('straight into the system: the logo fades', await page.evaluate(() => !document.querySelector('svg mask#mvo1'))); await stop();
+    await ctl('light'); await start(); await signIn(); await wait(1500); await stop(); await film('signed-in'); await signedIn(); ok('straight into the system: the logo fades, and the site plays no opening of its own', await page.evaluate(() => !document.querySelector('svg mask#mvo1') && sessionStorage.getItem('mv-intro') === '1')); await stop();
   },
   async sell() {
     await ctl('up'); await ctl('in'); await ctl('ar'); await ctl('light'); fresh();

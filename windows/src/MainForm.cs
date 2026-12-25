@@ -44,7 +44,7 @@ namespace Mivo
                 c.NewWindowRequested += (o, a) => { a.Handled = true; if (Host.Ours(a.Uri)) Beside(a.Uri); else Out.Open(a.Uri); };
                 c.ContainsFullScreenElementChanged += (o, a) => Full(c.ContainsFullScreenElement);
                 c.ProcessFailed += (o, a) => { if (a.ProcessFailedKind == CoreWebView2ProcessFailedKind.RenderProcessExited) BeginInvoke((Action)(() => c.Reload())); else if (a.ProcessFailedKind == CoreWebView2ProcessFailedKind.BrowserProcessExited) BeginInvoke((Action)(() => { Application.Restart(); })); };
-                if (!cover.Still) markScript = await c.AddScriptToExecuteOnDocumentCreatedAsync("if(window.top===window)window.__mvMark=1");
+                if (!cover.Still) markScript = await c.AddScriptToExecuteOnDocumentCreatedAsync("if(window.top===window){window.__mvMark=1;window.__mvOpen=" + Json.Write(Stand()) + "}");
                 web.AcceleratorKeys(this);
                 web.Visible = true; c.Navigate(Host.Home);
             }
@@ -56,9 +56,10 @@ namespace Mivo
         {
             late.Stop(); land.Stop(); if (!cover.Visible) return; cover.Visible = false; web.Focus();
             if (markScript != null) { web.CoreWebView2?.RemoveScriptToExecuteOnDocumentCreated(markScript); markScript = null; } // only the opening has the moving logo
+            Tell(new { t = "go" });
         }
-        // The page is ready. It is told where our logo stands; it puts the very same picture there on itself and says «covered», our cover
-        // goes, and from there the page moves the logo to its own place, or lets it fade when it has none (bridge.js).
+        // The page has the very same picture on itself, behind our cover. When it is ready it is told where our logo stands now; it says
+        // «covered», our cover goes, and from there the page moves the logo to its own place, or lets it fade when it has none (bridge.js).
         Dictionary<string, object> logo; bool landing;
         void Go(Dictionary<string, object> to)
         {
@@ -67,9 +68,9 @@ namespace Mivo
         }
         void Land()
         {
-            land.Stop(); if (!cover.Visible) return; var r = cover.Mark; var g = cover.BackColor; var k = cover.Strands; var b = Opening.Blue;
-            Tell(new { t = "land", x = r.X, y = r.Y, w = r.Width, h = r.Height, g = Css(g), k = Css(k), b = Css(b), logo }); late.Stop(); late.Interval = 1200; late.Start(); // a page that does not answer is shown as it is
+            land.Stop(); if (!cover.Visible) return; Tell(Stand()); late.Stop(); late.Interval = 1200; late.Start(); // a page that does not answer is shown as it is
         }
+        object Stand() { var r = cover.Mark; return new { t = "land", x = r.X, y = r.Y, w = r.Width, h = r.Height, g = Css(cover.BackColor), k = Css(cover.Strands), b = Css(Opening.Blue), logo }; }
         static string Css(Color c) => "rgb(" + c.R + "," + c.G + "," + c.B + ")";
         public void ComeForward() { if (WindowState == FormWindowState.Minimized) WindowState = Kept.Now.max ? FormWindowState.Maximized : FormWindowState.Normal; TopMost = true; Activate(); TopMost = false; web.Focus(); }
         void Beside(string url) => new SideForm(this, url).Show(this);
@@ -100,7 +101,7 @@ namespace Mivo
             switch (m.Str("t"))
             {
                 case "ready": Go(m.TryGetValue("logo", out var to) ? to as Dictionary<string, object> : null); break;
-                case "covered": Uncover(); Tell(new { t = "go" }); break;
+                case "covered": Uncover(); break;
                 case "bars":
                     var c = Color.FromArgb(m.Num("r") & 255, m.Num("g") & 255, m.Num("b") & 255); bool dark = m.Yes("dark");
                     Words.Lang = m.Str("lang"); Host.Bar(this, c, dark);
