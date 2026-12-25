@@ -79,14 +79,20 @@ class LaunchMark(private val a: MainActivity) : FrameLayout(a) {
         leaving = true
         isClickable = false // the page can be used from the first moment
         drawn(web) {
-            // the place is asked again: the one said with «ready» can be a little old
-            web.evaluateJavascript("(function(){var q=window.__mvMarkAt?window.__mvMarkAt():null;return q&&q.concat(innerWidth)})()") { r ->
-                val q = runCatching { JSONArray(r).let { j -> FloatArray(5) { i -> j.getDouble(i).toFloat() } } }.getOrNull()
-                val one = if (q != null && q[4] > 0) web.width / q[4] else resources.displayMetrics.density // one of the page's pixels
-                val p = q ?: floatArrayOf(at.optDouble("x").toFloat(), at.optDouble("y").toFloat(), at.optDouble("w").toFloat(), at.optDouble("h").toFloat())
-                val w0 = IntArray(2).also(web::getLocationInWindow); val s0 = IntArray(2).also(::getLocationInWindow)
-                fly(web, p[0] * one + w0[0] - s0[0], p[1] * one + w0[1] - s0[1], p[2] * one, p[3] * one, at)
+            // the place is asked again: the one said with «ready» can be a little old. A page still busy with its big script is not waited for
+            var flown = false
+            val go = { r: String? ->
+                if (!flown) {
+                    flown = true
+                    val q = runCatching { JSONArray(r).let { j -> FloatArray(5) { i -> j.getDouble(i).toFloat() } } }.getOrNull()
+                    val one = if (q != null && q[4] > 0) web.width / q[4] else resources.displayMetrics.density // one of the page's pixels
+                    val p = q ?: floatArrayOf(at.optDouble("x").toFloat(), at.optDouble("y").toFloat(), at.optDouble("w").toFloat(), at.optDouble("h").toFloat())
+                    val w0 = IntArray(2).also(web::getLocationInWindow); val s0 = IntArray(2).also(::getLocationInWindow)
+                    fly(web, p[0] * one + w0[0] - s0[0], p[1] * one + w0[1] - s0[1], p[2] * one, p[3] * one, at)
+                }
             }
+            web.evaluateJavascript("(function(){var q=window.__mvMarkAt?window.__mvMarkAt():null;return q&&q.concat(innerWidth)})()") { go(it) }
+            postDelayed({ go(null) }, 150)
         }
     }
 
@@ -108,12 +114,12 @@ class LaunchMark(private val a: MainActivity) : FrameLayout(a) {
         logo.animate().translationX(x + w / 2 - (logo.left + logo.width / 2f)).translationY(y + h / 2 - (logo.top + logo.height / 2f)).scaleX(k).scaleY(k)
             .setDuration(420).setInterpolator(PathInterpolator(.45f, 0f, .2f, 1f)).withEndAction {
                 val rest = startedAt + Logo.TIME - SystemClock.elapsedRealtime()
-                postDelayed({ here(web); drawn(web) { postDelayed(::gone, 60) } }, rest.coerceAtLeast(0))
+                postDelayed({ here(web) { drawn(web) { postDelayed(::gone, 60) } } }, rest.coerceAtLeast(0))
             }
     }
 
     /** the page's own logo shows itself */
-    private fun here(web: WebView) = web.evaluateJavascript("window.__mvMarkHere&&window.__mvMarkHere()", null)
+    private fun here(web: WebView, then: () -> Unit = {}) = web.evaluateJavascript("window.__mvMarkHere&&window.__mvMarkHere()") { then() }
 
     /** calls back once what the page has drawn is really on the glass: «ready» can come a moment before that. A page that says nothing is not waited for */
     private fun drawn(web: WebView, then: () -> Unit) {
