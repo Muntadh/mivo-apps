@@ -39,7 +39,7 @@ const steps = {
   },
   // the opening: the logo draws itself on the app's own cover, and the page takes it over from the same place
   async motion() {
-    await ctl('up'); await ctl('ar'); const film = async (name, ms = 9000) => { console.log('      film', name, await ask(`film ${shots}\\${name} ${ms}`)); await attach(); };
+    await ctl('up'); await ctl('ar'); const film = async (name, ms = 9000) => { console.log('      film', name, await ask(`film ${shots}\\${name} ${ms}`)); await attach(); console.log('      ', await page.evaluate(() => performance.getEntriesByType('mark').concat(performance.getEntriesByType('paint')).map(x => x.name + ' ' + Math.round(x.startTime)).join(' · '))); };
     await ctl('light'); await ctl('out'); await ask('moves 0'); await film('still'); await page.waitForSelector('#mvside .mvs-mk'); ok('animation effects off: nothing moves, the page shows its logo', await page.evaluate(() => getComputedStyle(document.querySelector('#mvside .mvs-mk')).visibility === 'visible')); await stop();
     await ask('moves 1'); await film('first'); await page.waitForSelector('#mvside .mvs-mk'); const seen = () => page.evaluate(() => { const m = document.querySelector('#mvside .mvs-mk'), r = m.getBoundingClientRect(); return { shown: getComputedStyle(m).visibility, left: document.querySelectorAll('svg mask#mvo1').length, flag: window.__mvMark, x: r.x, y: r.y, w: r.width }; });
     let s = await seen(); console.log('      ', JSON.stringify(s)); ok('the page shows its own logo at the end, and ours is gone', s.shown === 'visible' && s.left === 0 && s.flag === 1);

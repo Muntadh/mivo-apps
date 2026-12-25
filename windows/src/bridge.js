@@ -64,10 +64,11 @@
   // and then no picture of the page without it can slip through. Then it moves to the page's own logo (public/side.js), or fades with its ground.
   var go=null,put=null,first=function(){if(window.__mvOpen&&!go)build(window.__mvOpen)};
   if(document.documentElement)setTimeout(first,0);else new MutationObserver(function(r,o){if(document.documentElement){o.disconnect();first()}}).observe(document,{childList:true});
+  function mark(n){performance.mark('mvo-'+n)}
   function here(){try{window.__mvMarkHere&&window.__mvMarkHere()}catch(e){}}
   function land(m){
-    if(go&&!put)return;if(go)put(m);else build(m);
-    var told=false,tell=function(){if(told)return;told=true;post({t:'covered'});setTimeout(function(){go()},600)};
+    if(go&&!put)return;if(go)put(m);else build(m);mark('land');
+    var told=false,tell=function(){if(told)return;told=true;mark('covered');post({t:'covered'});setTimeout(function(){go()},600)};
     requestAnimationFrame(function(){requestAnimationFrame(tell)});setTimeout(tell,700)}
   function build(m){
     var d=window.devicePixelRatio||1,o=document.createElement('div'),F='M33.626,75.77L33.619,75.778Q18,94 18,70L18,41Q18,22 29.124,37.403L64.731,86.704Q70,94 75.269,86.704L110.876,37.403Q122,22 122,41L122,70Q122,94 106.381,75.778L106.374,75.77',O='M33.626,75.77L76.984,25.185Q90,10 100.858,26.796L109.2,39.7';
@@ -77,9 +78,9 @@
     var g=o.firstChild,s=o.lastChild,x,y,w,h,off=function(){here();setTimeout(function(){o.remove()},100)};
     g.style.cssText='position:absolute;inset:0;background:'+m.g;s.style.cssText='position:absolute;display:block;overflow:visible;transform-origin:0 0;will-change:transform';
     put=function(n){m=n;d=window.devicePixelRatio||1;x=m.x/d;y=m.y/d;w=m.w/d;h=m.h/d;s.style.left=x+'px';s.style.top=y+'px';s.style.width=w+'px';s.style.height=h+'px'};put(m);
-    document.documentElement.appendChild(o);
+    document.documentElement.appendChild(o);mark('there');
     var done=false;go=function(){
-      if(done)return;done=true;put=null;
+      if(done)return;done=true;put=null;mark('go');
       var to=null;try{to=m.logo&&window.__mvMarkAt&&window.__mvMarkAt()}catch(e){}if(!to&&m.logo)to=[m.logo.x,m.logo.y,m.logo.w,m.logo.h];
       if(!to||!(to[2]>20&&to[3]>15)||to[0]<0||to[1]<0||to[0]+to[2]>innerWidth||to[1]+to[3]>innerHeight){here();o.animate([{opacity:1},{opacity:0}],{duration:240,easing:'ease-out',fill:'forwards'}).onfinish=function(){o.remove()};return}
       var rgb=function(c){return c&&c.length===3?'rgb('+c.join(',')+')':null},all=s.querySelectorAll('g path'),i;
