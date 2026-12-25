@@ -31,6 +31,5 @@ for (const s of [16, 20, 24, 30, 32, 36, 40, 48, 60, 64, 72, 80, 96, 256]) {
 const head = Buffer.alloc(6 + 16 * icons.length); head.writeUInt16LE(1, 2); head.writeUInt16LE(icons.length, 4); let at = head.length;
 icons.forEach(([s, d], i) => { const o = 6 + 16 * i; head[o] = head[o + 1] = s & 255; head.writeUInt16LE(1, o + 4); head.writeUInt16LE(32, o + 6); head.writeUInt32LE(d.length, o + 8); head.writeUInt32LE(at, o + 12); at += d.length; });
 to('build/mivo.ico', Buffer.concat([head, ...icons.map(x => x[1])]));
-to('build/logo-day.png', await draw(528, 528, .9, null, day)); to('build/logo-night.png', await draw(528, 528, .9, null, night));
 to('art/store-300.png', await draw(300, 300, .7, '#FFFFFF', day)); to('art/store-2160.png', await draw(2160, 2160, .6, '#FFFFFF', day));
 await b.close();

@@ -17,8 +17,8 @@ namespace Mivo
         // pages that are not the system itself open in a window beside it
         static readonly string[] Side = { "/privacy", "/terms", "/help", "/delete-account", "/statement", "/menu", "/queue" };
         readonly WebView2 web = new WebView2 { Dock = DockStyle.Fill, Visible = false };
-        readonly PictureBox cover = new PictureBox { Dock = DockStyle.Fill, SizeMode = PictureBoxSizeMode.CenterImage };
-        readonly Printing printing; readonly Timer late = new Timer { Interval = 12000 }, retry = new Timer { Interval = 15000 };
+        readonly Opening cover = new Opening(Kept.Now.dark); string markScript;
+        readonly Printing printing; readonly Timer late = new Timer { Interval = 12000 }, land = new Timer(), retry = new Timer { Interval = 15000 };
         bool full, off; Rectangle was; FormWindowState wasState;
 
         public MainForm()
@@ -28,20 +28,15 @@ namespace Mivo
             var k = Kept.Now; var area = Screen.PrimaryScreen.WorkingArea;
             if (k.at != null && k.at.Length == 4 && Screen.AllScreens.Any(s => s.WorkingArea.IntersectsWith(new Rectangle(k.at[0] + 40, k.at[1] + 10, 200, 40)))) { StartPosition = FormStartPosition.Manual; Bounds = new Rectangle(k.at[0], k.at[1], k.at[2], k.at[3]); if (k.max) WindowState = FormWindowState.Maximized; }
             else { StartPosition = FormStartPosition.CenterScreen; ClientSize = new Size(Math.Min(1360, area.Width * 9 / 10), Math.Min(860, area.Height * 9 / 10)); WindowState = FormWindowState.Maximized; }
-            Paint0(); Controls.Add(cover); Controls.Add(web); cover.BringToFront();
-            late.Tick += (o, e) => Uncover(); retry.Tick += (o, e) => { if (off) Home(); };
+            BackColor = web.DefaultBackgroundColor = cover.BackColor; Controls.Add(cover); Controls.Add(web); cover.BringToFront();
+            late.Tick += (o, e) => Uncover(); land.Tick += (o, e) => Land(); retry.Tick += (o, e) => { if (off) Home(); };
             NetworkChange.NetworkAvailabilityChanged += (o, e) => { if (e.IsAvailable) try { BeginInvoke((Action)(async () => { await Task.Delay(1500); if (off) Home(); })); } catch (InvalidOperationException) { } };
-        }
-        void Paint0()
-        {
-            BackColor = cover.BackColor = web.DefaultBackgroundColor = Host.Ground(Kept.Now.dark);
-            using (var s = Host.Part(Kept.Now.dark ? "logo-night.png" : "logo-day.png")) using (var b = new Bitmap(s)) { int n = LogicalToDeviceUnits(132); cover.Image = new Bitmap(b, n, n); }
         }
         protected override void OnHandleCreated(EventArgs e) { base.OnHandleCreated(e); var b = Kept.Now.bar; Host.Bar(this, b != null && b.Length == 3 ? Color.FromArgb(b[0], b[1], b[2]) : BackColor, Kept.Now.dark); }
 
         protected override async void OnLoad(EventArgs e)
         {
-            base.OnLoad(e); late.Start();
+            base.OnLoad(e); late.Start(); BeginInvoke((Action)(async () => { await Task.Delay(120); cover.Begin(); })); // once the window itself is on the screen
             try
             {
                 await Host.Ready(web, true); var c = web.CoreWebView2;
@@ -49,6 +44,7 @@ namespace Mivo
                 c.NewWindowRequested += (o, a) => { a.Handled = true; if (Host.Ours(a.Uri)) Beside(a.Uri); else Out.Open(a.Uri); };
                 c.ContainsFullScreenElementChanged += (o, a) => Full(c.ContainsFullScreenElement);
                 c.ProcessFailed += (o, a) => { if (a.ProcessFailedKind == CoreWebView2ProcessFailedKind.RenderProcessExited) BeginInvoke((Action)(() => c.Reload())); else if (a.ProcessFailedKind == CoreWebView2ProcessFailedKind.BrowserProcessExited) BeginInvoke((Action)(() => { Application.Restart(); })); };
+                if (!cover.Still) markScript = await c.AddScriptToExecuteOnDocumentCreatedAsync("if(window.top===window)window.__mvMark=1");
                 web.AcceleratorKeys(this);
                 web.Visible = true; c.Navigate(Host.Home);
             }
@@ -56,7 +52,25 @@ namespace Mivo
         }
 
         void Home() { retry.Stop(); web.CoreWebView2?.Navigate(Host.Home); }
-        void Uncover() { late.Stop(); if (!cover.Visible) return; cover.Visible = false; web.Focus(); }
+        void Uncover()
+        {
+            late.Stop(); land.Stop(); if (!cover.Visible) return; cover.Visible = false; web.Focus();
+            if (markScript != null) { web.CoreWebView2?.RemoveScriptToExecuteOnDocumentCreated(markScript); markScript = null; } // only the opening has the moving logo
+        }
+        // The page is ready. It is told where our logo stands; it puts the very same picture there on itself and says «covered», our cover
+        // goes, and from there the page moves the logo to its own place, or lets it fade when it has none (bridge.js).
+        Dictionary<string, object> logo; bool landing;
+        void Leave(Dictionary<string, object> to)
+        {
+            if (!cover.Visible || cover.Still) { Tell(new { t = "here" }); Uncover(); return; }
+            if (landing) return; landing = true; logo = to; int wait = cover.Left; if (wait > 0) { land.Interval = wait; land.Start(); } else Land();
+        }
+        void Land()
+        {
+            land.Stop(); if (!cover.Visible) return; var r = cover.Mark; var g = cover.BackColor; var k = cover.Strands; var b = Opening.Blue;
+            Tell(new { t = "land", x = r.X, y = r.Y, w = r.Width, h = r.Height, g = Css(g), k = Css(k), b = Css(b), logo }); late.Stop(); late.Interval = 1200; late.Start(); // a page that does not answer is shown as it is
+        }
+        static string Css(Color c) => "rgb(" + c.R + "," + c.G + "," + c.B + ")";
         public void ComeForward() { if (WindowState == FormWindowState.Minimized) WindowState = Kept.Now.max ? FormWindowState.Maximized : FormWindowState.Normal; TopMost = true; Activate(); TopMost = false; web.Focus(); }
         void Beside(string url) => new SideForm(this, url).Show(this);
 
@@ -73,7 +87,7 @@ namespace Mivo
         {
             string at = web.CoreWebView2.Source;
             if (at.StartsWith(Host.Ui, StringComparison.Ordinal)) { Uncover(); return; }
-            if (e.IsSuccess || e.HttpStatusCode != 0 || e.WebErrorStatus == CoreWebView2WebErrorStatus.OperationCanceled || e.WebErrorStatus == CoreWebView2WebErrorStatus.ConnectionAborted && e.HttpStatusCode != 0) { off = off && !e.IsSuccess; if (at.IndexOf("/store", StringComparison.Ordinal) > 0) Uncover(); return; }
+            if (e.IsSuccess || e.HttpStatusCode != 0 || e.WebErrorStatus == CoreWebView2WebErrorStatus.OperationCanceled || e.WebErrorStatus == CoreWebView2WebErrorStatus.ConnectionAborted && e.HttpStatusCode != 0) { off = off && !e.IsSuccess; if (at.IndexOf("/store", StringComparison.Ordinal) > 0) Leave(null); return; }
             off = true; retry.Start(); web.CoreWebView2.Navigate(Host.Ui + "offline.html");
         }
 
@@ -85,7 +99,8 @@ namespace Mivo
             if (Print(m)) return;
             switch (m.Str("t"))
             {
-                case "ready": Uncover(); break;
+                case "ready": Leave(m.TryGetValue("logo", out var to) ? to as Dictionary<string, object> : null); break;
+                case "covered": Uncover(); Tell(new { t = "go" }); break;
                 case "bars":
                     var c = Color.FromArgb(m.Num("r") & 255, m.Num("g") & 255, m.Num("b") & 255); bool dark = m.Yes("dark");
                     Words.Lang = m.Str("lang"); Host.Bar(this, c, dark);

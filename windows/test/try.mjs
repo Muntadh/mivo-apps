@@ -37,6 +37,16 @@ const steps = {
     await stop(); await start(); await until('starts without the internet, from what it kept', async () => await page.locator('#appx:not([hidden])').count() === 1 || /offline/.test(page.url()), 60000); await wait(1500); await shot('started-without-internet'); console.log('      at', page.url());
     await ctl('up'); await stop();
   },
+  // the opening: the logo draws itself on the app's own cover, and the page takes it over from the same place
+  async motion() {
+    await ctl('up'); await ctl('ar'); const film = async (name, ms = 9000) => { console.log('      film', name, await ask(`film ${shots}\\${name} ${ms}`)); await attach(); };
+    await ctl('light'); await ctl('out'); await film('first'); await page.waitForSelector('#mvside .mvs-mk'); const seen = () => page.evaluate(() => { const m = document.querySelector('#mvside .mvs-mk'), r = m.getBoundingClientRect(); return { shown: getComputedStyle(m).visibility, left: document.querySelectorAll('svg mask#mvo1').length, flag: window.__mvMark, x: r.x, y: r.y, w: r.width }; });
+    let s = await seen(); console.log('      ', JSON.stringify(s)); ok('the page shows its own logo at the end, and ours is gone', s.shown === 'visible' && s.left === 0 && s.flag === 1);
+    await page.reload(); await page.waitForSelector('#mvside .mvs-mk'); await wait(1200); s = await seen(); ok('a page loaded again later shows its logo at once', s.shown === 'visible' && !s.flag); await stop();
+    await film('again'); s = await seen(); ok('the second opening too', s.shown === 'visible' && s.left === 0); await ctl('dark'); await page.reload(); await page.waitForSelector('#mvside .mvs-mk'); await wait(1200); await stop();
+    await film('night'); s = await seen(); ok('and by night', s.shown === 'visible' && s.left === 0); await stop();
+    await ctl('light'); await start(); await signIn(); await wait(1500); await stop(); await film('signed-in'); await signedIn(); ok('straight into the system: the logo fades', await page.evaluate(() => !document.querySelector('svg mask#mvo1'))); await stop();
+  },
   async sell() {
     await ctl('up'); await ctl('in'); await ctl('ar'); await ctl('light'); fresh();
     await start(); await signedIn(); await go('w_cash'); await page.waitForSelector('#csq'); await wait(1200); await shot('cashier');
@@ -98,6 +108,6 @@ const steps = {
     await ctl('dark'); await page.reload(); await signedIn(); await wait(1500); await shot('night'); await ctl('light'); await stop();
   },
 };
-try { for (const s of (part || 'open,sell,papers,sizes').split(',')) { console.log('== ' + s); await steps[s.split('-')[0]](s.split('-')[1]); } console.log('ALL OK'); process.exitCode = 0; }
+try { for (const s of (part || 'open,motion,sell,papers,sizes').split(',')) { console.log('== ' + s); await steps[s.split('-')[0]](s.split('-')[1]); } console.log('ALL OK'); process.exitCode = 0; }
 catch (e) { console.log(e.stack); process.exitCode = 1; await shot('failed').catch(() => {}); if (b) for (const p of pages()) console.log('open page', p.url()); }
 hand.stdin.end(); process.exit();

@@ -26,8 +26,6 @@
   <ItemGroup>
     <Compile Include="src\*.cs" />
     <EmbeddedResource Include="src\bridge.js" LogicalName="bridge.js" />
-    <EmbeddedResource Include="build\logo-day.png" LogicalName="logo-day.png" />
-    <EmbeddedResource Include="build\logo-night.png" LogicalName="logo-night.png" />
     <EmbeddedResource Include="build\mivo.ico" LogicalName="mivo.ico" />
     <EmbeddedResource Include="ui\*.html;ui\*.js;ui\*.css" LogicalName="ui/%(Filename)%(Extension)" />
     <EmbeddedResource Include="ui\fonts\*.woff2" LogicalName="ui/fonts/%(Filename)%(Extension)" />
