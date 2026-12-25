@@ -110,6 +110,8 @@ jobs:
         run: |
           find ~/Library/Developer/CoreSimulator/Devices/"$UDID"/data/Containers/Data/Application/*/tmp -name "*.pdf" -exec cp {} /tmp/shots/ \; || true
           grep -E "error:|SHOT|Test Case|TEST" /tmp/test.log | sort -u > /tmp/shots/result.txt || true
+          tail -c 300000 "$RUNNER_TEMP/server.log" > /tmp/shots/server.txt || true # made-up shop only
+          { date -u; uptime; curl -sv -m 10 --cacert "$RUNNER_TEMP/ca.pem" https://mivoo.cloud/__ctl/up 2>&1 | tail -5; ps -Ao pcpu,rss,comm -r | head -12; netstat -an | grep -c "\.443 "; } > /tmp/shots/mac.txt 2>&1 || true
           cd /tmp/shots && git init -q -b pics && git add -A
           git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Pictures of run ${{ github.run_number }}"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "pics:ios-pictures-${{ matrix.name }}"

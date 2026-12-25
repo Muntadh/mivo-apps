@@ -40,7 +40,11 @@ const live = path => new Promise((ok, no) => {
   }).on('error', no);
 });
 
+// what was asked and when, and whether this server itself ever stood still: the log ends up beside the pictures
+const at = () => new Date().toISOString().slice(11, 23);
+let beat = Date.now(); setInterval(() => { const n = Date.now(); if (n - beat > 3000) console.log(at(), 'stood still', n - beat, 'ms'); beat = n; }, 1000).unref();
 const answer = async (q, a) => {
+  if (!q.url.startsWith('/__ctl/send')) { const t = Date.now(); console.log(at(), q.method, q.url.slice(0, 90)); a.on('close', () => { if (Date.now() - t > 2000) console.log(at(), 'took', Date.now() - t, 'ms', q.url.slice(0, 90)); }); }
   const u = new URL(q.url, 'https://' + HOST);
   const json = (s, o) => { a.writeHead(s, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); a.end(JSON.stringify(o)); };
   if (u.pathname.startsWith('/__ctl/')) {

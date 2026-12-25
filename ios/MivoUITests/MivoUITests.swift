@@ -12,6 +12,11 @@ final class MivoUITests: XCTestCase {
         XCUIDevice.shared.orientation = .portrait
     }
 
+    override func record(_ issue: XCTIssue) {
+        shot("failed-" + (name.split(separator: " ").last.map { String($0.dropLast()) } ?? "test")) // what the phone showed at that moment
+        super.record(issue)
+    }
+
     private func ctl(_ what: String) {
         let done = expectation(description: what)
         URLSession.shared.dataTask(with: URL(string: "https://mivoo.cloud/__ctl/\(what)")!) { _, _, e in XCTAssertNil(e); done.fulfill() }.resume()
