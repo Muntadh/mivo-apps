@@ -55,7 +55,10 @@ final class MivoUITests: XCTestCase {
     /// the first open asks which side this phone is for; it is asked once
     private func business() {
         let b = button("شركة أو محل")
-        if b.waitForExistence(timeout: 30) { b.tap() }
+        guard b.waitForExistence(timeout: 30) else { return }
+        b.tap()
+        // on a slow Mac the page is there before the launch screen has left, and the tap lands on that: a person would press again
+        if !b.waitForNonExistence(timeout: 6) { print("SHOT asked-twice 0"); b.tap() }
     }
     private func signIn() {
         ctl("up"); ctl("out")
