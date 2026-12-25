@@ -5,6 +5,7 @@
     <color name="ground">#EFEAE1</color>
     <color name="sheet">#FFFFFF</color>
     <color name="ink">#1E1E1C</color>
+    <color name="strand">#1E1E1C</color>
     <color name="ink_soft">#5E574B</color>
     <color name="rule">#DDD5C6</color>
     <color name="bad">#C0392B</color>

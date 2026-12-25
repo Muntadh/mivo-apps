@@ -4,6 +4,7 @@
     <color name="ground">#000000</color>
     <color name="sheet">#171715</color>
     <color name="ink">#F4EFE6</color>
+    <color name="strand">#D8CBB3</color>
     <color name="ink_soft">#BDB3A2</color>
     <color name="rule">#34332F</color>
     <color name="bad">#FF7A6B</color>

@@ -20,6 +20,7 @@ import android.os.Message
 import android.os.SystemClock
 import android.provider.MediaStore
 import android.util.Base64
+import android.view.Choreographer
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
@@ -55,6 +56,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.webkit.ScriptHandler
 import androidx.webkit.WebSettingsCompat
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
@@ -89,12 +91,12 @@ class MainActivity : AppCompatActivity() {
     private var scanner: Scanner? = null
     var dark = false; private set
     private var ready = false
-    private var shown = false
+    private lateinit var mark: LaunchMark
+    private var markWord: ScriptHandler? = null
     private var failed = false
     private var waitingGo: String? = null
     private var waitingTap: String? = null
     private var online = true
-    private var startedAt = 0L
     var whenBack: (() -> Unit)? = null
 
     // MARK: the window
@@ -103,11 +105,8 @@ class MainActivity : AppCompatActivity() {
         val splash = installSplashScreen()
         super.onCreate(state)
         enableEdgeToEdge()
-        startedAt = SystemClock.elapsedRealtime()
-        // until the page's first screen is drawn; if it never says so, the person still sees whatever is there
-        splash.setKeepOnScreenCondition { !shown && SystemClock.elapsedRealtime() - startedAt < 12_000 }
-        // the still logo gives way to the page at once: no fading or sliding of its own
-        splash.setOnExitAnimationListener { it.remove(); bars() }
+        // the phone's own picture is the plain ground: it goes at the first frame, and the logo starts to draw itself
+        splash.setOnExitAnimationListener { it.remove(); bars(); start() }
         dark = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
 
         root = FrameLayout(this).apply { setBackgroundColor(getColor(R.color.ground)) }
@@ -131,6 +130,8 @@ class MainActivity : AppCompatActivity() {
         bars()
 
         lock = AppLock(this)
+        mark = LaunchMark(this)
+        root.addView(mark, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
         root.addView(lock.cover, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) { override fun handleOnBackPressed() = goBack() })
         watchNetwork()
@@ -140,13 +141,22 @@ class MainActivity : AppCompatActivity() {
         if (state == null) tapped(intent)
         if (!WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER) || !WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
             // a phone whose web view was never updated: Mivo can't run on it as it is
-            shown = true
+            mark.gone()
             Offline(this).also { it.old(); stage.addView(it.view, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT)) }
             return
         }
-        makeWeb()
         lock.back(launching = true)
-        web.loadUrl(HOME)
+        // if the page never says that its first screen is drawn, the person still sees whatever is there
+        root.postDelayed({ mark.leave(null) }, 12_000)
+        root.postDelayed(::start, 700) // a window that Android opens without its own picture
+    }
+
+    /** the logo first, then the page's engine: starting it holds the app's thread for a moment, and by then the logo no longer needs that thread */
+    private fun start() {
+        if (::web.isInitialized || isDestroyed) return
+        mark.begin()
+        val open = { if (!::web.isInitialized && !isDestroyed) { makeWeb(); web.loadUrl(HOME) } }
+        Choreographer.getInstance().postFrameCallback { Choreographer.getInstance().postFrameCallback { root.post(open) } }
     }
 
     private fun makeWeb() {
@@ -175,6 +185,8 @@ class MainActivity : AppCompatActivity() {
         // only Mivo's own pages, and the empty frames they write themselves, may ask the phone for anything
         WebViewCompat.addWebMessageListener(w, Bridge.NAME, OURS) { view, m, _, main, _ -> m.data?.let { heard(view, it, main) } }
         WebViewCompat.addDocumentStartJavaScript(w, Bridge.SCRIPT, OURS)
+        // the page's own logo waits for the app's to land on it, at the opening only
+        if (side == null && mark.there && mark.moves) markWord = WebViewCompat.addDocumentStartJavaScript(w, "if(window.top===window)window.__mvMark=1", OURS)
         w.webViewClient = Pages()
         w.webChromeClient = Chrome()
         w.setDownloadListener { url, agent, disposition, type, _ -> download(url, agent, disposition, type) }
@@ -212,7 +224,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun failedToOpen(noNet: Boolean) {
-        failed = true; shown = true
+        failed = true; mark.gone()
         val o = offline ?: Offline(this).also { offline = it; stage.addView(it.view, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT)) }
         o.set(online && !noNet)
         o.view.visibility = View.VISIBLE
@@ -284,7 +296,8 @@ class MainActivity : AppCompatActivity() {
         when (m.optString("t")) {
             "hello" -> { tellLock(); Alerts.state(this, ::tellAlerts) }
             "push" -> alert(m.optString("do"))
-            "ready" -> { ready = true; shown = true; waitingGo?.let { waitingGo = null; go(it) }; waitingTap?.let { waitingTap = null; tellTapped(it) } }
+            "ready" -> { ready = true; val at = m.optJSONObject("logo"); if (at != null) mark.land(web, at) else mark.leave(web); markWord?.remove(); markWord = null
+                waitingGo?.let { waitingGo = null; go(it) }; waitingTap?.let { waitingTap = null; tellTapped(it) } }
             "bars" -> {
                 val before = Words.lang; Words.lang = m.optString("lang")
                 if (Words.lang != before && Alerts.there) Alerts.channels(this)
@@ -483,7 +496,7 @@ class MainActivity : AppCompatActivity() {
             return false
         }
         override fun onPageStarted(w: WebView, url: String?, icon: Bitmap?) { if (w === web) ready = false }
-        override fun onPageFinished(w: WebView, url: String?) { if (w === side?.page) side?.name?.text = w.title?.substringBefore(" — ") ?: "" else if (w === web && !failed) w.postDelayed({ shown = true }, 6000) }
+        override fun onPageFinished(w: WebView, url: String?) { if (w === side?.page) side?.name?.text = w.title?.substringBefore(" — ") ?: "" else if (w === web && !failed) w.postDelayed({ mark.leave(null) }, 6000) }
         override fun onReceivedError(w: WebView, r: WebResourceRequest, e: WebResourceError) {
             if (!r.isForMainFrame) return
             if (w === web) failedToOpen(e.errorCode == ERROR_HOST_LOOKUP || e.errorCode == ERROR_CONNECT && !online) else { side?.close(); say(Words.t("off.title")) }

@@ -19,10 +19,10 @@
         <item name="colorError">@color/bad</item>
         <item name="android:windowBackground">@color/ground</item>
     </style>
-    <!-- from the tap on the icon until Mivo's first screen is drawn -->
+    <!-- from the tap on the icon until the app draws: the plain ground, and then the logo draws itself on it (LaunchMark.kt) -->
     <style name="Theme.Mivo.Start" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/ground</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/logo</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/nothing</item>
         <item name="postSplashScreenTheme">@style/Theme.Mivo</item>
     </style>
 </resources>

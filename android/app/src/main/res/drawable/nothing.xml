@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- the phone's own opening picture: the plain ground, so that the logo can draw itself from nothing -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle"><size android:width="288dp" android:height="288dp"/><solid android:color="@android:color/transparent"/></shape>
