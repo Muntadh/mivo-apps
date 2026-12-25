@@ -63,8 +63,7 @@ object Alerts {
             !kept(a).getBoolean("alerts", false) -> tell(said.put("state", "new"))
             else -> { // without Google's services or the internet there is no token: the page hears 'on' alone and is told again next time
                 channels(a)
-                FirebaseMessaging.getInstance().token.addOnCompleteListener { r -> if (BuildConfig.DEBUG) android.util.Log.i("MivoAlerts", if (r.isSuccessful) "Google gave this phone its alerts number" else "no alerts number: ${r.exception}") // the tries only, never the number itself
-                    said.put("state", "on"); if (r.isSuccessful) said.put("token", r.result); a.runOnUiThread { tell(said) } }
+                FirebaseMessaging.getInstance().token.addOnCompleteListener { r -> said.put("state", "on"); if (r.isSuccessful) said.put("token", r.result); a.runOnUiThread { tell(said) } }
             }
         }
     }

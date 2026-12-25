@@ -27,8 +27,6 @@ steps-open)
   for t in t1_FirstOpenWithoutInternet t2_SignInAndBack; do run $T#$t || R=1; done
   adb shell pm revoke com.mivoo.app android.permission.POST_NOTIFICATIONS; adb shell pm clear-permission-flags com.mivoo.app android.permission.POST_NOTIFICATIONS user-set user-fixed
   run $T#t9_Alerts || R=1
-  sleep 5; adb logcat -d | grep -E ' Firebase-Installations' | sed -E 's/AIza[0-9A-Za-z_-]+/(key)/g; s/[0-9]{9,}/(number)/g; s/^[^A-Za-z]*//' | sort -u | cut -c1-600 | head -20 | tee -a $S/result.txt # Google's own words when it refuses, without the key
-  sleep 5; adb logcat -d -s MivoAlerts:I | grep -v beginning | sort | uniq -c | cut -c1-300 | tee -a $S/result.txt
   timeout 60 adb shell locksettings set-pin 1234
   run $T#t5_Lock || R=1 ;;
 steps-store)
@@ -69,6 +67,15 @@ old-phone|live|live-store) # the app people get, made small and trusting only re
     set -- $(adb shell wm size | grep -oE "[0-9]+x[0-9]+" | tail -1 | tr x ' ')
     adb shell input tap $(($1 * 74 / 100)) $(($2 * 58 / 100)); for i in 1 2 3; do sleep 8; timeout 15 adb exec-out screencap -p > $S/live-store-$i.png; done
     timeout 15 adb shell top -b -n1 -m 8 > $S/live-top.txt; timeout 20 adb shell dumpsys meminfo com.mivoo.app > $S/live-mem.txt
+  fi
+  if [ $WHAT = live ]; then # the real app with the real Firebase project: does Google give this phone its alerts number? (said as yes or no; the number stays on the emulator)
+    D=/data/data/com.mivoo.app/shared_prefs; adb shell am force-stop com.mivoo.app; adb shell ls $D > $S/prefs.txt 2>&1
+    U=$(adb shell stat -c %U /data/data/com.mivoo.app)
+    printf '<?xml version="1.0" encoding="utf-8" standalone="yes" ?>\n<map>\n<boolean name="alerts" value="true" />\n<boolean name="alerts.asked" value="true" />\n</map>\n' > /tmp/mivo.xml
+    adb push /tmp/mivo.xml $D/mivo.xml >/dev/null; adb shell "chown $U:$U $D/mivo.xml; chmod 660 $D/mivo.xml; restorecon $D/mivo.xml"
+    adb shell am start -W -n com.mivoo.app/.MainActivity >/dev/null; N=0
+    for i in 1 2 3 4 5 6 7 8; do sleep 10; N=$(adb shell "grep -c 'token' $D/com.google.android.gms.appid.xml 2>/dev/null" | tr -d '\r'); [ "${N:-0}" -gt 0 ] && break; done
+    if [ "${N:-0}" -gt 0 ]; then echo "alerts number from Google: yes"; else echo "alerts number from Google: no"; adb logcat -d | grep -E " (Firebase-Installations|FirebaseMessaging|FirebaseApp)" | sed -E 's/AIza[0-9A-Za-z_-]+/(key)/g; s/[0-9]{9,}/(number)/g' | cut -c1-400 | head -15; fi | tee -a $S/result.txt
   fi
   timeout 30 adb shell pidof com.mivoo.app || { echo "the app closed itself" | tee -a $S/result.txt; R=1; }
   adb shell dumpsys package com.google.android.webview | grep -m1 versionName | tee -a $S/result.txt
