@@ -1,0 +1,150 @@
+12-25 04:51:22.241   646   996 I AppsFilter: interaction: PackageSetting{6968282 com.android.microdroid.empty_payload/10195} -> PackageSetting{1092c32 com.mivoo.app/10216} BLOCKED
+12-25 04:51:22.609   646   684 I ActivityManager: Start proc 3267:com.mivoo.app/u0a216 for next-top-activity {com.mivoo.app/com.mivoo.app.MainActivity}
+12-25 04:51:22.819  3267  3267 I com.mivoo.app: Late-enabling -Xcheck:jni
+12-25 04:51:22.884  3267  3267 I com.mivoo.app: Using CollectorTypeCMC GC.
+12-25 04:51:22.885  3267  3267 W com.mivoo.app: Unexpected CPU variant for x86: x86_64.
+12-25 04:51:22.885  3267  3267 W com.mivoo.app: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, alderlake, default
+12-25 04:51:23.614   646   674 V WindowManager: Sent Transition (#12) createdAt=12-25 04:51:22.228 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 effectiveUid=10216 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.mivoo.app/.MainActivity } baseActivity=ComponentInfo{com.mivoo.app/com.mivoo.app.MainActivity} topActivity=ComponentInfo{com.mivoo.app/com.mivoo.app.MainActivity} origActivity=null realActivity=ComponentInfo{com.mivoo.app/com.mivoo.app.MainActivity} numActivities=1 lastActiveTime=82877 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{3411d42 Task{1706bef #8 type=standard A=10216:com.mivoo.app}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 136 - 0, 0) topActivityInfo=ActivityInfo{cafc153 com.mivoo.app.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isTopActivityNoDisplay=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false isActivityStackTransparent=false lastNonFullscreenBounds=Rect(276, 696 - 805, 1776) capturedLink=null capturedLinkTimestamp=0 requestedVisibleTypes=-9 topActivityRequestOpenInBrowserEducationTimestamp=0 appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false eligibleForLetterboxEducation= false isLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false eligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 topActivityAppBounds=Rect(0, 0 - 1080, 2400) isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false hasMinAspectRatioOverride=false topActivityLetterboxBounds=null cameraCompatTaskInfo=CameraCompatTaskInfo { freeformCameraCompatMode=inactive}} topActivityMainWindowFrame=null}, pipChange = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 12 }
+12-25 04:51:23.637   646   674 V WindowManager:         {WCT{RemoteToken{3411d42 Task{1706bef #8 type=standard A=10216:com.mivoo.app}}} m=OPEN f=NONE leash=Surface(name=Task=8)/@0xce4c665 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0 taskParent=-1},
+12-25 04:51:23.897   646   960 I AppWidgetServiceImpl: Updating package stopped masked state for uid 10216 package com.mivoo.app isStopped false
+12-25 04:51:24.077  3267  3267 D nativeloader: Configuring clns-9 for other apk /data/app/~~CPRPAZ-UBWd538jlKrNgmQ==/com.mivoo.app-s7oMQHhqI9TNpb0_Hg4_JQ==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~CPRPAZ-UBWd538jlKrNgmQ==/com.mivoo.app-s7oMQHhqI9TNpb0_Hg4_JQ==/lib/x86_64:/data/app/~~CPRPAZ-UBWd538jlKrNgmQ==/com.mivoo.app-s7oMQHhqI9TNpb0_Hg4_JQ==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.mivoo.app
+12-25 04:51:24.080  3267  3267 I com.mivoo.app: AssetManager2(0x7e3b299a4c58) locale list changing from [] to [en-US]
+12-25 04:51:24.086  3267  3267 V GraphicsEnvironment: com.mivoo.app is not listed in per-application setting
+12-25 04:51:24.086  3267  3267 V GraphicsEnvironment: com.mivoo.app is not listed in ANGLE allowlist or settings, returning default
+12-25 04:51:24.225  3267  3267 I mivoo   : alerts ready in 30 ms
+12-25 04:51:24.245  3267  3267 I com.mivoo.app: AssetManager2(0x7e3b299a7818) locale list changing from [] to [en-US]
+12-25 04:51:24.283  3267  3267 I com.mivoo.app: AssetManager2(0x7e3b299ac318) locale list changing from [] to [en-US]
+12-25 04:51:24.349  3267  3267 I com.mivoo.app: hiddenapi: Accessing hidden method Landroid/view/ViewGroup;->makeOptionalFitsSystemWindows()V (runtime_flags=0, domain=platform, api=unsupported) from Landroidx/appcompat/widget/ViewUtils; (domain=app) using reflection: allowed
+12-25 04:51:24.351  3267  3267 I com.mivoo.app: AssetManager2(0x7e3b299ab698) locale list changing from [] to [en-US]
+12-25 04:51:24.513  3267  3267 I com.mivoo.app: AssetManager2(0x7e3b299b1778) locale list changing from [] to [en-US]
+12-25 04:51:24.516  3267  3267 I com.mivoo.app: AssetManager2(0x7e3b299ad5d8) locale list changing from [] to [en-US]
+12-25 04:51:24.517  3267  3267 I com.mivoo.app: AssetManager2(0x7e3b299abcd8) locale list changing from [] to [en-US]
+12-25 04:51:24.521  3267  3267 I com.mivoo.app: AssetManager2(0x7e3b299ac958) locale list changing from [] to [en-US]
+12-25 04:51:24.523  3267  3267 I com.mivoo.app: AssetManager2(0x7e3b299abff8) locale list changing from [] to [en-US]
+12-25 04:51:24.532  3267  3267 W com.mivoo.app: Failed to find entry 'classes.dex': Entry not found
+12-25 04:51:24.638  3267  3357 I cr_VariationsUtils: Failed reading seed file "/data/user/0/com.mivoo.app/app_webview/variations_seed_new"
+12-25 04:51:24.639  3267  3357 I cr_VariationsUtils: Failed reading seed file "/data/user/0/com.mivoo.app/app_webview/variations_seed"
+12-25 04:51:24.704   646  2081 I AppsFilter: interaction: PackageSetting{c5dd1d0 com.mivoo.app.test/10217} -> PackageSetting{ae25491 com.google.android.documentsui/10102} BLOCKED
+12-25 04:51:24.705   646  2081 I AppsFilter: interaction: PackageSetting{fedfcc7 com.mivoo.tries/10218} -> PackageSetting{ae25491 com.google.android.documentsui/10102} BLOCKED
+12-25 04:51:24.705   646  2081 I AppsFilter: interaction: PackageSetting{1092c32 com.mivoo.app/10216} -> PackageSetting{ae25491 com.google.android.documentsui/10102} BLOCKED
+12-25 04:51:24.935  3267  3331 W com.mivoo.app: Long monitor contention with owner Firebase Background Thread #0 (3321) at java.lang.Void com.google.firebase.heartbeatinfo.DefaultHeartBeatController.lambda$registerHeartBeat$0$com-google-firebase-heartbeatinfo-DefaultHeartBeatController()(DefaultHeartBeatController.java:71) waiters=1 in java.lang.Void com.google.firebase.heartbeatinfo.DefaultHeartBeatController.lambda$registerHeartBeat$0$com-google-firebase-heartbeatinfo-DefaultHeartBeatController() for 625ms
+12-25 04:51:25.089  3267  3333 W com.mivoo.app: Long monitor contention with owner Firebase Background Thread #0 (3321) at java.lang.Void com.google.firebase.heartbeatinfo.DefaultHeartBeatController.lambda$registerHeartBeat$0$com-google-firebase-heartbeatinfo-DefaultHeartBeatController()(DefaultHeartBeatController.java:71) waiters=2 in java.lang.Void com.google.firebase.heartbeatinfo.DefaultHeartBeatController.lambda$registerHeartBeat$0$com-google-firebase-heartbeatinfo-DefaultHeartBeatController() for 676ms
+12-25 04:51:25.150   646   684 I ActivityManager: Start proc 3388:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {com.mivoo.app/org.chromium.content.app.SandboxedProcessService0:0}
+12-25 04:51:25.227  3267  3267 I com.mivoo.app: AssetManager2(0x7e3b299b0e18) locale list changing from [] to [en-US]
+12-25 04:51:25.266  3267  3330 W com.mivoo.app: Long monitor contention with owner Firebase Background Thread #0 (3321) at java.lang.Void com.google.firebase.heartbeatinfo.DefaultHeartBeatController.lambda$registerHeartBeat$0$com-google-firebase-heartbeatinfo-DefaultHeartBeatController()(DefaultHeartBeatController.java:71) waiters=0 in java.lang.Void com.google.firebase.heartbeatinfo.DefaultHeartBeatController.lambda$registerHeartBeat$0$com-google-firebase-heartbeatinfo-DefaultHeartBeatController() for 956ms
+12-25 04:51:25.271  3267  3267 I com.mivoo.app: AssetManager2(0x7e3b299b1a98) locale list changing from [] to [en-US]
+12-25 04:51:25.382  3267  3399 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/com.mivoo.app/cache/WebView/Default/HTTP Cache/Code Cache/js: No such file or directory (2)
+12-25 04:51:25.382  3267  3399 E chromium: [ERROR:simple_index_file.cc(613)] Could not reconstruct index from disk
+12-25 04:51:25.389  3267  3400 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/com.mivoo.app/cache/WebView/Default/HTTP Cache/Code Cache/wasm: No such file or directory (2)
+12-25 04:51:25.389  3267  3400 E chromium: [ERROR:simple_index_file.cc(613)] Could not reconstruct index from disk
+12-25 04:51:25.497   646  1706 D ConnectivityService: requestNetwork for uid/pid:10216/3267 activeRequest: null callbackRequest: 104 [NetworkRequest [ REQUEST id=105, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10216 RequestorUid: 10216 RequestorPkg: com.mivoo.app UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647 isUidTracked: false declaredMethods: AVAIL|LOST|NC|LP
+12-25 04:51:25.500   646   927 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=105, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10216 RequestorUid: 10216 RequestorPkg: com.mivoo.app UnderlyingNetworks: Null] ]
+12-25 04:51:25.500   646   927 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=105, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10216 RequestorUid: 10216 RequestorPkg: com.mivoo.app UnderlyingNetworks: Null] ]
+12-25 04:51:25.500   646   927 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=105, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10216 RequestorUid: 10216 RequestorPkg: com.mivoo.app UnderlyingNetworks: Null] ]
+12-25 04:51:25.500   646   927 V WifiNetworkFactory: Accepted network request NetworkRequest [ REQUEST id=105, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10216 RequestorUid: 10216 RequestorPkg: com.mivoo.app UnderlyingNetworks: Null] ]
+12-25 04:51:25.500   646   927 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=105, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10216 RequestorUid: 10216 RequestorPkg: com.mivoo.app UnderlyingNetworks: Null] ]
+12-25 04:51:25.642  3267  3267 I mivoo   : opening: page asked
+12-25 04:51:25.695  3267  3437 D vulkan  : searching for layers in '/data/app/~~CPRPAZ-UBWd538jlKrNgmQ==/com.mivoo.app-s7oMQHhqI9TNpb0_Hg4_JQ==/lib/x86_64'
+12-25 04:51:25.696  3267  3437 D vulkan  : searching for layers in '/data/app/~~CPRPAZ-UBWd538jlKrNgmQ==/com.mivoo.app-s7oMQHhqI9TNpb0_Hg4_JQ==/base.apk!/lib/x86_64'
+12-25 04:51:25.979   646  1113 D CoreBackPreview: Window{3415b7e u0 com.mivoo.app/com.mivoo.app.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@bd46224, mPriority=-1, mIsAnimationCallback=false, mOverrideBehavior=0}
+12-25 04:51:25.979   646  1113 D CoreBackPreview: Window{3415b7e u0 com.mivoo.app/com.mivoo.app.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@b2cf18d, mPriority=0, mIsAnimationCallback=true, mOverrideBehavior=0}
+12-25 04:51:26.576   646   708 I AppsFilter: interaction: PackageSetting{c5dd1d0 com.mivoo.app.test/10217} -> PackageSetting{c519344 com.google.android.googlequicksearchbox/10147} BLOCKED
+12-25 04:51:26.576   646   708 I AppsFilter: interaction: PackageSetting{fedfcc7 com.mivoo.tries/10218} -> PackageSetting{c519344 com.google.android.googlequicksearchbox/10147} BLOCKED
+12-25 04:51:26.576   646   708 I AppsFilter: interaction: PackageSetting{1092c32 com.mivoo.app/10216} -> PackageSetting{c519344 com.google.android.googlequicksearchbox/10147} BLOCKED
+12-25 04:51:26.576   646   708 I AppsFilter: interaction: PackageSetting{c5dd1d0 com.mivoo.app.test/10217} -> PackageSetting{4329c2d com.google.android.rkpdapp/10189} BLOCKED
+12-25 04:51:26.576   646   708 I AppsFilter: interaction: PackageSetting{fedfcc7 com.mivoo.tries/10218} -> PackageSetting{4329c2d com.google.android.rkpdapp/10189} BLOCKED
+12-25 04:51:26.576   646   708 I AppsFilter: interaction: PackageSetting{1092c32 com.mivoo.app/10216} -> PackageSetting{4329c2d com.google.android.rkpdapp/10189} BLOCKED
+12-25 04:51:26.578  3267  3267 I mivoo   : opening: logo
+12-25 04:51:26.584   646   775 I ImeTracker: com.mivoo.app:4f88b54c: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+12-25 04:51:26.758  1496  1496 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1293 onStartInput(EditorInfo{EditorInfo{packageName=com.mivoo.app, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
+12-25 04:51:26.764   646  2080 W PackageConfigPersister: App-specific configuration not found for packageName: com.mivoo.app and userId: 0
+12-25 04:51:26.840   646   674 I ActivityTaskManager: Displayed com.mivoo.app/.MainActivity for user 0: +4s215ms
+12-25 04:51:27.054  3267  3267 I ImeTracker: com.mivoo.app:4f88b54c: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+12-25 04:51:27.069  3267  3267 I mivoo   : opening: logo
+12-25 04:51:27.469  3267  3323 D SharedPreferencesImpl: Time required to fsync /data/user/0/com.mivoo.app/shared_prefs/com.google.firebase.messaging.xml: [<1: 0, <2: 0, <4: 0, <8: 1, <16: 0, <32: 0, <64: 0, <128: 0, <256: 0, <512: 1, <1024: 0, <2048: 0, <4096: 0, <8192: 0, <16384: 0, >=16384: 0]
+12-25 04:51:31.346   646   708 I AppsFilter: interaction: PackageSetting{c5dd1d0 com.mivoo.app.test/10217} -> PackageSetting{dde472c com.android.camera2/10154} BLOCKED
+12-25 04:51:31.347   646   708 I AppsFilter: interaction: PackageSetting{fedfcc7 com.mivoo.tries/10218} -> PackageSetting{dde472c com.android.camera2/10154} BLOCKED
+12-25 04:51:31.698  3267  3283 I com.mivoo.app: Compiler allocated 5042KB to compile void android.view.ViewRootImpl.performTraversals()
+12-25 04:51:32.417   646   708 I AppsFilter: interaction: PackageSetting{c5dd1d0 com.mivoo.app.test/10217} -> PackageSetting{d44adaf com.google.android.googlequicksearchbox/10147} BLOCKED
+12-25 04:51:32.417   646   708 I AppsFilter: interaction: PackageSetting{fedfcc7 com.mivoo.tries/10218} -> PackageSetting{d44adaf com.google.android.googlequicksearchbox/10147} BLOCKED
+12-25 04:51:32.417   646   708 I AppsFilter: interaction: PackageSetting{1092c32 com.mivoo.app/10216} -> PackageSetting{d44adaf com.google.android.googlequicksearchbox/10147} BLOCKED
+12-25 04:51:32.945  3575  3575 E chromium: [1225/045132.945278:ERROR:aw_component_update_service.cc(285)] No directory found for component llkgjffcdpffmhiakmfcdcblohccpfmo
+12-25 04:51:34.055  3267  3718 D ProfileInstaller: Installing profile for com.mivoo.app
+12-25 04:51:34.058   646  1126 D BiometricService/PreAuthInfo: Package: com.mivoo.app Sensor ID: 0 Modality: 2 User id: 0 Status: 7
+12-25 04:51:34.107  3267  3267 I mivoo   : opening: ready null
+12-25 04:51:34.237   646   708 I AppsFilter: interaction: PackageSetting{c5dd1d0 com.mivoo.app.test/10217} -> PackageSetting{e5b077a com.google.android.dialer/10135} BLOCKED
+12-25 04:51:34.237   646   708 I AppsFilter: interaction: PackageSetting{fedfcc7 com.mivoo.tries/10218} -> PackageSetting{e5b077a com.google.android.dialer/10135} BLOCKED
+12-25 04:51:34.237   646   708 I AppsFilter: interaction: PackageSetting{1092c32 com.mivoo.app/10216} -> PackageSetting{e5b077a com.google.android.dialer/10135} BLOCKED
+12-25 04:51:34.389  3267  3284 W com.mivoo.app: Suspending all threads took: 11.164ms
+12-25 04:51:35.188  3267  3284 I com.mivoo.app: Background concurrent mark compact GC freed 5231KB AllocSpace bytes, 16(764KB) LOS objects, 49% free, 4946KB/9893KB, paused 11.622ms,34.433ms total 1.228s
+12-25 04:51:35.897   646   708 I AppsFilter: interaction: PackageSetting{c5dd1d0 com.mivoo.app.test/10217} -> PackageSetting{ac31ac9 com.google.android.rkpdapp/10189} BLOCKED
+12-25 04:51:35.897   646   708 I AppsFilter: interaction: PackageSetting{fedfcc7 com.mivoo.tries/10218} -> PackageSetting{ac31ac9 com.google.android.rkpdapp/10189} BLOCKED
+12-25 04:51:35.897   646   708 I AppsFilter: interaction: PackageSetting{1092c32 com.mivoo.app/10216} -> PackageSetting{ac31ac9 com.google.android.rkpdapp/10189} BLOCKED
+12-25 04:51:36.583   646  2080 I AppsFilter: interaction: PackageSetting{c5dd1d0 com.mivoo.app.test/10217} -> PackageSetting{4b31335 com.google.android.healthconnect.controller/10214} BLOCKED
+12-25 04:51:36.583   646  2080 I AppsFilter: interaction: PackageSetting{fedfcc7 com.mivoo.tries/10218} -> PackageSetting{4b31335 com.google.android.healthconnect.controller/10214} BLOCKED
+12-25 04:51:36.584   646  2080 I AppsFilter: interaction: PackageSetting{1092c32 com.mivoo.app/10216} -> PackageSetting{4b31335 com.google.android.healthconnect.controller/10214} BLOCKED
+12-25 04:51:37.160   646   708 I AppsFilter: interaction: PackageSetting{c5dd1d0 com.mivoo.app.test/10217} -> PackageSetting{ce39056 com.google.android.youtube/10153} BLOCKED
+12-25 04:51:37.165   646   708 I AppsFilter: interaction: PackageSetting{fedfcc7 com.mivoo.tries/10218} -> PackageSetting{ce39056 com.google.android.youtube/10153} BLOCKED
+12-25 04:51:37.165   646   708 I AppsFilter: interaction: PackageSetting{1092c32 com.mivoo.app/10216} -> PackageSetting{ce39056 com.google.android.youtube/10153} BLOCKED
+12-25 04:51:37.165   646   708 I AppsFilter: interaction: PackageSetting{c5dd1d0 com.mivoo.app.test/10217} -> PackageSetting{b9f0f7e com.google.android.apps.maps/10163} BLOCKED
+12-25 04:51:37.165   646   708 I AppsFilter: interaction: PackageSetting{fedfcc7 com.mivoo.tries/10218} -> PackageSetting{b9f0f7e com.google.android.apps.maps/10163} BLOCKED
+12-25 04:51:37.165   646   708 I AppsFilter: interaction: PackageSetting{1092c32 com.mivoo.app/10216} -> PackageSetting{b9f0f7e com.google.android.apps.maps/10163} BLOCKED
+12-25 04:51:38.857  3267  3267 I mivoo   : opening: gone
+12-25 04:51:39.122  3145  3204 I com.mivoo.tries: hiddenapi: Accessing hidden method Landroid/view/MotionEvent;->setDisplayId(I)V (runtime_flags=0, domain=platform, api=blocked,test-api) from Landroidx/test/uiautomator/GestureController; (domain=app) using reflection: allowed
+12-25 04:51:39.126  3145  3204 I com.mivoo.tries: AssetManager2(0x7e3b299af518) locale list changing from [] to [en-US]
+12-25 04:51:39.141  3145  3204 I com.mivoo.tries: AssetManager2(0x7e3b299b0198) locale list changing from [] to [en-US]
+12-25 04:51:39.393   646  1704 I AppsFilter: interaction: PackageSetting{c5dd1d0 com.mivoo.app.test/10217} -> PackageSetting{760bc8c com.google.android.settings.intelligence/10136} BLOCKED
+12-25 04:51:39.393   646  1704 I AppsFilter: interaction: PackageSetting{fedfcc7 com.mivoo.tries/10218} -> PackageSetting{760bc8c com.google.android.settings.intelligence/10136} BLOCKED
+12-25 04:51:39.393   646  1704 I AppsFilter: interaction: PackageSetting{1092c32 com.mivoo.app/10216} -> PackageSetting{760bc8c com.google.android.settings.intelligence/10136} BLOCKED
+12-25 04:51:39.406   646  1961 I AppsFilter: interaction: PackageSetting{c5dd1d0 com.mivoo.app.test/10217} -> PackageSetting{ccae451 com.google.android.settings.intelligence/10136} BLOCKED
+12-25 04:51:39.406   646  1961 I AppsFilter: interaction: PackageSetting{fedfcc7 com.mivoo.tries/10218} -> PackageSetting{ccae451 com.google.android.settings.intelligence/10136} BLOCKED
+12-25 04:51:39.406   646  1961 I AppsFilter: interaction: PackageSetting{1092c32 com.mivoo.app/10216} -> PackageSetting{ccae451 com.google.android.settings.intelligence/10136} BLOCKED
+12-25 04:51:39.696  1496  1496 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1293 onStartInput(EditorInfo{EditorInfo{packageName=com.mivoo.app, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=12000000, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
+12-25 04:51:39.698   646  1970 W PackageConfigPersister: App-specific configuration not found for packageName: com.mivoo.app and userId: 0
+12-25 04:51:39.733  3145  3204 D UiDevice: Waiting 15000ms for SearchCondition[findObject=BySelector [RES='\Qcom.mivoo.app:id/scanner_close\E']].
+12-25 04:51:39.733  3145  3204 D UiDevice: Retrieving node with selector: BySelector [RES='\Qcom.mivoo.app:id/scanner_close\E'].
+12-25 04:51:39.896   646   708 I AppsFilter: interaction: PackageSetting{c5dd1d0 com.mivoo.app.test/10217} -> PackageSetting{1f9c6d5 com.google.android.settings.intelligence/10136} BLOCKED
+12-25 04:51:39.896   646   708 I AppsFilter: interaction: PackageSetting{fedfcc7 com.mivoo.tries/10218} -> PackageSetting{1f9c6d5 com.google.android.settings.intelligence/10136} BLOCKED
+12-25 04:51:39.896   646   708 I AppsFilter: interaction: PackageSetting{1092c32 com.mivoo.app/10216} -> PackageSetting{1f9c6d5 com.google.android.settings.intelligence/10136} BLOCKED
+12-25 04:51:42.779   646   708 I AppsFilter: interaction: PackageSetting{c5dd1d0 com.mivoo.app.test/10217} -> PackageSetting{654da21 com.google.android.settings.intelligence/10136} BLOCKED
+12-25 04:51:42.779   646   708 I AppsFilter: interaction: PackageSetting{fedfcc7 com.mivoo.tries/10218} -> PackageSetting{654da21 com.google.android.settings.intelligence/10136} BLOCKED
+12-25 04:51:42.779   646   708 I AppsFilter: interaction: PackageSetting{1092c32 com.mivoo.app/10216} -> PackageSetting{654da21 com.google.android.settings.intelligence/10136} BLOCKED
+12-25 04:51:43.542   646  2066 I AppsFilter: interaction: PackageSetting{c5dd1d0 com.mivoo.app.test/10217} -> PackageSetting{6f9fe79 com.google.android.apps.messaging/10144} BLOCKED
+12-25 04:51:43.542   646  2066 I AppsFilter: interaction: PackageSetting{fedfcc7 com.mivoo.tries/10218} -> PackageSetting{6f9fe79 com.google.android.apps.messaging/10144} BLOCKED
+12-25 04:51:43.542   646  2066 I AppsFilter: interaction: PackageSetting{1092c32 com.mivoo.app/10216} -> PackageSetting{6f9fe79 com.google.android.apps.messaging/10144} BLOCKED
+12-25 04:51:43.546   646  1962 I AppsFilter: interaction: PackageSetting{c5dd1d0 com.mivoo.app.test/10217} -> PackageSetting{f0b9c com.google.android.apps.safetyhub/10137} BLOCKED
+12-25 04:51:43.546   646  1962 I AppsFilter: interaction: PackageSetting{fedfcc7 com.mivoo.tries/10218} -> PackageSetting{f0b9c com.google.android.apps.safetyhub/10137} BLOCKED
+12-25 04:51:43.546   646  1962 I AppsFilter: interaction: PackageSetting{1092c32 com.mivoo.app/10216} -> PackageSetting{f0b9c com.google.android.apps.safetyhub/10137} BLOCKED
+12-25 04:51:45.280   646   708 I AppsFilter: interaction: PackageSetting{c5dd1d0 com.mivoo.app.test/10217} -> PackageSetting{f8ae86e com.google.android.apps.messaging/10144} BLOCKED
+12-25 04:51:45.280   646   708 I AppsFilter: interaction: PackageSetting{fedfcc7 com.mivoo.tries/10218} -> PackageSetting{f8ae86e com.google.android.apps.messaging/10144} BLOCKED
+12-25 04:51:45.280   646   708 I AppsFilter: interaction: PackageSetting{1092c32 com.mivoo.app/10216} -> PackageSetting{f8ae86e com.google.android.apps.messaging/10144} BLOCKED
+12-25 04:51:45.281   646   708 I AppsFilter: interaction: PackageSetting{c5dd1d0 com.mivoo.app.test/10217} -> PackageSetting{40aab0f com.google.android.apps.safetyhub/10137} BLOCKED
+12-25 04:51:45.281   646   708 I AppsFilter: interaction: PackageSetting{fedfcc7 com.mivoo.tries/10218} -> PackageSetting{40aab0f com.google.android.apps.safetyhub/10137} BLOCKED
+12-25 04:51:45.281   646   708 I AppsFilter: interaction: PackageSetting{1092c32 com.mivoo.app/10216} -> PackageSetting{40aab0f com.google.android.apps.safetyhub/10137} BLOCKED
+12-25 04:51:45.734  3267  3267 D nativeloader: Load /data/app/~~CPRPAZ-UBWd538jlKrNgmQ==/com.mivoo.app-s7oMQHhqI9TNpb0_Hg4_JQ==/base.apk!/lib/x86_64/libzxingcpp_android.so using class loader ns clns-9 (caller=/data/app/~~CPRPAZ-UBWd538jlKrNgmQ==/com.mivoo.app-s7oMQHhqI9TNpb0_Hg4_JQ==/base.apk!classes4.dex): ok
+12-25 04:51:45.889   588  2144 I CameraService: CameraService::connect call (PID 3267 "com.mivoo.app", camera ID 10) and Camera API version 2
+12-25 04:51:45.906   588  2144 I Camera2ClientBase: Camera 10: Opened. Client: com.mivoo.app (PID 3267, UID 10216)
+12-25 04:51:46.375  3145  3204 D UiDevice: Taking screenshot (scale=1.000000, quality=90) and storing at /storage/emulated/0/Android/data/com.mivoo.tries/files/shots/t-scanner.png.
+12-25 04:51:46.377  3267  4208 W com.mivoo.app: Long monitor contention with owner CameraX-core_camera_0 (3907) at void android.hardware.camera2.impl.CameraDeviceImpl.waitUntilIdle()(CameraDeviceImpl.java:1729) waiters=0 in void android.hardware.camera2.impl.CameraDeviceImpl$6.run() for 320ms
+12-25 04:51:46.481  3267  3284 I com.mivoo.app: Background concurrent mark compact GC freed 3963KB AllocSpace bytes, 1(92KB) LOS objects, 49% free, 5513KB/10MB, paused 4.904ms,9.003ms total 473.559ms
+12-25 04:51:46.573   646   708 I AppsFilter: interaction: PackageSetting{c5dd1d0 com.mivoo.app.test/10217} -> PackageSetting{7c80e22 com.google.android.apps.messaging/10144} BLOCKED
+12-25 04:51:46.573   646   708 I AppsFilter: interaction: PackageSetting{fedfcc7 com.mivoo.tries/10218} -> PackageSetting{7c80e22 com.google.android.apps.messaging/10144} BLOCKED
+12-25 04:51:46.573   646   708 I AppsFilter: interaction: PackageSetting{1092c32 com.mivoo.app/10216} -> PackageSetting{7c80e22 com.google.android.apps.messaging/10144} BLOCKED
+12-25 04:51:48.770  3145  3166 W com.mivoo.tries: Suspending all threads took: 747.436ms
+12-25 04:51:51.354  3145  3166 W com.mivoo.tries: Suspending all threads took: 211.966ms
+12-25 04:51:55.901  3145  3204 D UiDevice: Taking screenshot (scale=1.000000, quality=90) and storing at /storage/emulated/0/Android/data/com.mivoo.tries/files/shots/t-scanner-2.png.
+12-25 04:52:00.186  3145  3204 D UiDevice: Waiting 30000ms for SearchCondition[findObject=BySelector [RES='\Qcom.mivoo.app:id/scanner_close\E']].
+12-25 04:52:00.187  3145  3204 D UiDevice: Retrieving node with selector: BySelector [RES='\Qcom.mivoo.app:id/scanner_close\E'].
+12-25 04:52:05.287  3145  3204 D UiDevice: Waiting 8000ms for SearchCondition[gone=BySelector [RES='\Qcom.mivoo.app:id/scanner_close\E']].
+12-25 04:52:05.287  3145  3204 D UiDevice: Searching for node with selector: BySelector [RES='\Qcom.mivoo.app:id/scanner_close\E'].
+12-25 04:52:07.546   646   708 I AppsFilter: interaction: PackageSetting{c5dd1d0 com.mivoo.app.test/10217} -> PackageSetting{bce7aa6 com.google.android.apps.messaging/10144} BLOCKED
+12-25 04:52:07.546   646   708 I AppsFilter: interaction: PackageSetting{fedfcc7 com.mivoo.tries/10218} -> PackageSetting{bce7aa6 com.google.android.apps.messaging/10144} BLOCKED
+12-25 04:52:07.547   646   708 I AppsFilter: interaction: PackageSetting{1092c32 com.mivoo.app/10216} -> PackageSetting{bce7aa6 com.google.android.apps.messaging/10144} BLOCKED
+12-25 04:52:07.779  3145  3204 D UiDevice: Taking screenshot (scale=1.000000, quality=90) and storing at /storage/emulated/0/Android/data/com.mivoo.tries/files/shots/t-cart.png.
+12-25 04:52:08.165  3145  3204 I TestRunner: finished: t3_Scan(com.mivoo.tries.MivoTest)
+12-25 04:52:08.183   646  2080 I ActivityManager: Force stopping com.mivoo.tries appid=10218 user=0: finished inst
+12-25 04:52:08.186  3126  3126 I AndroidRuntime: VM exiting with result code 0.
+12-25 04:52:08.349   646  2080 I ActivityManager: Killing 3145:com.mivoo.tries/u0a218 (adj 0): stop com.mivoo.tries due to finished inst
+12-25 04:52:08.621   646   708 I AppsFilter: interaction: PackageSetting{c5dd1d0 com.mivoo.app.test/10217} -> PackageSetting{1e93ff2 com.google.android.apps.messaging/10144} BLOCKED
+12-25 04:52:08.621   646   708 I AppsFilter: interaction: PackageSetting{fedfcc7 com.mivoo.tries/10218} -> PackageSetting{1e93ff2 com.google.android.apps.messaging/10144} BLOCKED
+12-25 04:52:08.621   646   708 I AppsFilter: interaction: PackageSetting{1092c32 com.mivoo.app/10216} -> PackageSetting{1e93ff2 com.google.android.apps.messaging/10144} BLOCKED
