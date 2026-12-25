@@ -15,8 +15,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: day, sha: 5dab8f1 }
-          - { name: night, sha: 5dab8f1 }
+          - { name: day, sha: 0d7b418 }
+          - { name: night, sha: 0d7b418 }
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
