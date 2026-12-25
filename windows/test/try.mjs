@@ -14,7 +14,7 @@ const attach = async () => { b = await until('the app starts', () => chromium.co
 const start = async () => { await ask('start'); await attach(); }, stop = async () => { await b.close().catch(() => {}); ok('closes', await ask('close') === '0'); };
 const other = (what, re) => until(what, () => pages().find(p => re.test(p.url())));
 const signedIn = () => page.waitForSelector('#appx:not([hidden])', { timeout: 60000 }), go = async (w, re) => { await page.evaluate(k => __mvGo(k), w); await wait(900); };
-const signIn = async () => { const u = page.locator('#auth input:not([type=hidden])').first(); await u.waitFor({ timeout: 60000 }); await u.click(); await ask('front'); await u.fill('mivo.demo'); await page.locator('#auth input[type=password]').first().fill('made-up-1'); await page.keyboard.press('Enter'); await signedIn(); };
+const signIn = async () => { const q = page.locator('#mvside [data-side=biz]'); await q.waitFor({ timeout: 60000 }); await wait(900); await q.click(); /* asked at every opening */ const u = page.locator('#auth input:not([type=hidden])').first(); await u.waitFor({ timeout: 60000 }); await u.click(); await ask('front'); await u.fill('mivo.demo'); await page.locator('#auth input[type=password]').first().fill('made-up-1'); await page.keyboard.press('Enter'); await signedIn(); };
 const pdf = async (name, gone = true) => { const f = 'C:\\mivo-try\\' + name; await until('the paper comes out: ' + name, () => existsSync(f) && statSync(f).size > 1500, 30000); await wait(1200); return f; };
 const fresh = () => { for (const f of ['receipt.pdf', 'page.pdf', 'label.pdf']) rmSync('C:\\mivo-try\\' + f, { force: true }); };
 
