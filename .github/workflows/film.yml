@@ -15,7 +15,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: "30", sha: ec859d1 }
           - { name: newest, sha: d77af77 }
     steps:
       - uses: actions/checkout@v4
@@ -31,6 +30,13 @@ jobs:
           r("localStorage.setItem(x,k[x])'", "localStorage.setItem(x,k[x])' + (signed ? '' : ';localStorage.removeItem(\"mivo.t\");localStorage.removeItem(\"mv-boot\")')");
           r("let down = false,", "let old = false, down = false,");
           r("if (w === 'down') down = true;", "if (w === 'old') old = true; else if (w === 'new') old = false; else if (w === 'down') down = true;");
+          r("const live = path =>", "let clock = false, tag = '';\nconst live = path =>");
+          r("if (w === 'down') down = true;", "if (w === 'clock') clock = true; else if (w === 'noclock') clock = false; else if (w === 'clear') said = []; else if (w === 'down') down = true;");
+          r("' + (push ? ASK : '')", "' + WATCH + (push ? ASK : '')");
+          r("const TYPE =", "const WATCH = ';(()=>{const L={cfg:Date.now(),vis:document.visibilityState,raf:[]};const f=()=>{if(L.raf.length<4)L.raf.push(Date.now()-L.cfg);requestAnimationFrame(f)};requestAnimationFrame(f);const t=setInterval(()=>{if(!L.q&&document.getElementById(\\'mvside\\'))L.q=Date.now()-L.cfg;if(!L.a&&document.getElementById(\\'appx\\')&&!document.getElementById(\\'appx\\').hidden)L.a=Date.now()-L.cfg},20);setTimeout(()=>{L.nav=Math.round(performance.now()-(Date.now()-L.cfg));L.sw=!!navigator.serviceWorker.controller;L.ready=window.__rt;fetch(\\'/__ctl/said?\\'+encodeURIComponent(JSON.stringify(L)))},9000)})()';\nconst TYPE =");
+          r("const v = await live(", "const t0 = Date.now(); const v0 = await live(");
+          r("'/store' : u.pathname);", "'/store' : u.pathname); const v = u.pathname === '/side.js' ? { ...v0, b: Buffer.from(change(String(v0.b))) } : v0; console.log(new Date().toISOString().slice(14, 23), Date.now() - t0, u.pathname, v0.b.length);");
+          r("const answer = async", "const change = s => { const a = s.indexOf(\"requestAnimationFrame(function () { setTimeout(\"); if (a < 0) return s; const b = s.indexOf('\\n', a); return s.slice(0, a) + (clock ? \"var once=false,rd=function(){if(!once){once=true;window.__rt=Date.now();say({t:'ready'})}};requestAnimationFrame(function(){setTimeout(rd,0)});setTimeout(rd,150);\" : \"requestAnimationFrame(function(){setTimeout(function(){window.__rt=Date.now();say({t:'ready'})},0)});\") + s.slice(b); };\nconst answer = async");
           writeFileSync(f, s);
           P
           node "$RUNNER_TEMP/patch.mjs" ios/test/server.mjs && node --check ios/test/server.mjs
@@ -57,14 +63,15 @@ jobs:
           mkdir -p /tmp/film; ctl() { curl -s --cacert "$RUNNER_TEMP/ca.pem" "https://mivoo.cloud/__ctl/$1"; }
           film() { xcrun simctl io "$UDID" recordVideo --codec h264 --force "/tmp/film/$1.mp4" & P=$!; sleep 3; eval "$2"; sleep "${3:-14}"; kill -INT $P; wait $P || true; xcrun simctl io "$UDID" screenshot "/tmp/film/$1.png"; }
           app="xcrun simctl launch --terminate-running-process $UDID com.mivoo.app"
-          ctl ar; ctl light; ctl out
-          $app; sleep 25; xcrun simctl terminate "$UDID" com.mivoo.app # the first ever open is slow on this Mac
-          film 1-signed-out "$app"
-          ctl old; $app; sleep 12; film 2-old-answer "$app"; ctl new
-          ctl in; film 3-signed-in "$app"; ctl out
-          xcrun simctl terminate "$UDID" com.mivoo.app
-          film 4-safari "xcrun simctl openurl $UDID https://mivoo.cloud/" 25
-          film 5-safari-again "xcrun simctl terminate $UDID com.apple.mobilesafari; xcrun simctl openurl $UDID https://mivoo.cloud/" 16
+          ctl ar; ctl light; ctl out; ctl noclock
+          $app; sleep 25
+          for n in 1 2 3; do ctl clear; $app; sleep 13; ctl said > /tmp/film/old-$n.json; echo; cat /tmp/film/old-$n.json; done
+          film 1-old "$app" 15
+          ctl clock
+          for n in 1 2 3; do ctl clear; $app; sleep 13; ctl said > /tmp/film/new-$n.json; echo; cat /tmp/film/new-$n.json; done
+          film 2-new "$app" 15
+          film 3-new "$app" 15
+          ctl in; for n in 1 2; do ctl clear; $app; sleep 13; ctl said > /tmp/film/in-$n.json; done; film 4-in "$app" 15
       - name: Keep the films
         if: always()
         run: |
