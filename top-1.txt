@@ -1,0 +1,13 @@
+Tasks: 340 total,   4 running, 336 sleeping,   0 stopped,   0 zombie
+  Mem:  4014272K total,  3796712K used,   217560K free,   138612K buffers
+ Swap:  3010700K total,    42840K used,  2967860K free,  2232740K cached
+200%cpu  78%user  19%nice  93%sys   4%idle   0%iow   0%irq   0%sirq   7%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 3042 u0_a216      10 -10  32G 278M 165M S 70.3   7.0   0:01.81 com.mivoo.app
+ 2823 u0_a186      20   0  16G 142M  71M S 44.4   3.6   0:00.99 com.google.android.apps.wallpaper
+  648 system       18  -2  18G 488M 342M S 22.2  12.4   0:21.19 system_server
+ 3327 root         20   0  10G 5.0M 4.1M R  3.7   0.1   0:00.01 top -b -n1 -m 8
+ 2571 u0_a210      20   0  16G 107M  53M S  3.7   2.7   0:00.01 com.android.devicelockcontroller
+ 2534 u0_a150      20   0  16G 185M  98M S  3.7   4.7   0:02.11 com.google.android.tts
+ 2477 u0_a146      20   0  16G 181M 118M S  3.7   4.6   0:00.43 com.google.android.gms.unstable
+ 2453 u0_a137      20   0  16G 183M  94M R  3.7   4.6   0:00.87 com.google.android.dialer

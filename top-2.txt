@@ -1,0 +1,13 @@
+Tasks: 348 total,   7 running, 341 sleeping,   0 stopped,   0 zombie
+  Mem:  4014272K total,  3834252K used,   180020K free,   117876K buffers
+ Swap:  3010700K total,    95832K used,  2914868K free,  2131952K cached
+200%cpu  68%user  61%nice  61%sys   7%idle   0%iow   0%irq   7%sirq  11%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 3042 u0_a216      10 -10  32G 290M 172M S 28.5   7.3   0:05.35 com.mivoo.app
+  648 system       18  -2  18G 500M 353M S 28.5  12.7   0:23.28 system_server
+ 1537 u0_a153      10 -10  16G 238M 153M S 25.0   6.0   0:03.42 com.google.android.inputmethod.latin
+ 2453 u0_a137      20   0  16G 270M  96M R 17.8   6.8   0:01.46 com.google.android.dialer
+ 1518 u0_a146      20   0  16G 248M 164M R 14.2   6.3   0:03.12 com.google.android.gms
+ 1382 u0_a146      20   0  16G 304M 205M S 14.2   7.7   0:04.30 com.google.android.gms.persistent
+   26 root         20   0    0    0    0 S 10.7   0.0   0:00.37 [ksoftirqd/1]
+ 1798 u0_a147      20   0  17G 303M 206M S  7.1   7.7   0:02.88 com.google.android.googlequicksearchbox:search
