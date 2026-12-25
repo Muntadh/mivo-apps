@@ -125,17 +125,17 @@ jobs:
       matrix:
         include:
           - { name: steps-open, api: 36, target: google_apis, stand-in: true }
-          - { name: steps-store, api: 36, target: google_apis, stand-in: true, gpu: guest } # the store's street brings the usual drawing without a graphics card down
+          - { name: steps-store, api: 36, target: google_apis, stand-in: true }
           - { name: steps-sideways, api: 36, target: google_apis, stand-in: true }
           - { name: steps-scan, api: 36, target: google_apis, stand-in: true }
           - { name: steps-print, api: 36, target: google_apis, stand-in: true }
           - { name: pictures-ar, api: 36, target: google_apis, stand-in: true }
-          - { name: pictures-en, api: 36, target: google_apis, stand-in: true, gpu: guest }
+          - { name: pictures-en, api: 36, target: google_apis, stand-in: true }
           - { name: pictures-tablet7, api: 36, target: google_apis, stand-in: true }
           - { name: pictures-tablet10, api: 36, target: google_apis, stand-in: true }
-          - { name: old-phone, api: 28, target: google_apis }
+          - { name: old-phone, api: 28, target: google_apis, gpu: swiftshader_indirect }
           - { name: live, api: 36, target: google_apis }
-          - { name: live-store, api: 36, target: google_apis, gpu: guest }
+          - { name: live-store, api: 36, target: google_apis }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -165,7 +165,8 @@ jobs:
           profile: pixel_7
           ram-size: 4096M
           disable-animations: true # drawn without a graphics card, Mivo's moving parts would stop the emulator
-          emulator-options: -no-window -gpu ${{ matrix.gpu || 'swiftshader_indirect' }} -noaudio -no-boot-anim -no-snapshot -camera-back virtualscene -camera-front none ${{ matrix.stand-in && '-dns-server 127.0.0.1' || '' }}
+          # -gpu guest: with swiftshader_indirect the emulator's own drawing kept the app waiting past Android's 5 seconds (anr.txt)
+          emulator-options: -no-window -gpu ${{ matrix.gpu || 'guest' }} -noaudio -no-boot-anim -no-snapshot -camera-back virtualscene -camera-front none ${{ matrix.stand-in && '-dns-server 127.0.0.1' || '' }}
           script: bash android/test/try.sh ${{ matrix.name }}
       - name: Keep the pictures in a branch of their own (android-pictures-…)
         if: ${{ always() && github.ref != 'refs/heads/main' }}
