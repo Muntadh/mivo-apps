@@ -15,6 +15,9 @@ final class WebViewController: UIViewController {
 
     private var web: WKWebView!
     private let splash = UIView()
+    private let mark = LaunchMark()
+    private var drawn: CFTimeInterval? // when the logo's motion began
+    private var leaving = false
     private let offline = OfflineView()
     private var barStyle = UIStatusBarStyle.default
     private var ready = false
@@ -58,10 +61,13 @@ final class WebViewController: UIViewController {
         ])
 
         splash.backgroundColor = UIColor(named: "LaunchBackground")
-        let logo = UIImageView(image: UIImage(named: "Logo"))
-        logo.translatesAutoresizingMaskIntoConstraints = false
-        splash.addSubview(logo)
-        NSLayoutConstraint.activate([logo.centerXAnchor.constraint(equalTo: splash.centerXAnchor), logo.centerYAnchor.constraint(equalTo: splash.centerYAnchor)])
+        mark.translatesAutoresizingMaskIntoConstraints = false
+        mark.isHidden = !UIAccessibility.isReduceMotionEnabled // it starts from nothing, or stands still for those who asked for less motion
+        splash.addSubview(mark)
+        NSLayoutConstraint.activate([
+            mark.centerXAnchor.constraint(equalTo: splash.centerXAnchor), mark.centerYAnchor.constraint(equalTo: splash.centerYAnchor),
+            mark.widthAnchor.constraint(equalToConstant: 168), mark.heightAnchor.constraint(equalTo: mark.widthAnchor, multiplier: LaunchMark.unit.height / LaunchMark.unit.width),
+        ])
         fill(root, splash)
 
         offline.isHidden = true
@@ -82,6 +88,8 @@ final class WebViewController: UIViewController {
         c.allowsInlineMediaPlayback = true
         c.limitsNavigationsToAppBoundDomains = true
         c.userContentController.add(Weak(handler), name: "mivo")
+        // the page's own logo waits for the app's to land on it (public/side.js)
+        c.userContentController.addUserScript(WKUserScript(source: "window.__mvMark=1", injectionTime: .atDocumentStart, forMainFrameOnly: true))
         c.userContentController.addUserScript(WKUserScript(source: printScript, injectionTime: .atDocumentStart, forMainFrameOnly: false))
         let w = WKWebView(frame: .zero, configuration: c)
         #if DEBUG
@@ -108,6 +116,13 @@ final class WebViewController: UIViewController {
         Push.shared.open = { [weak self] k in self?.alert(k) }
     }
 
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        guard drawn == nil else { return }
+        drawn = CACurrentMediaTime()
+        if mark.isHidden { mark.isHidden = false; mark.draw() }
+    }
+
     /// back from the phone's settings, where alerts may have been allowed or refused
     func cameBack() { if ready { Push.shared.report() } }
 
@@ -118,9 +133,50 @@ final class WebViewController: UIViewController {
     private func began() { DispatchQueue.main.asyncAfter(deadline: .now() + 12) { [weak self] in self?.hideSplash() } }
 
     private func hideSplash() {
-        guard !splash.isHidden, splash.alpha == 1 else { return }
+        guard !splash.isHidden, !leaving else { return }
         if UIAccessibility.isReduceMotionEnabled { splash.isHidden = true; return }
-        UIView.animate(withDuration: 0.25, animations: { self.splash.alpha = 0 }) { _ in self.splash.isHidden = true; self.splash.alpha = 1 }
+        leaving = true
+        UIView.animate(withDuration: 0.25, animations: { self.splash.alpha = 0 }) { _ in self.gone() }
+    }
+
+    /// the page has the same logo in its first screen: ours goes to that place while the page comes in around it, so there is
+    /// one logo on the way and no second of waiting. The page can be used from the first moment.
+    private func land(_ m: [String: Any]) {
+        func n(_ k: String) -> CGFloat { CGFloat((m[k] as? NSNumber)?.doubleValue ?? 0) }
+        let to = web.convert(CGRect(x: n("x"), y: n("y"), width: n("w"), height: n("h")), to: splash), from = mark.frame
+        guard !splash.isHidden, !leaving else { web.evaluateJavaScript("window.__mvMarkHere&&__mvMarkHere()", completionHandler: nil); return }
+        guard !UIAccessibility.isReduceMotionEnabled, !mark.isHidden, from.width > 0, to.width > 20, to.height > 15, splash.bounds.contains(to) else {
+            web.evaluateJavaScript("window.__mvMarkHere&&__mvMarkHere()", completionHandler: nil)
+            hideSplash()
+            return
+        }
+        leaving = true
+        splash.isUserInteractionEnabled = false
+        let time = 0.42, left = max(time, (drawn ?? 0) + LaunchMark.time - CACurrentMediaTime())
+        func colour(_ k: String) -> UIColor? {
+            guard let c = m[k] as? [NSNumber], c.count == 3 else { return nil }
+            return UIColor(red: c[0].doubleValue / 255, green: c[1].doubleValue / 255, blue: c[2].doubleValue / 255, alpha: 1)
+        }
+        mark.recolour(ribbon: colour("p"), strands: colour("c"), in: time)
+        let k = to.width / from.width
+        UIViewPropertyAnimator(duration: time, controlPoint1: CGPoint(x: 0.45, y: 0), controlPoint2: CGPoint(x: 0.2, y: 1)) {
+            self.mark.transform = CGAffineTransform(translationX: to.midX - from.midX, y: to.midY - from.midY).scaledBy(x: k, y: k)
+        }.startAnimation()
+        UIView.animate(withDuration: 0.28, delay: 0.1, options: [.curveEaseOut]) { self.splash.backgroundColor = UIColor(named: "LaunchBackground")?.withAlphaComponent(0) }
+        DispatchQueue.main.asyncAfter(deadline: .now() + left) {
+            // the page shows its own, then ours goes from on top of it
+            self.web.evaluateJavaScript("window.__mvMarkHere&&__mvMarkHere()") { _, _ in DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { self.gone() } }
+        }
+    }
+
+    private func gone() {
+        splash.isHidden = true
+        splash.alpha = 1
+        splash.backgroundColor = UIColor(named: "LaunchBackground")
+        splash.isUserInteractionEnabled = true
+        mark.transform = .identity
+        mark.reset()
+        leaving = false
     }
 
     private func reload() {
@@ -224,7 +280,7 @@ extension WebViewController: WKScriptMessageHandler {
         case "hello": tellLock(); Push.shared.report()
         case "ready":
             ready = true
-            hideSplash()
+            if let to = b["logo"] as? [String: Any] { land(to) } else { hideSplash() }
             if let g = waitingGo { waitingGo = nil; go(g) }
             if let k = waitingAlert { waitingAlert = nil; alert(k) }
         case "bars": setBars(b)

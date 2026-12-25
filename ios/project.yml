@@ -33,7 +33,7 @@ targets:
         CFBundleLocalizations: [ar, en]
         LSRequiresIPhoneOS: true
         ITSAppUsesNonExemptEncryption: false
-        UILaunchScreen: { UIColorName: LaunchBackground, UIImageName: Logo }
+        UILaunchScreen: { UIColorName: LaunchBackground } # no picture: the logo draws itself there (LaunchMark.swift)
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
         UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
         UIApplicationSceneManifest:

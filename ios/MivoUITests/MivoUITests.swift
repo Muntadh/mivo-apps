@@ -268,7 +268,8 @@ final class MivoUITests: XCTestCase {
         XCTAssertTrue(text("أكّد رقمك").waitForExistence(timeout: 30), "the code goes to WhatsApp")
         shot("first-6-code")
         type("123456", in: app.webViews.textFields.firstMatch)
-        button("أكّد وافتح الحساب").tap()
+        let send = button("أكّد وافتح الحساب") // the sixth digit sends the code; a touch only if it did not
+        if !text("احفظ رمز الاسترجاع").waitForExistence(timeout: 8), send.exists { send.tap() }
         XCTAssertTrue(text("احفظ رمز الاسترجاع").waitForExistence(timeout: 30))
         shot("first-7-recovery")
         text("حفظت الرمز").tap()
