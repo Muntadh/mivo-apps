@@ -10,12 +10,13 @@ env:
 jobs:
   film:
     runs-on: macos-26
-    timeout-minutes: 40
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { name: newest, sha: 5dab8f1, old: d77af77 }
+          - { name: day, sha: 5dab8f1 }
+          - { name: night, sha: 5dab8f1 }
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
@@ -37,22 +38,18 @@ jobs:
           xcrun simctl keychain "$UDID" add-root-cert "$RUNNER_TEMP/ca.pem"
       - name: Build it
         run: |
-          for w in new old; do
-            [ $w = old ] && git checkout -q -f ${{ matrix.old }} -- ios/Mivo ios/project.yml && rm -f ios/Mivo/LaunchMark.swift
-            bash ios/project.sh && xcodebuild build -project ios/Mivo.xcodeproj -scheme Mivo -configuration Debug -destination "id=$UDID" -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO > /tmp/build-$w.log 2>&1 || { grep error: /tmp/build-$w.log | head; exit 1; }
-            rm -rf /tmp/$w.app; cp -R /tmp/dd/Build/Products/Debug-iphonesimulator/Mivo.app /tmp/$w.app
-          done
+          bash ios/project.sh && xcodebuild build -project ios/Mivo.xcodeproj -scheme Mivo -configuration Debug -destination "id=$UDID" -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO > /tmp/build.log 2>&1 || { grep error: /tmp/build.log | head; exit 1; }
       - name: Film
+        timeout-minutes: 11
         run: |
-          mkdir -p /tmp/film; ctl() { curl -s --cacert "$RUNNER_TEMP/ca.pem" "https://mivoo.cloud/__ctl/$1" >/dev/null; }
+          mkdir -p /tmp/film; ctl() { curl -s -m 15 --cacert "$RUNNER_TEMP/ca.pem" "https://mivoo.cloud/__ctl/$1" >/dev/null || echo "no answer to $1"; }
           app="xcrun simctl launch --terminate-running-process $UDID com.mivoo.app"
-          film() { xcrun simctl terminate "$UDID" com.mivoo.app || true; sleep 2; xcrun simctl io "$UDID" recordVideo --codec h264 --force "/tmp/film/$1.mp4" & P=$!; sleep 4; $app; sleep ${2:-9}; kill -INT $P; wait $P || true; }
-          for w in new old new; do
-            xcrun simctl install "$UDID" /tmp/$w.app; ctl ar; ctl light; ctl out; xcrun simctl ui "$UDID" appearance light
-            $app; sleep 22; N=$(ls /tmp/film | grep -c "$w-" || true)
-            film $w-$N-light-1; film $w-$N-light-2
-            [ $w = new ] && [ $N = 0 ] && { xcrun simctl ui "$UDID" appearance dark; ctl dark; $app; sleep 12; film $w-$N-dark; ctl in; $app; sleep 12; film $w-$N-in; } || true
-          done
+          film() { xcrun simctl terminate "$UDID" com.mivoo.app || true; sleep 3; xcrun simctl io "$UDID" recordVideo --codec h264 --force "/tmp/film/$1.mp4" & P=$!; sleep 4; $app; sleep 8; kill -INT $P; for i in 1 2 3 4 5 6 7 8; do kill -0 $P 2>/dev/null || return 0; sleep 1; done; kill -9 $P; }
+          xcrun simctl install "$UDID" /tmp/dd/Build/Products/Debug-iphonesimulator/Mivo.app
+          # a fresh simulator is busy with itself for some minutes, which no phone is
+          for i in $(seq 1 12); do uptime; [ "$(sysctl -n vm.loadavg | awk '{print int($2)}')" -lt 12 ] && break; sleep 15; done
+          ctl ar; ctl out; if [ ${{ matrix.name }} = night ]; then ctl dark; xcrun simctl ui "$UDID" appearance dark; else ctl light; xcrun simctl ui "$UDID" appearance light; fi
+          $app; sleep 20; film out-1; film out-2; film out-3; ctl in; $app; sleep 12; film in-1; film in-2; uptime
       - name: Keep the films
         if: always()
         run: |
