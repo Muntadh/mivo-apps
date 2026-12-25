@@ -15,7 +15,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: newest, sha: 3070a4e, old: d77af77 }
+          - { name: newest, sha: 5dab8f1, old: d77af77 }
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
