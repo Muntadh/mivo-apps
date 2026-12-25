@@ -1,0 +1,20 @@
+Fri Dec 25 04:12:36 UTC 2026
+ 4:12  up 26 mins, 1 user, load averages: 336.54 477.58 432.54
+< Transfer-Encoding: chunked
+< 
+{ [40 bytes data]
+* Connection #0 to host mivoo.cloud left intact
+{"down":false,"signed":false} %CPU    RSS COMM
+ 16.5  57744 /Users/runner/actions-runner/cached/bin/Runner.Worker
+ 14.0  24304 /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.1.94425.0.sIQnef/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.1.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/diagnosticd
+ 10.0  64032 /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.1.94425.0.sIQnef/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.1.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/ApplePushService.framework/apsd
+ 10.0  22896 /var/folders/5n/5t77mfb93jd7q8v9s6f0dn0m0000gn/T/provjobd3568039794
+  9.4  12432 (diskutil)
+  8.1   6368 /usr/libexec/diagnosticd
+  6.3   9408 /usr/libexec/diskarbitrationd
+  4.6  20240 /sbin/launchd
+  3.2   2400 /bin/bash
+  1.9  10112 /System/Library/Frameworks/Security.framework/Versions/A/XPCServices/authd.xpc/Contents/MacOS/authd
+  1.6  13936 /usr/sbin/mDNSResponder
+ps: stdout: Broken pipe
+0

@@ -1,0 +1,28 @@
+    builtin-copyPlist --validate --convert xml1 --macro-expansion WRAPPEDPRODUCTNAME MivoUITests-Runner --macro-expansion WRAPPEDPRODUCTBUNDLEIDENTIFIER com.mivoo.app.uitests.xctrunner --macro-expansion TESTPRODUCTNAME MivoUITests --macro-expansion TESTPRODUCTBUNDLEIDENTIFIER com.mivoo.app.uitests --copy-value UIDeviceFamily /Users/runner/Library/Developer/Xcode/DerivedData/Mivo-ddlilvjermaotoceboqzytcsgfut/Build/Products/Release-iphonesimulator/MivoUITests-Runner.app/PlugIns/MivoUITests.xctest/Info.plist --outdir /Users/runner/Library/Developer/Xcode/DerivedData/Mivo-ddlilvjermaotoceboqzytcsgfut/Build/Products/Release-iphonesimulator/MivoUITests-Runner.app -- /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/Info.plist
+** TEST FAILED **
+/Users/runner/work/mivo-apps/mivo-apps/ios/MivoUITests/MivoUITests.swift:220: error: -[MivoUITests.MivoUITests test7_TurnedMidSale] : Failed to get matching snapshots: Timed out while evaluating UI query.
+SHOT failed-test7_TurnedMidSale 421811
+SHOT first-1-ask 1110596
+SHOT first-2-store 1142876
+SHOT first-3-signin 295541
+SHOT first-4-signup 314304
+SHOT first-5-trade 1196373
+SHOT first-6-code 373790
+SHOT first-7-recovery 388711
+SHOT first-8-in 862743
+SHOT side-1-ask 1110596
+SHOT side-2-signin 295541
+SHOT side-3-home 876080
+SHOT side-4-cashier 411587
+SHOT side-5-items 518644
+SHOT side-6-accounts 467084
+SHOT t-shop-admin 465290
+SHOT t-shop-front 1759369
+Test Case '-[MivoUITests.MivoUITests test6_ShopFront]' passed (114.812 seconds).
+Test Case '-[MivoUITests.MivoUITests test6_ShopFront]' started.
+Test Case '-[MivoUITests.MivoUITests test7_TurnedMidSale]' failed (509.138 seconds).
+Test Case '-[MivoUITests.MivoUITests test7_TurnedMidSale]' started.
+Test Case '-[MivoUITests.MivoUITests test8_FirstOpen]' passed (163.602 seconds).
+Test Case '-[MivoUITests.MivoUITests test8_FirstOpen]' started.
+Test Case '-[MivoUITests.MivoUITests test9_OnItsSide]' passed (160.611 seconds).
+Test Case '-[MivoUITests.MivoUITests test9_OnItsSide]' started.
