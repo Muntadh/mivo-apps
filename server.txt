@@ -1,0 +1,54 @@
+ready, live pages from 216.198.79.1
+02:08:51.516 GET /__ctl/up
+02:13:22.603 GET /__ctl/ar
+02:13:22.702 GET /__ctl/light
+02:13:22.734 GET /__ctl/out
+02:13:31.678 GET /?app=ios
+02:13:32.165 GET /mivo.e21bfdb8ba.js
+02:13:32.227 GET /config.js
+02:13:32.285 GET /err.js
+02:13:32.344 GET /cloud.js
+02:13:32.424 GET /side.js
+02:13:32.429 GET /phone-attendance.js
+02:13:32.464 GET /manifest.webmanifest
+02:13:33.216 GET /fonts/tektur-500-latin-1a0ec1.woff2
+02:13:33.217 GET /fonts/inter-400-700-latin-8143a9.woff2
+02:13:33.217 GET /fonts/ibmplexsansarabic-700-latin-a39bac.woff2
+02:13:33.218 GET /fonts/readexpro-400-latin-f0cddb.woff2
+02:13:33.980 GET /api/bootstrap
+02:13:34.017 GET /api/public/info
+02:13:34.098 GET /fonts/vazirmatn-400-700-arabic-b37f90.woff2
+02:13:34.099 GET /fonts/playfairdisplay-600-latin-b3b839.woff2
+02:13:34.103 GET /fonts/ibmplexsansarabic-700-arabic-5ab42d.woff2
+02:13:34.104 GET /fonts/notokufiarabic-600-arabic-c16014.woff2
+02:13:34.105 GET /fonts/ibmplexsansarabic-500-latin-0b17f1.woff2
+02:13:34.108 GET /fonts/ibmplexsansarabic-400-arabic-00b30d.woff2
+02:13:34.134 GET /fonts/readexpro-400-arabic-982df5.woff2
+02:13:34.366 GET /api/push
+02:13:34.677 GET /fx/smoke-mask-1.svg
+02:13:35.010 GET /sw.js
+02:13:35.369 GET /
+02:13:35.491 GET /icons/icon-192.png
+02:13:35.500 GET /err.js
+02:13:35.508 GET /cloud.js
+02:13:35.516 GET /config.js
+02:13:35.524 GET /side.js
+02:13:35.528 GET /manifest.webmanifest
+02:13:35.529 GET /api/public/info
+02:13:35.591 GET /sw.js
+02:14:19.653 stood still 5225 ms
+02:14:20.420 GET /?app=ios
+02:14:22.664 GET /config.js
+02:14:22.712 took 2292 ms /?app=ios
+02:14:22.712 stood still 3061 ms
+02:14:22.713 GET /manifest.webmanifest
+02:14:22.793 GET /err.js
+02:14:22.800 GET /cloud.js
+02:14:22.808 GET /side.js
+02:14:22.874 GET /phone-attendance.js
+02:14:22.908 GET /sw.js
+02:14:22.965 GET /api/bootstrap
+02:14:22.984 GET /sw.js
+02:14:23.038 GET /api/push
+02:14:23.054 GET /api/public/info
+02:14:23.184 GET /api/public/info
