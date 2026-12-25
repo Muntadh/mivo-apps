@@ -1,0 +1,16 @@
+SHOT mac-1-ask 1024, 768
+test/mac.sh: line 4:  3290 Terminated: 15          "$APP/Contents/MacOS/Mivo" -AppleLanguages "(ar)" -AppleLocale ar_IQ -ApplePersistenceIgnoreState YES ${1:+-go $1} >> /tmp/mac.log 2>&1
+SHOT mac-dash 1024, 768
+test/mac.sh: line 4:  3592 Terminated: 15          "$APP/Contents/MacOS/Mivo" -AppleLanguages "(ar)" -AppleLocale ar_IQ -ApplePersistenceIgnoreState YES ${1:+-go $1} >> /tmp/mac.log 2>&1
+SHOT mac-cash 1024, 768
+test/mac.sh: line 4:  4004 Terminated: 15          "$APP/Contents/MacOS/Mivo" -AppleLanguages "(ar)" -AppleLocale ar_IQ -ApplePersistenceIgnoreState YES ${1:+-go $1} >> /tmp/mac.log 2>&1
+SHOT mac-items 1024, 768
+test/mac.sh: line 4:  4308 Terminated: 15          "$APP/Contents/MacOS/Mivo" -AppleLanguages "(ar)" -AppleLocale ar_IQ -ApplePersistenceIgnoreState YES ${1:+-go $1} >> /tmp/mac.log 2>&1
+SHOT mac-w_fs 1024, 768
+test/mac.sh: line 4:  4930 Terminated: 15          "$APP/Contents/MacOS/Mivo" -AppleLanguages "(ar)" -AppleLocale ar_IQ -ApplePersistenceIgnoreState YES ${1:+-go $1} >> /tmp/mac.log 2>&1
+SHOT mac-w_shoporders 1024, 768
+test/mac.sh: line 4:  5408 Terminated: 15          "$APP/Contents/MacOS/Mivo" -AppleLanguages "(ar)" -AppleLocale ar_IQ -ApplePersistenceIgnoreState YES ${1:+-go $1} >> /tmp/mac.log 2>&1
+SHOT mac-cash-760 760, 620
+SHOT mac-cash-1000 1000, 700
+SHOT mac-cash-1500 1500, 860
+ALIVE
