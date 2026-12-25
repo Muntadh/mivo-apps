@@ -18,6 +18,7 @@ final class WebViewController: UIViewController {
     private let mark = LaunchMark()
     private var drawn: CFTimeInterval? // when the logo's motion began
     private var leaving = false
+    private var started = false
     private let offline = OfflineView()
     private var barStyle = UIStatusBarStyle.default
     private var ready = false
@@ -101,7 +102,6 @@ final class WebViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         waitingGo = waitingGo ?? UserDefaults.standard.string(forKey: "go") // the tests start at a chosen screen: -go cash
-        web.load(URLRequest(url: Self.home))
         network.pathUpdateHandler = { [weak self] p in
             DispatchQueue.main.async {
                 guard let self else { return }
@@ -114,6 +114,18 @@ final class WebViewController: UIViewController {
         network.start(queue: .global(qos: .utility))
         Push.shared.tell = { [weak self] m in self?.tell(m) }
         Push.shared.open = { [weak self] k in self?.alert(k) }
+    }
+
+    /// the page starts when the phone's margins are known and takes them along: by itself it hears of them a little late, and its
+    /// first screen would move
+    override func viewWillLayoutSubviews() {
+        super.viewWillLayoutSubviews()
+        guard !started, view.window != nil else { return }
+        started = true
+        let i = view.safeAreaInsets
+        let js = "(()=>{const s=document.documentElement.style;s.setProperty('--mv-sat','\(Int(i.top))px');s.setProperty('--mv-sab','\(Int(i.bottom))px');const no=()=>{s.removeProperty('--mv-sat');s.removeProperty('--mv-sab')};addEventListener('orientationchange',no,{once:true});setTimeout(no,8000)})()"
+        web.configuration.userContentController.addUserScript(WKUserScript(source: js, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        web.load(URLRequest(url: Self.home))
     }
 
     override func viewDidAppear(_ animated: Bool) {
@@ -139,15 +151,12 @@ final class WebViewController: UIViewController {
     }
 
     /// calls back once what the page has drawn is really on the glass: "ready" can come a moment before that, and letting go of
-    /// the logo then would show an empty screen. A page that cannot say it is not waited for.
+    /// the logo then would show an empty screen. The page's second frame says so; a page that draws none is not waited for.
     private func shown(_ then: @escaping () -> Void) {
         var done = false
         let once = { if !done { done = true; then() } }
-        let c = WKSnapshotConfiguration()
-        c.rect = CGRect(x: 0, y: 0, width: 4, height: 4)
-        c.afterScreenUpdates = true
-        web.takeSnapshot(with: c) { _, _ in once() }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6, execute: once)
+        web.callAsyncJavaScript("await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))", arguments: [:], in: nil, in: .page) { _ in once() }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.7, execute: once)
     }
 
     /// the page has the same logo in its first screen: ours goes to that place while the page comes in around it, so there is
