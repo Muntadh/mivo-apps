@@ -36,7 +36,7 @@ namespace Mivo
         /// where the logo stands, in the window's own points
         public Rectangle Mark { get { lock (gate) { var k = Fit(); return new Rectangle((room.Width - k.Width) / 2, (room.Height - k.Height) / 2, k.Width, k.Height); } } }
         /// how much longer the ribbon needs, in milliseconds
-        public int Left => Still ? 0 : began == 0 ? (int)(Time * 1000) : Math.Max(0, (int)(Time * 1000) - (int)Since);
+        public int Rest => Still ? 0 : began == 0 ? (int)(Time * 1000) : Math.Max(0, (int)(Time * 1000) - (int)Since);
         double Since => (System.Diagnostics.Stopwatch.GetTimestamp() - began) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
 
         public void Begin()

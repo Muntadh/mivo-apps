@@ -60,10 +60,10 @@ namespace Mivo
         // The page is ready. It is told where our logo stands; it puts the very same picture there on itself and says «covered», our cover
         // goes, and from there the page moves the logo to its own place, or lets it fade when it has none (bridge.js).
         Dictionary<string, object> logo; bool landing;
-        void Leave(Dictionary<string, object> to)
+        void Go(Dictionary<string, object> to)
         {
             if (!cover.Visible || cover.Still) { Tell(new { t = "here" }); Uncover(); return; }
-            if (landing) return; landing = true; logo = to; int wait = cover.Left; if (wait > 0) { land.Interval = wait; land.Start(); } else Land();
+            if (landing) return; landing = true; logo = to; int wait = cover.Rest; if (wait > 0) { land.Interval = wait; land.Start(); } else Land();
         }
         void Land()
         {
@@ -87,7 +87,7 @@ namespace Mivo
         {
             string at = web.CoreWebView2.Source;
             if (at.StartsWith(Host.Ui, StringComparison.Ordinal)) { Uncover(); return; }
-            if (e.IsSuccess || e.HttpStatusCode != 0 || e.WebErrorStatus == CoreWebView2WebErrorStatus.OperationCanceled || e.WebErrorStatus == CoreWebView2WebErrorStatus.ConnectionAborted && e.HttpStatusCode != 0) { off = off && !e.IsSuccess; if (at.IndexOf("/store", StringComparison.Ordinal) > 0) Leave(null); return; }
+            if (e.IsSuccess || e.HttpStatusCode != 0 || e.WebErrorStatus == CoreWebView2WebErrorStatus.OperationCanceled || e.WebErrorStatus == CoreWebView2WebErrorStatus.ConnectionAborted && e.HttpStatusCode != 0) { off = off && !e.IsSuccess; if (at.IndexOf("/store", StringComparison.Ordinal) > 0) Go(null); return; }
             off = true; retry.Start(); web.CoreWebView2.Navigate(Host.Ui + "offline.html");
         }
 
@@ -99,7 +99,7 @@ namespace Mivo
             if (Print(m)) return;
             switch (m.Str("t"))
             {
-                case "ready": Leave(m.TryGetValue("logo", out var to) ? to as Dictionary<string, object> : null); break;
+                case "ready": Go(m.TryGetValue("logo", out var to) ? to as Dictionary<string, object> : null); break;
                 case "covered": Uncover(); Tell(new { t = "go" }); break;
                 case "bars":
                     var c = Color.FromArgb(m.Num("r") & 255, m.Num("g") & 255, m.Num("b") & 255); bool dark = m.Yes("dark");
