@@ -1,0 +1,52 @@
+    builtin-copyPlist --validate --convert xml1 --macro-expansion WRAPPEDPRODUCTNAME MivoUITests-Runner --macro-expansion WRAPPEDPRODUCTBUNDLEIDENTIFIER com.mivoo.app.uitests.xctrunner --macro-expansion TESTPRODUCTNAME MivoUITests --macro-expansion TESTPRODUCTBUNDLEIDENTIFIER com.mivoo.app.uitests --copy-value UIDeviceFamily /Users/runner/Library/Developer/Xcode/DerivedData/Mivo-ddlilvjermaotoceboqzytcsgfut/Build/Products/Release-iphonesimulator/MivoUITests-Runner.app/PlugIns/MivoUITests.xctest/Info.plist --outdir /Users/runner/Library/Developer/Xcode/DerivedData/Mivo-ddlilvjermaotoceboqzytcsgfut/Build/Products/Release-iphonesimulator/MivoUITests-Runner.app -- /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/Info.plist
+** TEST SUCCEEDED **
+SHOT alert-1-ask 310033
+SHOT alert-2-banner 956449
+SHOT first-1-ask 1586604
+SHOT first-2-store 1598802
+SHOT first-3-signin 259037
+SHOT first-4-signup 314613
+SHOT first-5-trade 1416374
+SHOT first-6-code 378515
+SHOT first-7-recovery 354271
+SHOT first-8-in 865122
+SHOT side-1-ask 1334464
+SHOT side-2-signin 223777
+SHOT side-3-home 1264150
+SHOT side-4-cashier 277845
+SHOT side-5-items 511185
+SHOT side-6-accounts 107421
+SHOT t-first-screen 868570
+SHOT t-locked 284012
+SHOT t-menu 283637
+SHOT t-offline 109814
+SHOT t-pdf-80mm 867653
+SHOT t-pdf-a4 863435
+SHOT t-print-a4 301101
+SHOT t-print-ask 559070
+SHOT t-print-ask 562461
+SHOT t-privacy 479202
+SHOT t-scanner 71007
+SHOT t-shop-admin 284012
+SHOT t-shop-front 2273746
+SHOT t-signin 259037
+SHOT t-unlocked 477945
+SHOT turn-1-up 488318
+SHOT turn-2-side 429849
+SHOT turn-3-back 451869
+Test Case '-[MivoUITests.MivoUITests test1_FirstOpenWithoutInternet]' passed (55.100 seconds).
+Test Case '-[MivoUITests.MivoUITests test1_FirstOpenWithoutInternet]' started.
+Test Case '-[MivoUITests.MivoUITests test2_ScanAndPrint]' passed (394.401 seconds).
+Test Case '-[MivoUITests.MivoUITests test2_ScanAndPrint]' started.
+Test Case '-[MivoUITests.MivoUITests test5_FaceLock]' passed (93.241 seconds).
+Test Case '-[MivoUITests.MivoUITests test5_FaceLock]' started.
+Test Case '-[MivoUITests.MivoUITests test6_ShopFront]' passed (30.524 seconds).
+Test Case '-[MivoUITests.MivoUITests test6_ShopFront]' started.
+Test Case '-[MivoUITests.MivoUITests test7_TurnedMidSale]' passed (34.218 seconds).
+Test Case '-[MivoUITests.MivoUITests test7_TurnedMidSale]' started.
+Test Case '-[MivoUITests.MivoUITests test8_FirstOpen]' passed (92.494 seconds).
+Test Case '-[MivoUITests.MivoUITests test8_FirstOpen]' started.
+Test Case '-[MivoUITests.MivoUITests test9_OnItsSide]' passed (104.933 seconds).
+Test Case '-[MivoUITests.MivoUITests test9_OnItsSide]' started.
+Test Case '-[MivoUITests.MivoUITests testA_Alerts]' passed (88.551 seconds).
+Test Case '-[MivoUITests.MivoUITests testA_Alerts]' started.

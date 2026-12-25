@@ -1,0 +1,20 @@
+Fri Dec 25 04:04:27 UTC 2026
+ 4:04  up 23 mins, 1 user, load averages: 479.77 414.84 299.15
+< Transfer-Encoding: chunked
+< 
+{ [39 bytes data]
+* Connection #0 to host mivoo.cloud left intact
+{"down":false,"signed":true} %CPU    RSS COMM
+ 58.4  43312 /Library/Developer/CoreSimulator/Volumes/iOS_23C54/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/diagnosticd
+ 41.5  50288 /Library/Developer/CoreSimulator/Volumes/iOS_23C54/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/ApplePushService.framework/apsd
+ 35.7  66960 /Users/runner/actions-runner/cached/bin/Runner.Worker
+ 33.3   3680 /usr/libexec/diagnosticd
+ 29.3  17200 /usr/libexec/dasd
+  5.8  16992 /Library/Developer/CoreSimulator/Volumes/iOS_23C54/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/trustd
+  4.8   2272 /bin/bash
+  2.7  11168 /Library/Developer/CoreSimulator/Volumes/iOS_23C54/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/securityd
+  2.6   6928 /Library/Developer/CoreSimulator/Volumes/iOS_23C54/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/sbin/cfprefsd
+  2.0  15072 /Library/Developer/CoreSimulator/Volumes/iOS_23C54/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/logd
+  1.8   9728 /Library/Developer/CoreSimulator/Volumes/iOS_23C54/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/remindd
+ps: stdout: Broken pipe
+15
