@@ -68,6 +68,9 @@ jobs:
       - name: Keep the films
         if: always()
         run: |
-          mkdir -p /tmp/film; cp "$RUNNER_TEMP/server.log" /tmp/film/ || true; cd /tmp/film && git init -q -b pics && git add -A
+          mkdir -p /tmp/film; cd /tmp/film; tail -300 "$RUNNER_TEMP/server.log" > server.txt || true; ls -la
+          for f in *.mp4; do avconvert --source "$f" --preset Preset960x540 --output "s-${f%.mp4}.m4v" --replace >/dev/null && rm "$f"; done
+          for f in *.png; do sips -Z 1000 "$f" >/dev/null; done; ls -la
+          git init -q -b pics && git config http.postBuffer 200000000 && git add -A
           git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Films of run ${{ github.run_number }}"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "pics:ios-film-${{ matrix.name }}"
+          for i in 1 2 3; do git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "pics:ios-film-${{ matrix.name }}" && exit 0; sleep 5; done; exit 1
