@@ -81,6 +81,7 @@ jobs:
         run: gradle -p android --no-daemon :app:lintTrial :app:assembleTrial :app:bundleRelease 2>&1 | tee build.log
       - *short
       - name: Collect
+        env: { ALERTS: "${{ secrets.MIVO_GOOGLE_SERVICES != '' }}" } # only whether it is there, never its text
         run: |
           mkdir out
           cp android/app/build/outputs/apk/trial/app-trial.apk out/mivo-try.apk
@@ -91,6 +92,7 @@ jobs:
           { "$Z/zipalign" -c -P 16 -v 4 out/mivo-try.apk | grep -E "lib/|Verification"
             for f in $(unzip -Z1 out/mivo-try.apk 'lib/arm64-v8a/*'); do unzip -p out/mivo-try.apk "$f" > so; echo "$f $(readelf -lW so | awk '/LOAD/{print $NF}' | sort -u | tr '\n' ' ')"; done
             "$Z/aapt2" dump badging out/mivo-try.apk | grep -E "^package|sdkVersion|targetSdk|uses-permission|native-code"
+            grep -hE 'String FCM_(PROJECT|APP|SENDER) = ' $(find android/app/build -name BuildConfig.java -path '*trial*') | sed -E 's/.*(FCM_[A-Z]+) = "(.*)";/\1 \2/' | awk '{print $1, (NF>1 ? "set" : "empty")}' | paste -sd, | sed "s/^/Alerts: secret there $ALERTS, in the app: /"
             jarsigner -verify out/mivo-release.aab | head -3; ls -la out; } | tee facts.txt
           sed 's/^/::notice::/' facts.txt | paste -sd' ' | cut -c1-3800
       - uses: actions/upload-artifact@v4
