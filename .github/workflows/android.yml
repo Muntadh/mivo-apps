@@ -130,7 +130,7 @@ jobs:
           - { name: steps-scan, api: 36, target: google_apis, stand-in: true }
           - { name: steps-print, api: 36, target: google_apis, stand-in: true }
           - { name: pictures-ar, api: 36, target: google_apis, stand-in: true }
-          - { name: pictures-en, api: 36, target: google_apis, stand-in: true }
+          - { name: pictures-en, api: 36, target: google_apis, stand-in: true, gpu: guest }
           - { name: pictures-tablet7, api: 36, target: google_apis, stand-in: true }
           - { name: pictures-tablet10, api: 36, target: google_apis, stand-in: true }
           - { name: old-phone, api: 28, target: google_apis }

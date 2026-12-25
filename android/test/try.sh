@@ -68,6 +68,8 @@ old-phone|live|live-store) # the app people get, made small and trusting only re
     adb shell input tap $(($1 * 74 / 100)) $(($2 * 58 / 100)); for i in 1 2 3; do sleep 8; timeout 15 adb exec-out screencap -p > $S/live-store-$i.png; done
     timeout 15 adb shell top -b -n1 -m 8 > $S/live-top.txt; timeout 20 adb shell dumpsys meminfo com.mivoo.app > $S/live-mem.txt
   fi
+  # how long a cold opening takes until the first drawing, five times
+  [ $WHAT = live-store ] || for i in 1 2 3 4 5; do adb shell am force-stop com.mivoo.app; sleep 2; adb shell am start -W -n com.mivoo.app/.MainActivity | grep TotalTime; sleep 8; done | tr -d '\r' | tee -a $S/result.txt
   if [ $WHAT = live ]; then # the real app with the real Firebase project: does Google give this phone its alerts number? (said as yes or no; the number stays on the emulator)
     D=/data/data/com.mivoo.app/shared_prefs; adb shell am force-stop com.mivoo.app; adb shell ls $D > $S/prefs.txt 2>&1
     U=$(adb shell stat -c %U /data/data/com.mivoo.app)
@@ -82,5 +84,8 @@ old-phone|live|live-store) # the app people get, made small and trusting only re
   ;;
 esac
 timeout 60 adb pull /sdcard/Android/data/com.mivoo.tries/files/shots $S/shots >/dev/null 2>&1
+# when Android said the app isn't responding: what its main thread was waiting for
+for f in $(adb shell ls /data/anr 2>/dev/null | tr -d '\r'); do adb shell cat "/data/anr/$f" | tr -d '\r' > /tmp/anr.txt; grep -q "Cmd line: com.mivoo.app" /tmp/anr.txt || continue
+  { echo "== $f"; grep -m1 "^Subject" /tmp/anr.txt; awk '/^"(main|RenderThread|hwuiTask|Firebase|pool-)/{p=1} /^$/{if(p)print ""; p=0} p' /tmp/anr.txt | head -150; } >> $S/anr.txt; done
 timeout 60 adb logcat -d | grep -E "AndroidRuntime|FATAL|chromium.*(ERROR|Uncaught)|mivoo" | tail -150 > $S/log.txt
 exit $R
