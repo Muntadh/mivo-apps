@@ -1,0 +1,9 @@
+PING mivoo.cloud (216.198.79.1) 56(84) bytes of data.
+
+TotalTime: 1694
+TotalTime: 1441
+TotalTime: 1443
+TotalTime: 1379
+TotalTime: 893
+alerts number from Google: yes
+    versionName=133.0.6943.137
