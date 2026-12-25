@@ -1,0 +1,50 @@
+12-25 04:51:02.212  3240  3240 I mivoo   : opening: page asked
+12-25 04:51:02.923  3240  3240 I mivoo   : opening: logo
+12-25 04:51:03.238  3240  3240 I mivoo   : opening: logo
+12-25 04:51:04.927  3240  3240 I mivoo   : opening: ready {"x":168.09524536132812,"y":210.32142639160156,"w":76,"h":58,"c":[30,30,28],"p":[47,107,255]}
+12-25 04:51:07.963  3240  3240 I mivoo   : opening: flies to 220.62502 344.04688 99.75
+12-25 04:51:09.588  3240  3240 I mivoo   : opening: gone
+12-25 04:51:22.112  4233  4233 I mivoo   : opening: page asked
+12-25 04:51:22.876  4233  4233 I mivoo   : opening: logo
+12-25 04:51:23.252  4233  4233 I mivoo   : opening: logo
+12-25 04:51:24.911  4233  4233 I mivoo   : opening: ready {"x":168.09524536132812,"y":210.32142639160156,"w":76,"h":58,"c":[30,30,28],"p":[47,107,255]}
+12-25 04:51:26.835  4233  4233 I mivoo   : opening: flies to 220.319 343.664 99.61165
+12-25 04:51:27.671  4233  4233 I mivoo   : opening: gone
+12-25 04:51:44.142  4772  4772 I mivoo   : opening: page asked
+12-25 04:51:45.024  4772  4772 I mivoo   : opening: logo
+12-25 04:51:45.073  4772  4772 I mivoo   : opening: logo
+12-25 04:51:47.165  4772  4772 I mivoo   : opening: ready {"x":168.09524536132812,"y":210.32142639160156,"w":76,"h":58,"c":[30,30,28],"p":[47,107,255]}
+12-25 04:51:49.809  4772  4772 I mivoo   : opening: flies to 220.62502 344.04688 99.75
+12-25 04:51:52.568  4772  4772 I mivoo   : opening: gone
+12-25 04:52:05.307  5224  5224 I mivoo   : opening: page asked
+12-25 04:52:06.288  5224  5224 I mivoo   : opening: logo
+12-25 04:52:06.347  5224  5224 I mivoo   : opening: logo
+12-25 04:52:08.149  5224  5224 I mivoo   : opening: ready {"x":168.09524536132812,"y":210.32142639160156,"w":76,"h":58,"c":[216,203,179],"p":[47,107,255]}
+12-25 04:52:09.150  5224  5224 I mivoo   : opening: flies to 220.319 343.664 99.61165
+12-25 04:52:09.953  5224  5224 I mivoo   : opening: gone
+12-25 04:52:26.723  5454  5454 I mivoo   : opening: page asked
+12-25 04:52:27.452  5454  5454 I mivoo   : opening: logo
+12-25 04:52:27.579  5454  5454 I mivoo   : opening: logo
+12-25 04:52:29.106  5454  5454 I mivoo   : opening: ready {"x":168.09524536132812,"y":210.32142639160156,"w":76,"h":58,"c":[216,203,179],"p":[47,107,255]}
+12-25 04:52:30.326  5454  5454 I mivoo   : opening: flies to 220.319 343.664 99.61165
+12-25 04:52:32.349  5454  5454 I mivoo   : opening: gone
+12-25 04:52:48.954  6000  6000 I mivoo   : opening: page asked
+12-25 04:52:49.668  6000  6000 I mivoo   : opening: logo
+12-25 04:52:49.716  6000  6000 I mivoo   : opening: logo
+12-25 04:52:52.699  6000  6000 I mivoo   : opening: ready null
+12-25 04:52:53.724  6000  6000 I mivoo   : opening: gone
+12-25 04:53:10.493  6432  6432 I mivoo   : opening: page asked
+12-25 04:53:11.240  6432  6432 I mivoo   : opening: logo
+12-25 04:53:11.259  6432  6432 I mivoo   : opening: logo
+12-25 04:53:14.309  6432  6432 I mivoo   : opening: ready null
+12-25 04:53:15.084  6432  6432 I mivoo   : opening: gone
+12-25 04:53:32.200  6799  6799 I mivoo   : opening: page asked
+12-25 04:53:32.885  6799  6799 I mivoo   : opening: logo
+12-25 04:53:33.032  6799  6799 I mivoo   : opening: logo
+12-25 04:53:35.255  6799  6799 I mivoo   : opening: ready null
+12-25 04:53:36.384  6799  6799 I mivoo   : opening: gone
+12-25 04:53:53.090  7148  7148 I mivoo   : opening: page asked
+12-25 04:53:53.820  7148  7148 I mivoo   : opening: logo
+12-25 04:53:53.981  7148  7148 I mivoo   : opening: logo
+12-25 04:53:56.122  7148  7148 I mivoo   : opening: ready null
+12-25 04:53:56.840  7148  7148 I mivoo   : opening: gone

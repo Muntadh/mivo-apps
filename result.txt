@@ -1,0 +1,10 @@
+ping: unknown host mivoo.cloud
+warm TotalTime: 3564
+first-day TotalTime: 2280
+first-day-slow TotalTime: 2641
+first-night TotalTime: 1373
+first-night-slow TotalTime: 1276
+signed-warm TotalTime: 1467
+signed-in TotalTime: 1601
+no-answer TotalTime: 1753
+still TotalTime: 1315
