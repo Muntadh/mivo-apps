@@ -1,0 +1,2 @@
+ping: unknown host mivoo.cloud
+OK (1 test)
