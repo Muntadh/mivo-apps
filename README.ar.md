@@ -12,9 +12,10 @@
 
 ## أندرويد
 1. **للتجربة:** نزّل `mivo-test.apk` من آخر Run ونصبه على الموبايل.
-2. **لـ Google Play:** مرة وحدة بس: Actions ← Android app ← Run workflow ← أشّر «Make the upload key». نزّل الملف واحفظه بمكان أمين (فلاشة)، وحط السطرين الي بيه بـ Settings ← Secrets and variables ← Actions:
+2. **لـ Google Play:** إذا ما عندك مفتاح رفع سابق، أنشئه محلياً على جهاز موثوق خارج مجلد المستودع، ولا ترفعه كمرفق أو commit. مثلاً شغّل `keytool -genkeypair -keystore mivo-upload.jks -storetype PKCS12 -alias mivo -keyalg RSA -keysize 2048 -validity 10950 -dname "CN=Mivo, O=Mivo, C=IQ"` داخل مجلد محلي خاص، واكتب كلمة مرور قوية عند الطلب. احتفظ بنسخة احتياطية مشفّرة. حوّل ملف المفتاح إلى Base64 محلياً ثم ضع القيم فقط في Settings ← Secrets and variables ← Actions:
    - `MIVO_UPLOAD_KEY_B64`
    - `MIVO_UPLOAD_KEY_PASS`
+   لا تنشئ مفتاحاً بديلاً إذا عندك مفتاح مسجل مسبقاً.
 3. شغّل Android app مرة ثانية، فيطلع `mivo-release.aab` موقّع. هذا الي ترفعه بـ Google Play Console.
 4. حتى يفتح التطبيق بدون شريط المتصفح: بصفحة Google Play Console ← App integrity، انسخ بصمة SHA-256، وحطها بإعدادات السيرفر (`ANDROID_PACKAGE=com.mivoo.app` و `ANDROID_SHA256=...`).
 

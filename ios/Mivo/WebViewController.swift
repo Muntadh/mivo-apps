@@ -175,12 +175,13 @@ final class WebViewController: UIViewController {
     (function(){
       function snap(){
         var root=document.documentElement,c=root.cloneNode(true),q=function(r,s){return Array.prototype.slice.call(r.querySelectorAll(s))};
-        var a=q(root,'canvas'),b=q(c,'canvas');
+        // Copy blob images before replacing canvases: otherwise the new images shift the clone's indexes.
+        var a=q(root,'img'),b=q(c,'img');
+        a.forEach(function(x,i){if(!b[i]||!/^blob:/.test(x.src))return;try{var k=document.createElement('canvas');k.width=x.naturalWidth;k.height=x.naturalHeight;k.getContext('2d').drawImage(x,0,0);b[i].src=k.toDataURL('image/png');b[i].removeAttribute('srcset')}catch(e){}});
+        a=q(root,'canvas');b=q(c,'canvas');
         a.forEach(function(x,i){try{var m=document.createElement('img'),r=x.getBoundingClientRect();m.src=x.toDataURL('image/png');m.className=x.className;m.setAttribute('style',(x.getAttribute('style')||'')+';width:'+r.width+'px;height:'+r.height+'px');b[i].replaceWith(m)}catch(e){}});
-        a=q(root,'img');b=q(c,'img');
-        a.forEach(function(x,i){if(!b[i]||!/^blob:/.test(x.src))return;try{var k=document.createElement('canvas');k.width=x.naturalWidth;k.height=x.naturalHeight;k.getContext('2d').drawImage(x,0,0);b[i].src=k.toDataURL('image/png')}catch(e){}});
         a=q(root,'input,textarea,select');b=q(c,'input,textarea,select');
-        a.forEach(function(x,i){var y=b[i];if(!y)return;if(x.tagName==='TEXTAREA')y.textContent=x.value;else if(x.tagName==='SELECT'){Array.prototype.forEach.call(y.options,function(o,j){o.toggleAttribute('selected',j===x.selectedIndex)})}else if(x.type==='checkbox'||x.type==='radio')y.toggleAttribute('checked',x.checked);else if(x.type!=='password')y.setAttribute('value',x.value)});
+        a.forEach(function(x,i){var y=b[i];if(!y)return;if(x.type==='password'||x.type==='hidden'){y.removeAttribute('value');y.value='';y.removeAttribute('value');return}if(x.tagName==='TEXTAREA')y.textContent=x.value;else if(x.tagName==='SELECT'){Array.prototype.forEach.call(y.options,function(o,j){o.toggleAttribute('selected',x.options[j].selected)})}else if(x.type==='checkbox'||x.type==='radio')y.toggleAttribute('checked',x.checked);else y.setAttribute('value',x.value)});
         q(c,'script,iframe,noscript,link[rel=manifest]').forEach(function(x){x.remove()});
         return '<!doctype html>'+c.outerHTML;
       }

@@ -17,6 +17,7 @@ final class ScannerViewController: UIViewController, AVCaptureMetadataOutputObje
     private let settings = UIButton(configuration: .filled())
     private let light = UIButton(configuration: .plain())
     private var last = ("", Date.distantPast)
+    private var finishingSingleScan = false
     private let tick = UINotificationFeedbackGenerator()
 
     init(many: Bool, found: @escaping (String) -> Void) {
@@ -159,13 +160,20 @@ final class ScannerViewController: UIViewController, AVCaptureMetadataOutputObje
     }
 
     func metadataOutput(_ o: AVCaptureMetadataOutput, didOutput objects: [AVMetadataObject], from connection: AVCaptureConnection) {
-        guard var code = objects.compactMap({ ($0 as? AVMetadataMachineReadableCodeObject)?.stringValue }).first?.trimmingCharacters(in: .whitespacesAndNewlines),
+        guard !finishingSingleScan, var code = objects.compactMap({ ($0 as? AVMetadataMachineReadableCodeObject)?.stringValue }).first?.trimmingCharacters(in: .whitespacesAndNewlines),
               !code.isEmpty, code.count <= 80 else { return }
         // UPC-A arrives as EAN-13 with a zero in front; the shop's list may hold it either way, so it goes as printed
         if code.count == 13, code.hasPrefix("0"), (objects.first as? AVMetadataMachineReadableCodeObject)?.type == .ean13 { code.removeFirst() }
         if code == last.0 && Date().timeIntervalSince(last.1) < 1.6 { last.1 = Date(); return }
         last = (code, Date())
-        if many { found(code) } else { tick.notificationOccurred(.success); queue.async { self.session.stopRunning() }; dismiss(animated: true) { self.found(code) } }
+        if many { found(code) } else {
+            // Metadata callbacks arrive on the main queue, independently of stopRunning/dismiss.
+            // Mark the scan complete before either asynchronous operation.
+            finishingSingleScan = true
+            tick.notificationOccurred(.success)
+            queue.async { self.session.stopRunning() }
+            dismiss(animated: true) { self.found(code) }
+        }
     }
 
     /// the page's answer: what the code added, or that no item has it

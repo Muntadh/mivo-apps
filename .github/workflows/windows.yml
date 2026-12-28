@@ -25,7 +25,19 @@ jobs:
         run: |
           ICON=windows/icon.ico; [ "$RUNNER_OS" = "macOS" ] && ICON=windows/icon.png
           npx --yes pake-cli@3.21.0 https://mivoo.cloud --name Mivo --icon "$ICON" --width 1280 --height 820
-          mkdir out && (cp Mivo*.msi out/ 2>/dev/null || true) && (cp Mivo*.dmg out/ 2>/dev/null || true) && (cp *.msi out/ 2>/dev/null || true) && (cp *.dmg out/ 2>/dev/null || true)
+          mkdir -p out
+          shopt -s nullglob
+          EXT=msi
+          [ "$RUNNER_OS" = "macOS" ] && EXT=dmg
+          installers=(*."$EXT")
+          if [ "${#installers[@]}" -eq 0 ]; then
+            echo "::error::No .$EXT installer was produced"
+            exit 1
+          fi
+          for installer in "${installers[@]}"; do
+            test -s "$installer" || { echo "::error::Empty installer: $installer"; exit 1; }
+            cp -- "$installer" out/
+          done
           ls -la out
       - uses: actions/upload-artifact@v4
-        with: { name: "mivo-desktop-${{ runner.os }}-${{ github.run_number }}", path: out/, retention-days: 30 }
+        with: { name: "mivo-desktop-${{ runner.os }}-${{ github.run_number }}", path: out/, retention-days: 30, if-no-files-found: error }
